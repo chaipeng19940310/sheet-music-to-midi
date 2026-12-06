@@ -1,0 +1,43 @@
+{
+  "title": "Sheet Music to MIDI | Contact",
+  "description": "Send a message about score recognition, a feature request, billing, or your data.",
+  "h1": "Contact",
+  "heroText": "Use this form to send a message to the owner of Sheet Music to MIDI. Include an address for the reply; response times vary.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "recognition",
+      "title": "Score recognition problems",
+      "body": "Tell us the input format, page and measure, what the converter read, and what you expected. For a grand staff, specify whether the issue is on the upper or lower staff."
+    },
+    {
+      "id": "requests",
+      "title": "Other reasons to write",
+      "body": "Include only the details needed to identify the issue.",
+      "items": [
+        {
+          "title": "Feature request",
+          "body": "Describe the score you work with and the task you cannot finish today."
+        },
+        {
+          "title": "Billing",
+          "body": "Give the account address and charge date. For a refund request, see the [Refund Policy](/refund-policy/)."
+        },
+        {
+          "title": "Privacy or deletion",
+          "body": "Identify the data you want reviewed or removed. See the [Privacy Policy](/privacy/)."
+        }
+      ]
+    },
+    {
+      "id": "support-scope",
+      "title": "What support covers",
+      "body": "Support can look at conversion and account issues. It cannot grant permission to use someone else's score."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "ContactPage",
+    "name": "Contact"
+  }
+}

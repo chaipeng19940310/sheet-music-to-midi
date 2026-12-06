@@ -1,0 +1,52 @@
+{
+  "title": "Sheet Music to MIDI | Checkout",
+  "description": "Review the plan, billing period, and page limits before confirming your subscription.",
+  "h1": "Checkout",
+  "heroText": "Review your Sheet Music to MIDI subscription before paying. Teacher is for shorter scores; Studio makes room for longer projects.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "plan-review",
+      "title": "Plan and billing period",
+      "body": "Check that the plan and billing period match what you selected.",
+      "items": [
+        {
+          "title": "Teacher",
+          "body": "7 days free for new customers, then $7.99/month. Cancel before the trial ends to avoid the charge."
+        },
+        {
+          "title": "Teacher (yearly)",
+          "body": "$79 a year."
+        },
+        {
+          "title": "Studio",
+          "body": "$14.99 a month."
+        },
+        {
+          "title": "Studio (yearly)",
+          "body": "$149 a year."
+        }
+      ]
+    },
+    {
+      "id": "before-paying",
+      "title": "Before you confirm",
+      "body": "On either billing period, Teacher includes 10 pages per project and 60 pages per month; Studio includes 30 pages per project and 200 pages per month. [Return to plan selection](/pricing/) if you need a different allowance."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Where do I manage my subscription after checkout?",
+      "answer": "Go to [Account](/account/) to review your subscription and manage cancellation."
+    },
+    {
+      "question": "How do I ask for a refund?",
+      "answer": "See the [Refund Policy](/refund-policy/) for the details to include when asking for a review of a charge."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Checkout"
+  }
+}

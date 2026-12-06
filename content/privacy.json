@@ -1,0 +1,45 @@
+{
+  "title": "Privacy Policy — Sheet Music to MIDI",
+  "description": "Privacy Policy for Sheet Music to MIDI: data practices, commitments, and how to reach the operator.",
+  "h1": "Privacy Policy",
+  "heroText": "This page states the privacy policy for Sheet Music to MIDI. Practices change only after this page is updated.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "data-categories-email-payment-reference-aggregat",
+      "title": "Data Categories (Email, Payment Reference, Aggregate Counts)",
+      "body": "This site processes the following categories of data: none (source: browser; purpose: free tier: page selection, recognition, playback, correction and MIDI export run entirely in the visitor's browser; retention: no storage; score leaves the browser only via the visitor's own download; processor: first party (no external call); legal basis: not_applicable); account/email (source: form (paid sign-in only); purpose: login, subscription management, support contact; retention: until account deletion; processor: first party; legal basis: contract); payment-reference (source: processor; purpose: subscription status and entitlement reference only; no card data touches this site; retention: life of subscription plus accounting period; processor: hosted payment provider; legal basis: contract); log/usage (source: server and browser, cookieless; purpose: aggregate page and interaction counts; standard short-lived server logs with no request bodies; retention: aggregate indefinitely; logs 30 days; processor: first party; legal basis: legitimate interest). No personal data beyond what is listed here is collected. To learn which pages help visitors, the live site counts page views and clicks in aggregate. These counts use no cookies, no visitor or session identifier and no storage on your device; individual counts are not linked to each other or to you, and browsers that send Do Not Track or Global Privacy Control are not counted."
+    },
+    {
+      "id": "payment-processor-named",
+      "title": "Payment Processor Named",
+      "body": "Who processes this data: first party (no external call) handles none; first party handles account/email, log/usage; hosted payment provider handles payment-reference. No other party receives it."
+    },
+    {
+      "id": "retention-and-deletion",
+      "title": "Retention And Deletion",
+      "body": "How long each kind of data is kept: none: no storage; score leaves the browser only via the visitor's own download; account/email: until account deletion; payment-reference: life of subscription plus accounting period; log/usage: aggregate indefinitely; logs 30 days. When that period ends, the data is deleted."
+    },
+    {
+      "id": "rights-and-contact-email",
+      "title": "Rights And Contact Email",
+      "body": "You may ask what data relates to you, request corrections, or request deletion. Use the contact options available on this site; the operator responds within a reasonable time."
+    },
+    {
+      "id": "non-affiliation",
+      "title": "Non-Affiliation",
+      "body": "This site is an independent, unofficial reference and is not affiliated with, sponsored by, or endorsed by any product or trademark holder it describes. All trademarks belong to their respective owners."
+    },
+    {
+      "id": "your-files",
+      "title": "Your Files",
+      "body": "Processing that runs on your device uploads no file. The site records only an anonymous summary of each job (such as its length, format and whether it succeeded), never a file's content or name."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Privacy Policy",
+    "dateModified": "2026-12-06"
+  }
+}

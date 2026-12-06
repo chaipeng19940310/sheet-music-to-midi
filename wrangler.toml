@@ -1,0 +1,26 @@
+name = "sheet-music-to-midi"
+main = "worker.mjs"
+compatibility_date = "2026-01-15"
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+run_worker_first = true
+
+[env.preview]
+name = "sheet-music-to-midi-preview"
+vars = { ENVIRONMENT = "preview" }
+
+[[env.preview.d1_databases]]
+binding = "DB"
+database_name = "sheet-music-to-midi-preview"
+database_id = "1131c1d3-c7eb-4fad-b6b8-76482e1c1a32"
+
+[env.production]
+name = "sheet-music-to-midi"
+vars = { ENVIRONMENT = "production" }
+
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "sheet-music-to-midi-production"
+database_id = "55157983-8638-4d7e-a7f6-668eaa40f664"
