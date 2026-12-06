@@ -1,0 +1,21 @@
+{
+  "name": "sheet-music-to-midi",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build && node scripts/make-dist.mjs",
+    "lint": "next lint"
+  },
+  "dependencies": {
+    "next": "15.5.4",
+    "react": "19.1.0",
+    "react-dom": "19.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.10.1",
+    "@types/react": "19.1.8",
+    "@types/react-dom": "19.1.6",
+    "pdfjs-dist": "4.10.38",
+    "typescript": "5.8.3"
+  }
+}
