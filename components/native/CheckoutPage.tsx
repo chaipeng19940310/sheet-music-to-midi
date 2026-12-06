@@ -27,7 +27,7 @@ export default function CheckoutPage() {
             <p style={{ maxWidth: "68ch" }}>{rich(c.heroText)}</p>
             <CheckoutReview beforeBody={before ? before.body : ""} />
             {before && (
-              <p style={{ maxWidth: "68ch", marginTop: 14 }}>
+              <p id={before.id} style={{ maxWidth: "68ch", marginTop: 14 }}>
                 <Inline text={before.body} />
               </p>
             )}

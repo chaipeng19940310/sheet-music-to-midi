@@ -3,8 +3,8 @@ import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import BillingToggle from "@/components/site/BillingToggle";
 import { rich } from "@/components/site/Inline";
 import { siteConfig } from "@/lib/site-config";
+import { content } from "@/lib/content";
 import type { PageContent } from "@/lib/content";
-import type { Route, SiteConfig } from "@/lib/site-config";
 
 type PricingCta = {
   label: string;
@@ -27,12 +27,6 @@ type PricingSection = {
   body: string;
   items?: { title: string; body: string }[];
   table?: PricingTable;
-};
-
-type PricingPageProps = {
-  route: Route;
-  content: PageContent;
-  config: SiteConfig;
 };
 
 function PlanCta({ cta }: { cta: PricingCta }) {
@@ -74,7 +68,9 @@ function PlanCard({
   );
 }
 
-export default function PricingPage({ content: page, config = siteConfig }: PricingPageProps) {
+export default function PricingPage() {
+  const page = content("pricing") as PageContent;
+  const config = siteConfig;
   const sections = (page.sections ?? []) as PricingSection[];
   const ctas = (page.ctas ?? []) as PricingCta[];
   const plans = sections.find((s) => s.id === "plans");

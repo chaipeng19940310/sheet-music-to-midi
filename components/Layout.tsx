@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import { rich } from "@/components/site/Inline";
+
 export function Container({ children, className = "", style }: { children: ReactNode; className?: string; style?: React.CSSProperties }) {
   return (
     <div className={`container ${className}`} style={style}>
@@ -22,7 +24,7 @@ export function Points({ items, className = "" }: { items: { title: string; body
       {items.map((p) => (
         <li key={p.title}>
           <strong>{p.title}</strong>
-          <span>{p.body}</span>
+          <span>{rich(p.body)}</span>
         </li>
       ))}
     </ul>
@@ -35,7 +37,7 @@ export function Cards({ cards, className = "" }: { cards: { title: string; body:
       {cards.map((c) => (
         <div className="card" key={c.title}>
           <h3>{c.title}</h3>
-          <p>{c.body}</p>
+          <p>{rich(c.body)}</p>
         </div>
       ))}
     </div>
@@ -46,7 +48,7 @@ export function Closing({ title, body, cta, href }: { title: string; body: strin
   return (
     <div className="closing">
       <h2>{title}</h2>
-      <p>{body}</p>
+      <p>{rich(body)}</p>
       <a className="btn btn-primary" href={href}>{cta}</a>
     </div>
   );
