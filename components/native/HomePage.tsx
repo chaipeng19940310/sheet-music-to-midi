@@ -2,6 +2,7 @@ import { siteConfig } from "@/lib/site-config";
 import { Container, Section, Cards, Closing } from "@/components/Layout";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import ScoreTool from "./ScoreTool";
+import CommerceCta from "@/components/site/CommerceCta";
 import { content } from "@/lib/content";
 import { rich } from "@/components/site/Inline";
 import type { ReactNode } from "react";
@@ -59,13 +60,11 @@ export default function HomePage() {
                 href="#converter"
               />
               <p className="plan-terms" style={{ marginTop: "0.75rem", textAlign: "center" }}>
-                <a
+                <CommerceCta
                   className="ghost-btn"
                   href="/api/pay/checkout?plan=teacher&trial=1"
-                  data-shipsite-checkout
-                >
-                  Start Teacher trial — 7 days free, then $7.99/mo
-                </a>
+                  label="Start Teacher trial — 7 days free, then $7.99/mo"
+                />
               </p>
             </Container>
           </Section>

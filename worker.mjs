@@ -94,8 +94,21 @@ const ip = (req) => req.headers.get("CF-Connecting-IP") || "unknown";
 // ---------- Google sign-in ----------
 const googleConnected = (env) => Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
 
+// While the owner's Google OAuth client is not saved on this Worker: a script
+// caller gets an explicit 409, a browser gets a same-site page that explains
+// sign-in is not set up yet.
+const notConnectedAnswer = (req, url) => {
+  if ((req.headers.get("Accept") || "").includes("text/html")) {
+    return new Response(null, {
+      status: 302,
+      headers: { Location: `${url.origin}/checkout/?signin=unavailable`, "Cache-Control": "no-store" },
+    });
+  }
+  return err("google_auth_not_configured", 409);
+};
+
 async function handleGoogleStart(req, env, url) {
-  if (!googleConnected(env)) return err("google_not_connected", 503);
+  if (!googleConnected(env)) return notConnectedAnswer(req, url);
   let next = url.searchParams.get("next") || "/account/";
   if (next.startsWith("/api/pay/checkout")) next = next.replace(/&?(tier|period|trial|plan)=[^&]*/g, (m) => m);
   if (!next.startsWith("/account/") && !next.startsWith("/api/pay/checkout")) return err("invalid_destination", 400);
@@ -153,7 +166,7 @@ async function verifyIdToken(env, idToken, nonce) {
 }
 
 async function handleGoogleCallback(req, env, url) {
-  if (!googleConnected(env)) return err("google_not_connected", 503);
+  if (!googleConnected(env)) return notConnectedAnswer(req, url);
   const state = url.searchParams.get("state");
   const code = url.searchParams.get("code");
   const providerError = url.searchParams.get("error");
@@ -505,6 +518,7 @@ async function handlePlan(req, env) {
     return json({
       tier: "free", status: "free", period: null, project_limit: 1, monthly_limit: null,
       remaining: null, resets_at: null, merged_export: false, split_export: false, pending: false,
+      limits: PLAN_ANSWER.free.limits,
       plans: PLAN_ANSWER,
     });
   }
@@ -537,6 +551,7 @@ async function handlePlan(req, env) {
     merged_export: tier === "teacher" || tier === "studio",
     split_export: tier === "studio",
     pending: Boolean(pending),
+    limits: (PLAN_ANSWER[period === "year" && tier !== "free" ? `${tier}-year` : tier] ?? PLAN_ANSWER.free).limits,
     plans: PLAN_ANSWER,
   });
 }
@@ -797,7 +812,7 @@ export default {
       headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
       headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
       headers.set("Content-Security-Policy",
-        "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; frame-ancestors 'none'");
+        "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data:; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; worker-src 'self' blob:; frame-ancestors 'none'");
     }
     return new Response(body, { status, headers });
   },

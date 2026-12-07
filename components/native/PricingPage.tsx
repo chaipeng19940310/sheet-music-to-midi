@@ -2,6 +2,7 @@ import { Container, Section } from "@/components/Layout";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import BillingToggle from "@/components/site/BillingToggle";
 import BillingNotice from "@/components/site/BillingNotice";
+import CommerceCta from "@/components/site/CommerceCta";
 import { rich } from "@/components/site/Inline";
 import { siteConfig } from "@/lib/site-config";
 import { content } from "@/lib/content";
@@ -36,11 +37,7 @@ function PlanCta({ cta }: { cta: PricingCta }) {
     return <p className="plan-terms">{cta.label}</p>;
   }
   if (cta.action === "checkout" && cta.product) {
-    return (
-      <a className={className} href={cta.href} data-shipsite-checkout data-product={cta.product}>
-        {cta.label}
-      </a>
-    );
+    return <CommerceCta className={className} href={cta.href} label={cta.label} product={cta.product} />;
   }
   return (
     <a className={className} href={cta.href}>

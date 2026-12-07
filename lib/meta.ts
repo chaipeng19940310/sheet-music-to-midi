@@ -7,6 +7,7 @@ export function buildMetadata(title: string, description: string, path: string):
   return {
     title,
     description,
+    icons: { icon: "/logo.svg" },
     alternates: { canonical: url },
     openGraph: {
       title,

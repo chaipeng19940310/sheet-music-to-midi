@@ -47,14 +47,14 @@ a:hover { color: var(--accent-dark); }
 
 .skip-link {
   position: absolute;
-  left: -9999px;
+  transform: translateX(-110%);
   top: 0;
   background: var(--accent);
   color: #fff;
   padding: 10px 16px;
   z-index: 100;
 }
-.skip-link:focus { left: 12px; top: 12px; }
+.skip-link:focus { transform: none; left: 12px; top: 12px; }
 
 main { display: block; }
 
@@ -224,10 +224,11 @@ main { display: block; }
 }
 .btn-primary:hover, .primary-btn:hover { background: var(--accent-dark); color: #fff; }
 .btn-primary:active, .primary-btn:active { background: #082e27; }
+.capability-inputs .primary-btn { justify-self: start; min-width: 240px; }
 .btn-primary[aria-disabled="true"], .primary-btn[aria-disabled="true"] {
   background: #9dbdb1;
   border-color: #9dbdb1;
-  color: #f2f7f4;
+  color: #0d3f36;
   cursor: not-allowed;
 }
 .ghost-btn {
