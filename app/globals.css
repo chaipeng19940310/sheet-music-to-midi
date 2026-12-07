@@ -230,6 +230,13 @@ main { display: block; }
   color: #f2f7f4;
   cursor: not-allowed;
 }
+.plan-buy-primary {
+  display: flex;
+  width: 100%;
+  min-height: 52px;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
 .ghost-btn {
   display: inline-flex;
   align-items: center;

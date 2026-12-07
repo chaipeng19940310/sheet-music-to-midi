@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useRef, useState } from "react";
-import { recognizeScore, scoreToMidi, beatsToLabel } from "@/lib/score-engine";
+import { recognizeScore, scoreToMidi, beatsToLabel, pitchName } from "@/lib/score-engine";
 import type { PageScore, NoteEvent } from "@/lib/score-engine";
 import { ui } from "@/lib/ui-strings";
 import { MidiPlayer } from "./ScoreToolPlayer";
@@ -82,6 +82,19 @@ export default function ScoreTool({ reason }: { reason?: string }) {
     }));
     return { w, h, lines, heads: mapped };
   }, [page, selPart, selMeasure]);
+
+  // Audition plays exactly the revisable events of the selected part and
+  // measure — the same set the crop marks and the editor edits. Measure 0 so
+  // playback starts immediately instead of after empty measures.
+  const auditionPages = useMemo<PageScore[]>(() => {
+    if (!page) return [];
+    return [
+      {
+        ...page,
+        parts: [measureNotes.map((nt) => ({ n: nt.n, t: nt.t, d: nt.d, m: 0 }))],
+      },
+    ];
+  }, [page, measureNotes]);
 
   const start = useCallback(async () => {
     const file = fileRef.current?.files?.[0];
@@ -299,10 +312,14 @@ export default function ScoreTool({ reason }: { reason?: string }) {
             </div>
           </div>
 
+          {auditionPages.length > 0 && (
+            <MidiPlayer pages={auditionPages} tempo={tempo} beats={beats} label={ui.auditionPart} />
+          )}
+
           <div className="graph" aria-hidden="true">
             {measureNotes.map((nt, i) => (
               <b key={i} style={{ transform: `translateY(${Math.max(0, 84 - (nt.n - 55) * 5)}px)` }}>
-                {midiName(nt.n)}
+                {pitchName(nt.n)}
               </b>
             ))}
           </div>
@@ -311,12 +328,12 @@ export default function ScoreTool({ reason }: { reason?: string }) {
             {measureNotes.map((nt, i) => {
               const raw = (nt as NoteEvent & { raw?: string }).raw;
               return (
-                <div className="note-row" key={i} data-note data-pitch={midiName(nt.n)} data-beats={nt.d}>
+                <div className="note-row" key={i} data-note data-pitch={pitchName(nt.n)} data-beats={nt.d}>
                   <span className="note-idx">{i + 1}</span>
                   <input
                     aria-label="Pitch"
                     data-testid="tool-note-pitch"
-                    value={raw ?? midiName(nt.n)}
+                    value={raw ?? pitchName(nt.n)}
                     onChange={(e) => editNote(i, e.target.value, false)}
                     onKeyDown={(e) => { if (e.key === "Enter") editNote(i, (e.target as HTMLInputElement).value, true); }}
                     onBlur={(e) => editNote(i, e.target.value, true)}
@@ -345,7 +362,3 @@ export default function ScoreTool({ reason }: { reason?: string }) {
   );
 }
 
-function midiName(n: number): string {
-  const names = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
-  return names[((n % 12) + 12) % 12] + (Math.floor(n / 12) - 1);
-}

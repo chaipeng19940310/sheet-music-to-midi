@@ -15,10 +15,12 @@ export type PageScore = {
 
 export const LETTERS = ["C", "D", "E", "F", "G", "A", "B"];
 
+const CHROMATIC_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+
 export function pitchName(midi: number): string {
   const pc = ((midi % 12) + 12) % 12;
   const octave = Math.floor(midi / 12) - 1;
-  return `${LETTERS[pc % 7]}${octave}`;
+  return `${CHROMATIC_NAMES[pc]}${octave}`;
 }
 
 export function beatsToLabel(beats: number): string {
