@@ -53,6 +53,12 @@ export default function ScoreTool({ reason }: { reason?: string }) {
   }, [partData]);
   const measureNotes = measures[Math.min(selMeasure, measures.length - 1)] ?? [];
   const mLabel = beatsToLabel(beats);
+  // The audition plays exactly the selected part and measure — the same
+  // revisable events the source crop highlights and the editor edits.
+  const auditionPages = useMemo<PageScore[]>(() => {
+    if (!score || !page) return [];
+    return [{ ...page, parts: [measureNotes] }];
+  }, [score, page, measureNotes]);
 
   // Source crop drawn from the same staves/heads the editable events were
   // recognized from (same set the audition and export revise).
@@ -251,7 +257,7 @@ export default function ScoreTool({ reason }: { reason?: string }) {
       )}
 
       {phase === "success" && score && page && (
-        <div className="capability-result" data-tool-output data-testid="tool-result">
+        <div className="capability-result" data-tool-output data-state="success" data-testid="tool-result">
           <div className="result-meta">
             <p className="result-line">
               {ui.pageWord} {selPage + 1}{page.pageCount ? ` ${ui.ofWord} ${page.pageCount}` : ""}, {ui.measureWord} {selMeasure + 1} · {mLabel}
@@ -328,7 +334,7 @@ export default function ScoreTool({ reason }: { reason?: string }) {
           </div>
 
           <div className="play-strip">
-            <MidiPlayer pages={score} tempo={tempo} beats={beats} label={ui.auditionBtn} />
+            <MidiPlayer pages={auditionPages} tempo={tempo} beats={beats} label={ui.auditionBtn} />
             <label className="tempo-pick">
               {ui.labelTempo}
               <input type="number" min={20} max={280} data-tool-input="tempo" data-testid="tool-input-tempo" value={tempo}

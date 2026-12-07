@@ -102,7 +102,7 @@ export function MidiPlayer({ pages, tempo, beats, label }: { pages: PageScore[];
       >
         {playing ? "❚❚" : "▶"}
       </button>
-      <span className="play-label">{label}</span>
+      <span className="play-label" role="button" tabIndex={0} aria-pressed={playing} onClick={() => void play()} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); void play(); } }}>{label}</span>
       <div className="seek" role="slider" aria-label="Playback position" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
         <div className="seek-fill" style={{ width: `${pct}%` }} />
       </div>

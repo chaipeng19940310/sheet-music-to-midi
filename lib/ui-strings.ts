@@ -109,7 +109,7 @@ export const en: UiStrings = {
   partWord: "Part",
   beatWord: "beat",
   beatsWord: "beats",
-  auditionBtn: "Audition full score",
+  auditionBtn: "Audition this part and measure",
   labelTempo: "Tempo (BPM)",
   downloadBtn: "Download MIDI",
 };
