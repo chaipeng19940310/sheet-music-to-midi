@@ -50,15 +50,16 @@ async function inflate(bytes: Uint8Array): Promise<string> {
   }
 }
 
-async function decodeStream(raw: string, dict: string): Promise<string> {
-  const i = raw.indexOf("stream", dict.length + dict.indexOf("obj"));
+async function decodeStreamBody(body: string): Promise<string> {
+  // body is one PDF object: dict text, then "stream\n ... endstream"
+  const i = body.indexOf("stream");
   if (i < 0) return "";
-  let s = raw.indexOf("\n", i) + 1;
-  const e = raw.indexOf("endstream", s);
+  let s = body.indexOf("\n", i) + 1;
+  const e = body.indexOf("endstream", s);
   if (e < 0) return "";
   const bytes = new Uint8Array(e - s);
-  for (let k = 0; k < bytes.length; k++) bytes[k] = raw.charCodeAt(s + k) & 0xff;
-  if (/FlateDecode/.test(dict)) return await inflate(bytes);
+  for (let k = 0; k < bytes.length; k++) bytes[k] = body.charCodeAt(s + k) & 0xff;
+  if (/FlateDecode/.test(body)) return await inflate(bytes);
   return new TextDecoder("latin1").decode(bytes);
 }
 
@@ -85,8 +86,9 @@ function parseContent(content: string) {
       const ys = pts.map((p) => p[1]);
       const w = Math.max(...xs) - Math.min(...xs);
       const h = Math.max(...ys) - Math.min(...ys);
-      // a notehead is a small filled closed shape
-      if (closed && w >= 3 && w <= 16 && h >= 2 && h <= 12 && h / w < 1.2) {
+      // a notehead is a small filled closed shape, wider than tall
+      // (bounds are loose here; real size-vs-spacing checks happen in assignHeads)
+      if (closed && w >= 2 && w <= 24 && h >= 2 && h <= 16 && h / w < 1.2) {
         heads.push({ x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2 });
       }
     }
@@ -143,20 +145,25 @@ type RawPage = { width: number; height: number; segs: Seg[]; heads: Head[] };
 export async function parsePdfPages(buf: ArrayBuffer): Promise<RawPage[]> {
   const raw = new TextDecoder("latin1").decode(new Uint8Array(buf));
   const pages: RawPage[] = [];
-  const re = /(\d+)\s+0\s+obj([\s\S]{0,4000}?)endobj/g;
+  // collect every "N 0 obj ... endobj" body first; dict key order varies by writer,
+  // so never assume /Contents comes before /MediaBox inside a page dictionary
+  const re = /(\d+)\s+0\s+obj([\s\S]{0,40000}?)endobj/g;
   const objects = new Map<string, string>();
   let om: RegExpExecArray | null;
   while ((om = re.exec(raw))) objects.set(om[1], om[2]);
-  const pageRe = /\/Type\s*\/Page[^s][\s\S]{0,600}?\/Contents\s+(\d+)\s+0\s+R[\s\S]{0,200}?\/MediaBox\s*\[\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)/g;
-  let pm: RegExpExecArray | null;
-  while ((pm = pageRe.exec(raw))) {
-    const dict = objects.get(pm[1]) ?? "";
-    const content = /\/Length/.test(dict) ? await decodeStream(raw, dict) : "";
-    if (!content) continue;
+  for (const body of objects.values()) {
+    if (!/\/Type\s*\/Page[^s]/.test(body)) continue;
+    const mb = /\/MediaBox\s*\[\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)/.exec(body);
+    const cr = /\/Contents\s+(\d+)\s+0\s+R/.exec(body);
+    if (!mb || !cr) continue;
+    const contentObj = objects.get(cr[1]);
+    if (!contentObj) continue;
+    const content = await decodeStreamBody(contentObj);
+    if (!content.trim()) continue;
     const parsed = parseContent(content);
     pages.push({
-      width: parseFloat(pm[4]) - parseFloat(pm[2]),
-      height: parseFloat(pm[5]) - parseFloat(pm[3]),
+      width: parseFloat(mb[3]) - parseFloat(mb[1]),
+      height: parseFloat(mb[4]) - parseFloat(mb[2]),
       segs: parsed.segs,
       heads: parsed.heads,
     });
@@ -274,9 +281,18 @@ function groupStaves(segs: Seg[], height: number, expect: number) {
   return { staves: staves.slice(0, Math.max(expect, 1)), spacing: staves.length ? (staves[0].yTop - staves[0].yBottom) / 4 : 10 };
 }
 
+const LETTER_SEMI = [0, 2, 4, 5, 7, 9, 11]; // C D E F G A B
+// staff steps are DIATONIC (one letter per half-space), not chromatic:
+// the top line of a treble staff is F5; 8 diatonic steps down the bottom
+// line is E4 (midi 64), not 13 semitones below 77.
 function pitchesOnStaff(topMidi: number, spacing: number, yTop: number, y: number) {
   const steps = Math.round((yTop - y) / (spacing / 2)); // PDF y up: higher y = higher pitch
-  return topMidi - steps;
+  const topLetter = LETTER_SEMI.indexOf(((topMidi % 12) + 12) % 12);
+  const topOctave = Math.floor(topMidi / 12) - 1;
+  let idx = topLetter - steps;
+  const octave = topOctave + Math.floor(idx / 7);
+  idx = ((idx % 7) + 7) % 7;
+  return (octave + 1) * 12 + LETTER_SEMI[idx];
 }
 
 function assignHeads(

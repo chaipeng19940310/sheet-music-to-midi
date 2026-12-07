@@ -1,0 +1,27 @@
+"use client";
+
+import { useEffect, useState } from "react";
+
+const NOTICES: Record<string, string> = {
+  unavailable:
+    "Signing in with Google isn't connected on this site yet, so checkout can't start. Please try again later or use the contact page to reach us.",
+  canceled:
+    "Checkout was canceled — you have not been charged. You can pick a plan again any time.",
+};
+
+export default function CheckoutNotice() {
+  const [message, setMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    const param = new URLSearchParams(window.location.search);
+    const state = param.get("signin") ?? (param.get("canceled") ? "canceled" : null);
+    if (state && NOTICES[state]) setMessage(NOTICES[state]);
+  }, []);
+
+  if (!message) return null;
+  return (
+    <p role="status" style={{ maxWidth: "68ch", marginTop: 14, fontWeight: 600 }}>
+      {message}
+    </p>
+  );
+}

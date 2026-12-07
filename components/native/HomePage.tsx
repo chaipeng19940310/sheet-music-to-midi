@@ -58,6 +58,15 @@ export default function HomePage() {
                 cta={c.ctas?.[0]?.label ?? "Convert a page free"}
                 href="#converter"
               />
+              <p className="plan-terms" style={{ marginTop: "0.75rem", textAlign: "center" }}>
+                <a
+                  className="ghost-btn"
+                  href="/api/pay/checkout?plan=teacher&trial=1"
+                  data-shipsite-checkout
+                >
+                  Start Teacher trial — 7 days free, then $7.99/mo
+                </a>
+              </p>
             </Container>
           </Section>
         )}

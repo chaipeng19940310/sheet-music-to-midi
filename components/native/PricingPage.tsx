@@ -1,6 +1,7 @@
 import { Container, Section } from "@/components/Layout";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import BillingToggle from "@/components/site/BillingToggle";
+import BillingNotice from "@/components/site/BillingNotice";
 import { rich } from "@/components/site/Inline";
 import { siteConfig } from "@/lib/site-config";
 import { content } from "@/lib/content";
@@ -124,6 +125,12 @@ export default function PricingPage() {
             <h1>{page.h1}</h1>
             <p style={{ maxWidth: "68ch" }}>{rich(page.heroText ?? "")}</p>
             <BillingToggle monthly={monthlyGrid} yearly={yearlyGrid} />
+            <p className="plan-terms">
+              <a className="ghost-btn" href="/api/pay/portal" data-shipsite-billing-portal>
+                Manage or cancel your subscription
+              </a>
+            </p>
+            <BillingNotice />
             {extraCtas.map((cta) => (
               <PlanCta key={cta.label} cta={cta} />
             ))}

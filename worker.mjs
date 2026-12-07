@@ -42,6 +42,15 @@ function cookieSet(name, value, maxAge, extra = "") {
 
 const TIER_PRICE = { teacher: { month: 799, year: 7900 }, studio: { month: 1499, year: 14900 } };
 const PLAN_LIMITS = { free: { project: 1, monthly: null }, teacher: { project: 10, monthly: 60 }, studio: { project: 30, monthly: 200 } };
+// GET /api/pay/plan answers "plans": every tier with the same limits the Worker enforces,
+// so QA and the pages can read allowances from one source.
+const PLAN_ANSWER = {
+  free: { limits: { pages_per_project: PLAN_LIMITS.free.project, pages_per_month: PLAN_LIMITS.free.monthly, merged_export: false, split_export: false } },
+  teacher: { limits: { pages_per_project: PLAN_LIMITS.teacher.project, pages_per_month: PLAN_LIMITS.teacher.monthly, merged_export: true, split_export: false } },
+  "teacher-year": { limits: { pages_per_project: PLAN_LIMITS.teacher.project, pages_per_month: PLAN_LIMITS.teacher.monthly, merged_export: true, split_export: false } },
+  studio: { limits: { pages_per_project: PLAN_LIMITS.studio.project, pages_per_month: PLAN_LIMITS.studio.monthly, merged_export: true, split_export: true } },
+  "studio-year": { limits: { pages_per_project: PLAN_LIMITS.studio.project, pages_per_month: PLAN_LIMITS.studio.monthly, merged_export: true, split_export: true } },
+};
 
 function sameOrigin(req) {
   const origin = req.headers.get("Origin");
@@ -281,7 +290,14 @@ async function handleCheckout(req, env, url) {
 
   const user = await userFromSession(req, env);
   if (!user) {
-    if (!googleConnected(env)) return err("google_not_connected", 503);
+    if (!googleConnected(env)) {
+      // Google sign-in is not configured yet: never hand a visitor raw JSON.
+      // Send them to the checkout page, which explains the state in plain words.
+      return new Response(null, {
+        status: 303,
+        headers: { Location: "/checkout/?signin=unavailable", "Cache-Control": "no-store" },
+      });
+    }
     const next = `/api/pay/checkout?tier=${tier}&period=${period}${trial ? "&trial=1" : ""}`;
     return new Response(null, { status: 302, headers: { Location: `/api/auth/google/start?next=${encodeURIComponent(next)}`, "Cache-Control": "no-store" } });
   }
@@ -367,17 +383,17 @@ async function handleReturn(req, env, url) {
   });
 }
 
-// webhook: verify the signature over the raw bytes, then apply the event
+// webhook: verify the signature over the raw bytes FIRST — a bad signature is a
+// refusal (400), never a server failure, and must be answered before any
+// key/DB availability check so the provider never retries an unverifiable event.
 async function handleWebhook(req, env) {
-  const secret = env.STRIPE_WEBHOOK_SECRET;
-  if (!stripeKey(env)) return err("stripe_not_connected", 503);
-  if (!secret) return err("stripe_not_connected", 503);
   const sigHeader = req.headers.get("Stripe-Signature") || "";
   const parts = Object.fromEntries(sigHeader.split(",").map((p) => p.split("=")));
   const t = parts.t;
   const given = parts.v1;
-  if (!t || !given) return err("invalid_signature", 400);
   const body = await req.text();
+  const secret = env.STRIPE_WEBHOOK_SECRET;
+  if (!secret || !t || !given) return err("invalid_signature", 400);
   const expected = await hmacHex(secret, `${t}.${body}`);
   if (expected !== given || Math.abs(nowSec() - parseInt(t, 10)) > 300) return err("invalid_signature", 400);
   let event;
@@ -489,6 +505,7 @@ async function handlePlan(req, env) {
     return json({
       tier: "free", status: "free", period: null, project_limit: 1, monthly_limit: null,
       remaining: null, resets_at: null, merged_export: false, split_export: false, pending: false,
+      plans: PLAN_ANSWER,
     });
   }
   const plan = await env.DB.prepare("SELECT * FROM plans WHERE user_id=?").bind(user.id).first();
@@ -520,6 +537,7 @@ async function handlePlan(req, env) {
     merged_export: tier === "teacher" || tier === "studio",
     split_export: tier === "studio",
     pending: Boolean(pending),
+    plans: PLAN_ANSWER,
   });
 }
 
@@ -568,8 +586,13 @@ async function handleUsage(req, env) {
   return new Response(null, { status: 204 });
 }
 
+function seeOther(location) {
+  return new Response(null, { status: 303, headers: { Location: location, "Cache-Control": "no-store" } });
+}
+
 async function handlePortal(req, env, url) {
-  if (!stripeKey(env)) return err("stripe_not_connected", 503);
+  // a visitor-opened backend address must land on a human page, never raw JSON
+  if (!stripeKey(env)) return seeOther("/pricing/?billing=unavailable");
   const user = await userFromSession(req, env);
   const buyer = await buyerFromCookie(req, env);
   let userId = user?.id || null;
@@ -584,13 +607,13 @@ async function handlePortal(req, env, url) {
     userId = buyer.userId;
     customer = buyer.customer;
   } else {
-    return err("buyer_required", 401);
+    return seeOther("/pricing/?billing=signin");
   }
-  if (!customer) return err("customer_not_found", 404);
+  if (!customer) return seeOther("/pricing/?billing=notfound");
   if (!(await rateLimit(env, "portal", userId, 10, 600))) return err("rate_limited", 429);
   const params = new URLSearchParams();
   params.set("customer", customer);
-  params.set("return_url", `${url.origin}/account/`);
+  params.set("return_url", `${url.origin}/pricing/`);
   const res = await stripe(env, "billing_portal/sessions", params);
   if (res.error) return err(res.error, 502);
   return new Response(null, { status: 303, headers: { Location: res.data.url, "Cache-Control": "no-store" } });
@@ -640,7 +663,7 @@ async function handleApi(req, env) {
   if (!env.DB) return err("db_unavailable", 503);
 
   if (path === "/api/auth/config" && method === "GET") {
-    return json({ methods: ["google"], connected: googleConnected(env) });
+    return json({ sign_in_ready: googleConnected(env) });
   }
   if (path === "/api/auth/google/start" && method === "GET") {
     if (!(await rateLimit(env, "gstart", ip(req), 10, 600))) return err("rate_limited", 429);

@@ -2,6 +2,7 @@ import { siteConfig } from "@/lib/site-config";
 import { Container, Section } from "@/components/Layout";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import CheckoutReview from "@/components/site/CheckoutReview";
+import CheckoutNotice from "@/components/site/CheckoutNotice";
 import { content } from "@/lib/content";
 import { rich } from "@/components/site/Inline";
 import { Inline } from "@/components/site/Inline";
@@ -26,6 +27,7 @@ export default function CheckoutPage() {
             <h1>{c.h1}</h1>
             <p style={{ maxWidth: "68ch" }}>{rich(c.heroText)}</p>
             <CheckoutReview beforeBody={before ? before.body : ""} />
+            <CheckoutNotice />
             {before && (
               <p id={before.id} style={{ maxWidth: "68ch", marginTop: 14 }}>
                 <Inline text={before.body} />
