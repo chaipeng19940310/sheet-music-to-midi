@@ -251,7 +251,7 @@ export default function ScoreTool({ reason }: { reason?: string }) {
       )}
 
       {phase === "success" && score && page && (
-        <div className="capability-result" data-tool-output data-testid="tool-result">
+        <div className="capability-result" data-tool-output data-state="success" data-testid="tool-result">
           <div className="result-meta">
             <p className="result-line">
               {ui.pageWord} {selPage + 1}{page.pageCount ? ` ${ui.ofWord} ${page.pageCount}` : ""}, {ui.measureWord} {selMeasure + 1} · {mLabel}

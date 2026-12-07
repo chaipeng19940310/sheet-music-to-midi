@@ -2,6 +2,7 @@ import { Container, Section } from "@/components/Layout";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import BillingToggle from "@/components/site/BillingToggle";
 import BillingNotice from "@/components/site/BillingNotice";
+import PlanBuy from "@/components/site/PlanBuy";
 import { rich } from "@/components/site/Inline";
 import { siteConfig } from "@/lib/site-config";
 import { content } from "@/lib/content";
@@ -31,19 +32,14 @@ type PricingSection = {
 };
 
 function PlanCta({ cta }: { cta: PricingCta }) {
-  const className = cta.primary ? "btn btn-primary" : "ghost-btn";
   if (!cta.href) {
     return <p className="plan-terms">{cta.label}</p>;
   }
   if (cta.action === "checkout" && cta.product) {
-    return (
-      <a className={className} href={cta.href} data-shipsite-checkout data-product={cta.product}>
-        {cta.label}
-      </a>
-    );
+    return <PlanBuy label={cta.label} href={cta.href} product={cta.product} primary={cta.primary} />;
   }
   return (
-    <a className={className} href={cta.href}>
+    <a className={cta.primary ? "btn btn-primary" : "ghost-btn"} href={cta.href}>
       {cta.label}
     </a>
   );

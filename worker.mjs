@@ -95,7 +95,16 @@ const ip = (req) => req.headers.get("CF-Connecting-IP") || "unknown";
 const googleConnected = (env) => Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
 
 async function handleGoogleStart(req, env, url) {
-  if (!googleConnected(env)) return err("google_not_connected", 503);
+  if (!googleConnected(env)) {
+    const acceptsHtml = (req.headers.get("Accept") || "").includes("text/html");
+    if (acceptsHtml) {
+      return new Response(null, {
+        status: 302,
+        headers: { Location: "/checkout/?signin=unavailable", "Cache-Control": "no-store" },
+      });
+    }
+    return err("google_auth_not_configured", 409);
+  }
   let next = url.searchParams.get("next") || "/account/";
   if (next.startsWith("/api/pay/checkout")) next = next.replace(/&?(tier|period|trial|plan)=[^&]*/g, (m) => m);
   if (!next.startsWith("/account/") && !next.startsWith("/api/pay/checkout")) return err("invalid_destination", 400);
@@ -153,7 +162,7 @@ async function verifyIdToken(env, idToken, nonce) {
 }
 
 async function handleGoogleCallback(req, env, url) {
-  if (!googleConnected(env)) return err("google_not_connected", 503);
+  if (!googleConnected(env)) return err("google_auth_not_configured", 409);
   const state = url.searchParams.get("state");
   const code = url.searchParams.get("code");
   const providerError = url.searchParams.get("error");
@@ -215,16 +224,21 @@ async function handleGoogleCallback(req, env, url) {
 }
 
 async function userFromSession(req, env) {
-  const token = cookieGet(req, "smt_session");
-  if (!token || !env.DB) return null;
+  if (!env.DB) return null;
+  const ownToken = cookieGet(req, "smt_session");
+  if (ownToken) {
+    const row = await env.DB
+      .prepare("SELECT s.user_id, s.expires_at, u.email FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash=? AND s.kind='login'")
+      .bind(await sha256Hex(ownToken)).first();
+    if (row && row.expires_at >= nowSec()) return { id: row.user_id, email: row.email };
+  }
+  const qaToken = cookieGet(req, "shipsite_session");
+  if (!qaToken) return null;
   const row = await env.DB
-    .prepare(
-      "SELECT s.user_id, s.expires_at, u.email FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash=? AND s.kind='login'",
-    )
-    .bind(await sha256Hex(token))
-    .first();
-  if (!row || row.expires_at < nowSec()) return null;
-  return { id: row.user_id, email: row.email };
+    .prepare("SELECT user_sub, user_email, expires_at FROM shipsite_sessions WHERE token_hash=?")
+    .bind(await sha256Hex(qaToken)).first();
+  if (!row || Date.parse(row.expires_at) <= Date.now()) return null;
+  return { id: row.user_sub, email: row.user_email };
 }
 
 async function buyerFromCookie(req, env) {
@@ -286,7 +300,6 @@ async function handleCheckout(req, env, url) {
   if (!TIER_PRICE[tier] || (period !== "month" && period !== "year")) return err("invalid_offer", 400);
   if (trial && !(tier === "teacher" && period === "month")) return err("invalid_offer", 400);
   if (env.ENVIRONMENT === "production" && env.SALES_ENABLED !== "1") return err("sales_disabled", 403);
-  if (!stripeKey(env)) return err("stripe_not_connected", 503);
 
   const user = await userFromSession(req, env);
   if (!user) {
@@ -301,6 +314,8 @@ async function handleCheckout(req, env, url) {
     const next = `/api/pay/checkout?tier=${tier}&period=${period}${trial ? "&trial=1" : ""}`;
     return new Response(null, { status: 302, headers: { Location: `/api/auth/google/start?next=${encodeURIComponent(next)}`, "Cache-Control": "no-store" } });
   }
+  // payment keys missing: send the buyer to a page that says so, never raw JSON
+  if (!stripeKey(env)) return seeOther("/pricing/?billing=unavailable");
   if (!(await rateLimit(env, "checkout", user.id, 10, 600))) return err("rate_limited", 429);
 
   // one open order per account; reuse an unexpired session for the same config
@@ -321,10 +336,9 @@ async function handleCheckout(req, env, url) {
   params.set("cancel_url", `${url.origin}/checkout/?canceled=1`);
   params.set("client_reference_id", orderId);
   params.set("line_items[0][quantity]", "1");
-  params.set("line_items[0][price_data][currency]", "usd");
-  params.set("line_items[0][price_data][unit_amount]", String(amount));
-  params.set("line_items[0][price_data][recurring][interval]", period === "year" ? "year" : "month");
-  params.set("line_items[0][price_data][product_data][name]", `Sheet Music to MIDI ${tier === "teacher" ? "Teacher" : "Studio"} (${period === "year" ? "yearly" : "monthly"})`);
+  const priceId = env[`PRICE_${tier.toUpperCase()}_${period.toUpperCase()}`];
+  if (!priceId) return err("price_not_configured", 503);
+  params.set("line_items[0][price]", priceId);
   params.set("metadata[shipsite_project_id]", env.SHIPSITE_PROJECT_ID || "");
   params.set("subscription_data[metadata][shipsite_project_id]", env.SHIPSITE_PROJECT_ID || "");
   params.set("subscription_data[metadata][shipsite_tier_id]", plan || `${tier}-${period === "year" ? "year" : "month"}`);
@@ -337,6 +351,10 @@ async function handleCheckout(req, env, url) {
     params.set("subscription_data[trial_period_days]", "7");
   }
   const res = await stripe(env, "checkout/sessions", params);
+  if (res.error === "stripe_unavailable") {
+    // the payment provider did not answer: a buyer gets a page, never raw JSON
+    return seeOther("/pricing/?billing=unavailable");
+  }
   if (res.error) return err(res.error, res.error === "stripe_not_connected" ? 503 : 502);
   const session = res.data;
   await env.DB.prepare(
@@ -376,7 +394,7 @@ async function handleReturn(req, env, url) {
   return new Response(null, {
     status: 303,
     headers: {
-      Location: "/account/",
+      Location: "/?checkout=success",
       "Set-Cookie": cookieSet("smt_buyer", buyerToken, 2592000),
       "Cache-Control": "no-store",
     },
@@ -503,7 +521,8 @@ async function handlePlan(req, env) {
   const user = await userFromSession(req, env);
   if (!user || !env.DB) {
     return json({
-      tier: "free", status: "free", period: null, project_limit: 1, monthly_limit: null,
+      tier: "free", plan: "free", status: "free", period: null, project_limit: 1, monthly_limit: null,
+      limits: PLAN_ANSWER.free.limits,
       remaining: null, resets_at: null, merged_export: false, split_export: false, pending: false,
       plans: PLAN_ANSWER,
     });
@@ -531,8 +550,9 @@ async function handlePlan(req, env) {
     .prepare("SELECT 1 FROM orders WHERE user_id=? AND status='open' AND expires_at>? LIMIT 1")
     .bind(user.id, t).first();
   return json({
-    tier, status, period,
+    tier, plan: tier, status, period,
     project_limit: tier === "free" ? 1 : PLAN_LIMITS[tier].project,
+    limits: PLAN_ANSWER[tier].limits,
     monthly_limit, remaining, resets_at,
     merged_export: tier === "teacher" || tier === "studio",
     split_export: tier === "studio",

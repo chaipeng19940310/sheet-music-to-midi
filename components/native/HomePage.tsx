@@ -4,6 +4,7 @@ import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import ScoreTool from "./ScoreTool";
 import { content } from "@/lib/content";
 import { rich } from "@/components/site/Inline";
+import PlanBuy from "@/components/site/PlanBuy";
 import type { ReactNode } from "react";
 
 type HomeSection = {
@@ -59,13 +60,11 @@ export default function HomePage() {
                 href="#converter"
               />
               <p className="plan-terms" style={{ marginTop: "0.75rem", textAlign: "center" }}>
-                <a
-                  className="ghost-btn"
+                <PlanBuy
+                  label="Start Teacher trial — 7 days free, then $7.99/mo"
                   href="/api/pay/checkout?plan=teacher&trial=1"
-                  data-shipsite-checkout
-                >
-                  Start Teacher trial — 7 days free, then $7.99/mo
-                </a>
+                  product="teacher"
+                />
               </p>
             </Container>
           </Section>

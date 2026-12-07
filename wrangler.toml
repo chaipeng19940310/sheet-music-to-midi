@@ -9,7 +9,7 @@ run_worker_first = true
 
 [env.preview]
 name = "sheet-music-to-midi-preview"
-vars = { ENVIRONMENT = "preview" }
+vars = { ENVIRONMENT = "preview", SHIPSITE_PROJECT_ID = "prj_fb5f6417-ef7", PRICE_TEACHER_MONTH = "price_1Uk3gP7JY3eZ68Jh85DElEGi", PRICE_TEACHER_YEAR = "price_1Uk3gP7JY3eZ68Jh1N6W26hH", PRICE_STUDIO_MONTH = "price_1Uk3gQ7JY3eZ68JhtyDR6cQJ", PRICE_STUDIO_YEAR = "price_1Uk3gR7JY3eZ68JhVDIBaZVs" }
 
 [[env.preview.d1_databases]]
 binding = "DB"
@@ -18,7 +18,7 @@ database_id = "1131c1d3-c7eb-4fad-b6b8-76482e1c1a32"
 
 [env.production]
 name = "sheet-music-to-midi"
-vars = { ENVIRONMENT = "production", NEXT_PUBLIC_SITE_URL = "https://shipsite-site-prj-fb5f6417-ef7-sheet-music-to.workers.dev" }
+vars = { ENVIRONMENT = "production", SHIPSITE_ENVIRONMENT = "production", NEXT_PUBLIC_SITE_URL = "https://shipsite-site-prj-fb5f6417-ef7-sheet-music-to.workers.dev" }
 
 [[env.production.d1_databases]]
 binding = "DB"
