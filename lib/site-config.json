@@ -62,10 +62,24 @@
     }
   ],
   "footerNote": "Sheet Music to MIDI converts printed scores you have permission to use. Recognition runs in your browser.",
-  "palette": ["#c3dfd1", "#fbfdfc", "#102f2c", "#14594c", "#e2efe8"],
-  "type": { "display": "DM Serif Display", "text": "Public Sans" },
+  "palette": [
+    "#c3dfd1",
+    "#fbfdfc",
+    "#102f2c",
+    "#14594c",
+    "#e2efe8"
+  ],
+  "type": {
+    "display": "DM Serif Display",
+    "text": "Public Sans"
+  },
   "runtimeRequirements": {
     "requiresBilling": true
   },
-  "publicSalesAllowed": true
+  "publicSalesAllowed": true,
+  "analyticsTags": {
+    "ga4": "G-R5QGD2S8JS",
+    "clarity": "zpq2mdlhop",
+    "gtm": "GTM-5L4XKB6Q"
+  }
 }
