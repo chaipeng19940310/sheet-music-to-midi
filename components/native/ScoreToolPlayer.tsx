@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { scoreToMidi } from "@/lib/score-engine";
 import type { PageScore } from "@/lib/score-engine";
-import { ui } from "@/lib/ui-strings";
 
 type Stop = () => void;
 
@@ -96,7 +95,7 @@ export function MidiPlayer({ pages, tempo, beats, label }: { pages: PageScore[];
         type="button"
         className="play-btn"
         data-testid="tool-play"
-        aria-label={playing ? ui.pause : ui.play}
+        aria-label={playing ? `${label} — pause` : label}
         aria-pressed={playing}
         onClick={() => void play()}
       >

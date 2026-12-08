@@ -441,11 +441,11 @@ export function scoreToMidi(pages: PageScore[], tempo: number, name: string, bea
   void name;
   const bytes: number[] = [];
   const push = (...b: number[]) => bytes.push(...b);
-  const vlq = (v: number) => {
+  const vlq = (v: number, out: number[] = bytes) => {
     const buf = [v & 0x7f];
     v >>= 7;
     while (v > 0) { buf.unshift((v & 0x7f) | 0x80); v >>= 7; }
-    push(...buf);
+    out.push(...buf);
   };
   push(0x4d, 0x54, 0x68, 0x64, 0, 0, 0, 6, 0, 1, 0, (tracks.length + 1) & 0xff, tpb >> 8, tpb & 0xff);
   // tempo track
@@ -460,11 +460,11 @@ export function scoreToMidi(pages: PageScore[], tempo: number, name: string, bea
     const sorted = [...t.events].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
     let cursor = 0;
     for (const [start, note, dur] of sorted) {
-      vlq(Math.max(0, Math.round(start - cursor))); body.push(0x90 | ch, note, 100);
-      vlq(Math.max(1, Math.round(dur))); body.push(0x80 | ch, note, 0);
+      vlq(Math.max(0, Math.round(start - cursor)), body); body.push(0x90 | ch, note, 100);
+      vlq(Math.max(1, Math.round(dur)), body); body.push(0x80 | ch, note, 0);
       cursor = Math.max(cursor, start + dur);
     }
-    vlq(0); body.push(0xff, 0x2f, 0x00);
+    vlq(0, body); body.push(0xff, 0x2f, 0x00);
     push(0x4d, 0x54, 0x72, 0x6b, (body.length >> 24) & 0xff, (body.length >> 16) & 0xff, (body.length >> 8) & 0xff, body.length & 0xff, ...body);
   });
   return new Uint8Array(bytes);
