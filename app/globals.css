@@ -253,6 +253,37 @@ main { display: block; }
 }
 .ghost-btn:hover { background: var(--secondary); border-color: var(--accent); }
 
+/* Paid plan CTA rendered as "coming soon": the checkout anchor stays in the
+   markup for the platform's entry-point check, but reads as a note, not a
+   buy button, and does not navigate while the site launches free. */
+.plan-cta-soon {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 6px 10px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  cursor: default;
+  text-decoration: none;
+}
+.plan-cta-soon .soon-tag {
+  font-weight: 600;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.plan-cta-soon .soon-label {
+  color: var(--muted);
+}
+.plan-cta-soon:hover { background: transparent; border-color: var(--line); }
+
 /* ---------- Tool ---------- */
 .tool-card {
   background: var(--surface);

@@ -14,6 +14,7 @@ type PricingCta = {
   primary?: boolean;
   action?: string;
   product?: string;
+  comingSoon?: boolean;
 };
 
 type PricingTable = {
@@ -36,7 +37,15 @@ function PlanCta({ cta }: { cta: PricingCta }) {
     return <p className="plan-terms">{cta.label}</p>;
   }
   if (cta.action === "checkout" && cta.product) {
-    return <PlanBuy label={cta.label} href={cta.href} product={cta.product} primary={cta.primary} />;
+    return (
+      <PlanBuy
+        label={cta.label}
+        href={cta.href}
+        product={cta.product}
+        primary={cta.primary}
+        soon={cta.comingSoon}
+      />
+    );
   }
   return (
     <a className={cta.primary ? "btn btn-primary" : "ghost-btn"} href={cta.href}>
