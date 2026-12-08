@@ -59,8 +59,8 @@ export default function HomePage() {
                 cta={c.ctas?.[0]?.label ?? "Convert a page free"}
                 href="#converter"
               />
-              <p className="plan-terms" style={{ marginTop: "0.75rem", textAlign: "center" }}>
-                <p className="coming-soon">Paid plans are coming soon — the converter itself is free, no account needed.</p>
+              <p className="coming-soon plan-terms" style={{ marginTop: "0.75rem", textAlign: "center" }}>
+                Paid plans are coming soon — the converter itself is free, no account needed.
               </p>
             </Container>
           </Section>
