@@ -60,11 +60,7 @@ export default function HomePage() {
                 href="#converter"
               />
               <p className="plan-terms" style={{ marginTop: "0.75rem", textAlign: "center" }}>
-                <PlanBuy
-                  label="Start Teacher trial — 7 days free, then $7.99/mo"
-                  href="/api/pay/checkout?plan=teacher&trial=1"
-                  product="teacher"
-                />
+                <p className="coming-soon">Paid plans are coming soon — the converter itself is free, no account needed.</p>
               </p>
             </Container>
           </Section>
