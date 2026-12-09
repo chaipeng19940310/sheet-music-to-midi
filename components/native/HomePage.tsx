@@ -4,7 +4,6 @@ import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import ScoreTool from "./ScoreTool";
 import { content } from "@/lib/content";
 import { rich } from "@/components/site/Inline";
-import PlanBuy from "@/components/site/PlanBuy";
 import type { ReactNode } from "react";
 
 type HomeSection = {

@@ -74,12 +74,22 @@
     "text": "Public Sans"
   },
   "runtimeRequirements": {
-    "requiresBilling": true
+    "requiresBilling": false
   },
-  "publicSalesAllowed": true,
+  "publicSalesAllowed": false,
+  "freeFirstLaunch": {
+    "reason": "owner_chose",
+    "deferred": [
+      "google_sign_in"
+    ]
+  },
   "analyticsTags": {
     "ga4": "G-R5QGD2S8JS",
     "clarity": "zpq2mdlhop",
-    "gtm": "GTM-5L4XKB6Q"
+    "gtm": "GTM-5L4XKB6Q",
+    "plausible": {
+      "src": "https://plausible.shipsolo.io/js/script.js",
+      "domain": "sheet-musictomidi.com"
+    }
   }
 }

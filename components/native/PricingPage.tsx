@@ -33,22 +33,16 @@ type PricingSection = {
 };
 
 function PlanCta({ cta }: { cta: PricingCta }) {
-  if (!cta.href) {
+  // Free launch: paid plans are "coming soon" — no checkout control, no
+  // /api/pay link is ever rendered.
+  if (cta.action === "checkout" || cta.comingSoon) {
+    return <PlanBuy label={cta.label} />;
+  }
+  if (!cta.href || cta.href.startsWith("/api/")) {
     return <p className="plan-terms">{cta.label}</p>;
   }
-  if (cta.action === "checkout" && cta.product) {
-    return (
-      <PlanBuy
-        label={cta.label}
-        href={cta.comingSoon ? "" : cta.href}
-        product={cta.product}
-        primary={cta.primary}
-        soon={cta.comingSoon}
-      />
-    );
-  }
   return (
-    <a className={cta.primary ? "btn btn-primary" : "ghost-btn"} href={cta.href || "#"}>
+    <a className={cta.primary ? "btn btn-primary" : "ghost-btn"} href={cta.href}>
       {cta.label}
     </a>
   );
