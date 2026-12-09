@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { siteConfig } from "@/lib/site-config";
 
 export function buildMetadata(title: string, description: string, path: string): Metadata {
-  const base = process.env.NEXT_PUBLIC_SITE_URL ?? "https://site.example";
+  const base = process.env.NEXT_PUBLIC_SITE_URL ?? "https://sheet-musictomidi.com";
   const url = new URL(path, base).toString();
   return {
     title,

@@ -4,7 +4,7 @@ import { siteRoutes } from "@/lib/site-config";
 export const dynamic = "force-static";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const base = process.env.NEXT_PUBLIC_SITE_URL ?? "https://site.example";
+  const base = process.env.NEXT_PUBLIC_SITE_URL ?? "https://sheet-musictomidi.com";
   // The checkout page is transactional and never indexable.
   const paths = siteRoutes
     .map((r) => r.path)
