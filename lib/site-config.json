@@ -1,0 +1,85 @@
+{
+  "name": "Sheet Music to MIDI",
+  "domain": "sheet-music-to-midi",
+  "nav": [
+    {
+      "label": "Converter",
+      "href": "/#converter"
+    },
+    {
+      "label": "Pricing",
+      "href": "/pricing/"
+    },
+    {
+      "label": "Contact",
+      "href": "/contact/"
+    }
+  ],
+  "brandLogo": "/logo.svg",
+  "footerGroups": [
+    {
+      "title": "Product",
+      "links": [
+        {
+          "label": "Converter",
+          "href": "/#converter"
+        },
+        {
+          "label": "Pricing",
+          "href": "/pricing/"
+        },
+        {
+          "label": "Checkout",
+          "href": "/checkout/"
+        }
+      ]
+    },
+    {
+      "title": "Support",
+      "links": [
+        {
+          "label": "Contact",
+          "href": "/contact/"
+        }
+      ]
+    },
+    {
+      "title": "Legal",
+      "links": [
+        {
+          "label": "Privacy Policy",
+          "href": "/privacy/"
+        },
+        {
+          "label": "Terms of Service",
+          "href": "/terms/"
+        },
+        {
+          "label": "Refund Policy",
+          "href": "/refund-policy/"
+        }
+      ]
+    }
+  ],
+  "footerNote": "Sheet Music to MIDI converts printed scores you have permission to use. Recognition runs in your browser.",
+  "palette": [
+    "#c3dfd1",
+    "#fbfdfc",
+    "#102f2c",
+    "#14594c",
+    "#e2efe8"
+  ],
+  "type": {
+    "display": "DM Serif Display",
+    "text": "Public Sans"
+  },
+  "runtimeRequirements": {
+    "requiresBilling": true
+  },
+  "publicSalesAllowed": true,
+  "analyticsTags": {
+    "ga4": "G-R5QGD2S8JS",
+    "clarity": "zpq2mdlhop",
+    "gtm": "GTM-5L4XKB6Q"
+  }
+}

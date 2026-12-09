@@ -1,0 +1,824 @@
+// Sheet Music to MIDI — site Worker: static pages + /api routes (auth, pay, usage, contact).
+
+const IS_DEV_HOST = (h) => {
+  if (!h) return true;
+  const host = h.replace(/:\d+$/, "");
+  return host === "localhost" || host.endsWith(".localhost") || /^(\d{1,3}\.){3}\d{1,3}$/.test(host) || host === "[::1]";
+};
+
+const json = (data, status = 200, headers = {}) =>
+  new Response(JSON.stringify(data), {
+    status,
+    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...headers },
+  });
+const err = (code, status) => json({ error: code }, status);
+
+const enc = new TextEncoder();
+async function sha256Hex(s) {
+  const d = await crypto.subtle.digest("SHA-256", enc.encode(s));
+  return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+const b64url = (buf) =>
+  btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+async function hmacHex(key, msg) {
+  const k = await crypto.subtle.importKey("raw", enc.encode(key), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = await crypto.subtle.sign("HMAC", k, enc.encode(msg));
+  return [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+const randToken = (n = 32) => b64url(crypto.getRandomValues(new Uint8Array(n)));
+const nowSec = () => Math.floor(Date.now() / 1000);
+
+function cookieGet(req, name) {
+  const h = req.headers.get("Cookie") || "";
+  for (const part of h.split(";")) {
+    const [k, ...v] = part.trim().split("=");
+    if (k === name) return v.join("=");
+  }
+  return null;
+}
+function cookieSet(name, value, maxAge, extra = "") {
+  return `${name}=${value}; Path=/; Max-Age=${maxAge}; Secure; HttpOnly; SameSite=Lax${extra ? "; " + extra : ""}`;
+}
+
+const TIER_PRICE = { teacher: { month: 799, year: 7900 }, studio: { month: 1499, year: 14900 } };
+const PLAN_LIMITS = { free: { project: 1, monthly: null }, teacher: { project: 10, monthly: 60 }, studio: { project: 30, monthly: 200 } };
+// GET /api/pay/plan answers "plans": every tier with the same limits the Worker enforces,
+// so QA and the pages can read allowances from one source.
+const PLAN_ANSWER = {
+  free: { limits: { pages_per_project: PLAN_LIMITS.free.project, pages_per_month: PLAN_LIMITS.free.monthly, merged_export: false, split_export: false } },
+  teacher: { limits: { pages_per_project: PLAN_LIMITS.teacher.project, pages_per_month: PLAN_LIMITS.teacher.monthly, merged_export: true, split_export: false } },
+  "teacher-year": { limits: { pages_per_project: PLAN_LIMITS.teacher.project, pages_per_month: PLAN_LIMITS.teacher.monthly, merged_export: true, split_export: false } },
+  studio: { limits: { pages_per_project: PLAN_LIMITS.studio.project, pages_per_month: PLAN_LIMITS.studio.monthly, merged_export: true, split_export: true } },
+  "studio-year": { limits: { pages_per_project: PLAN_LIMITS.studio.project, pages_per_month: PLAN_LIMITS.studio.monthly, merged_export: true, split_export: true } },
+};
+
+function sameOrigin(req) {
+  const origin = req.headers.get("Origin");
+  if (!origin) return true; // same-site fetch without Origin (e.g. form fallback)
+  try {
+    return new URL(origin).host === new URL(req.url).host;
+  } catch {
+    return false;
+  }
+}
+
+// ---------- rate limiting (writes only; hashed subjects, short windows) ----------
+async function rateLimit(env, scope, subject, max, windowSec) {
+  if (!env.DB) return true;
+  const t = nowSec();
+  const ws = t - (t % windowSec);
+  const sh = await sha256Hex(subject);
+  try {
+    await env.DB
+      .prepare(
+        `INSERT INTO rate_windows (scope, subject_hash, window_start, hits, expires_at) VALUES (?,?,?,?,?)
+         ON CONFLICT(scope,subject_hash,window_start) DO UPDATE SET hits = hits + 1
+         WHERE hits < ?`,
+      )
+      .bind(scope, sh, ws, 1, ws + 86400, max)
+      .run();
+    const row = await env.DB
+      .prepare("SELECT hits FROM rate_windows WHERE scope=? AND subject_hash=? AND window_start=?")
+      .bind(scope, sh, ws)
+      .first();
+    if ((row?.hits ?? 0) > max) return false;
+    if (Math.random() < 0.05) await env.DB.prepare("DELETE FROM rate_windows WHERE expires_at < ?").bind(t).run();
+    return true;
+  } catch {
+    return true; // a rate-limit failure must never block the free path
+  }
+}
+
+const ip = (req) => req.headers.get("CF-Connecting-IP") || "unknown";
+
+// ---------- Google sign-in ----------
+const googleConnected = (env) => Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
+
+async function handleGoogleStart(req, env, url) {
+  if (!googleConnected(env)) {
+    const acceptsHtml = (req.headers.get("Accept") || "").includes("text/html");
+    if (acceptsHtml) {
+      return new Response(null, {
+        status: 302,
+        headers: { Location: "/checkout/?signin=unavailable", "Cache-Control": "no-store" },
+      });
+    }
+    return err("google_auth_not_configured", 409);
+  }
+  let next = url.searchParams.get("next") || "/account/";
+  if (next.startsWith("/api/pay/checkout")) next = next.replace(/&?(tier|period|trial|plan)=[^&]*/g, (m) => m);
+  if (!next.startsWith("/account/") && !next.startsWith("/api/pay/checkout")) return err("invalid_destination", 400);
+  const state = randToken(24);
+  const nonce = randToken(16);
+  const verifier = b64url(crypto.getRandomValues(new Uint8Array(48)));
+  const challenge = b64url(await crypto.subtle.digest("SHA-256", enc.encode(verifier)));
+  let browser = cookieGet(req, "smt_browser");
+  const setBrowser = browser ? null : cookieSet("smt_browser", randToken(16), 31536000);
+  const browserHash = await sha256Hex(browser || "unknown");
+  await env.DB.prepare(
+    "INSERT INTO auth_challenges (state_hash, browser_hash, nonce, verifier, next, expires_at) VALUES (?,?,?,?,?,?)",
+  ).bind(await sha256Hex(state), browserHash, nonce, verifier, next, nowSec() + 600).run();
+  const auth = new URL("https://accounts.google.com/o/oauth2/v2/auth");
+  auth.searchParams.set("client_id", env.GOOGLE_CLIENT_ID);
+  auth.searchParams.set("response_type", "code");
+  auth.searchParams.set("scope", "openid email");
+  auth.searchParams.set("redirect_uri", `${url.origin}/api/auth/google/callback`);
+  auth.searchParams.set("state", state);
+  auth.searchParams.set("nonce", nonce);
+  auth.searchParams.set("code_challenge", challenge);
+  auth.searchParams.set("code_challenge_method", "S256");
+  const headers = { Location: auth.toString(), "Cache-Control": "no-store" };
+  if (setBrowser) headers["Set-Cookie"] = setBrowser;
+  return new Response(null, { status: 302, headers });
+}
+
+async function verifyIdToken(env, idToken, nonce) {
+  const certsRes = await fetch("https://www.googleapis.com/oauth2/v3/certs");
+  if (!certsRes.ok) return null;
+  const jwks = await certsRes.json();
+  const key = crypto.subtle.importKey(
+    "jwk",
+    jwks.keys[0],
+    { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
+    false,
+    ["verify"],
+  );
+  const [h, p, s] = idToken.split(".");
+  const payload = JSON.parse(atob(p.replace(/-/g, "+").replace(/_/g, "=")));
+  const ok = await crypto.subtle.verify(
+    "RSASSA-PKCS1-v1_5",
+    await key,
+    Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "=")), (c) => c.charCodeAt(0)),
+    enc.encode(`${h}.${p}`),
+  );
+  if (!ok) return null;
+  if (payload.iss !== "https://accounts.google.com" && payload.iss !== "accounts.google.com") return null;
+  if (payload.aud !== env.GOOGLE_CLIENT_ID) return null;
+  if (nonce && payload.nonce !== nonce) return null;
+  if (!payload.email_verified) return null;
+  const t = nowSec();
+  if (payload.exp < t || payload.iat < t - 600) return null;
+  return payload;
+}
+
+async function handleGoogleCallback(req, env, url) {
+  if (!googleConnected(env)) return err("google_auth_not_configured", 409);
+  const state = url.searchParams.get("state");
+  const code = url.searchParams.get("code");
+  const providerError = url.searchParams.get("error");
+  if (providerError) return err("login_denied", 403);
+  if (!state || !code) return err("invalid_state", 400);
+  const stateHash = await sha256Hex(state);
+  const challenge = await env.DB.prepare("SELECT * FROM auth_challenges WHERE state_hash=?").bind(stateHash).first();
+  if (!challenge || challenge.expires_at < nowSec()) return err("invalid_state", 400);
+  const browserHash = await sha256Hex(cookieGet(req, "smt_browser") || "unknown");
+  if (challenge.browser_hash !== browserHash) return err("invalid_state", 403);
+  const del = await env.DB.prepare("DELETE FROM auth_challenges WHERE state_hash=? AND browser_hash=?").bind(stateHash, browserHash).run();
+  if (!del.meta.changes) return err("invalid_state", 400);
+  let tokenRes;
+  try {
+    tokenRes = await fetch("https://oauth2.googleapis.com/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        client_id: env.GOOGLE_CLIENT_ID,
+        client_secret: env.GOOGLE_CLIENT_SECRET,
+        code,
+        grant_type: "authorization_code",
+        redirect_uri: `${url.origin}/api/auth/google/callback`,
+        code_verifier: challenge.verifier,
+      }),
+    });
+  } catch {
+    return err("google_unavailable", 502);
+  }
+  if (!tokenRes.ok) return err("google_unavailable", 502);
+  const tokens = await tokenRes.json();
+  const idp = await verifyIdToken(env, tokens.id_token, challenge.nonce);
+  if (!idp) return err("login_denied", 403);
+  const userId = await sha256Hex(idp.sub);
+  await env.DB
+    .prepare(
+      `INSERT INTO users (id, google_sub, email) VALUES (?,?,?)
+       ON CONFLICT(google_sub) DO UPDATE SET email=excluded.email`,
+    )
+    .bind(userId, idp.sub, idp.email)
+    .run();
+  const token = randToken(32);
+  await env.DB.prepare("DELETE FROM sessions WHERE user_id=? AND kind='login'").bind(userId).run();
+  await env.DB
+    .prepare("INSERT INTO sessions (token_hash, user_id, kind, expires_at) VALUES (?,?,?,?)")
+    .bind(await sha256Hex(token), userId, "login", nowSec() + 2592000)
+    .run();
+  let dest = challenge.next || "/account/";
+  const sep = dest.includes("?") ? "&" : "?";
+  if (dest.startsWith("/api/pay/checkout")) dest += `${sep}signed_in=1`;
+  return new Response(null, {
+    status: 303,
+    headers: {
+      Location: dest,
+      "Set-Cookie": cookieSet("smt_session", token, 2592000),
+      "Cache-Control": "no-store",
+    },
+  });
+}
+
+async function userFromSession(req, env) {
+  if (!env.DB) return null;
+  const ownToken = cookieGet(req, "smt_session");
+  if (ownToken) {
+    const row = await env.DB
+      .prepare("SELECT s.user_id, s.expires_at, u.email FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash=? AND s.kind='login'")
+      .bind(await sha256Hex(ownToken)).first();
+    if (row && row.expires_at >= nowSec()) return { id: row.user_id, email: row.email };
+  }
+  const qaToken = cookieGet(req, "shipsite_session");
+  if (!qaToken) return null;
+  const row = await env.DB
+    .prepare("SELECT user_sub, user_email, expires_at FROM shipsite_sessions WHERE token_hash=?")
+    .bind(await sha256Hex(qaToken)).first();
+  if (!row || Date.parse(row.expires_at) <= Date.now()) return null;
+  return { id: row.user_sub, email: row.user_email };
+}
+
+async function buyerFromCookie(req, env) {
+  const token = cookieGet(req, "smt_buyer");
+  if (!token || !env.DB) return null;
+  const row = await env.DB
+    .prepare(
+      "SELECT s.user_id, s.expires_at, p.stripe_customer FROM sessions s LEFT JOIN plans p ON p.user_id = s.user_id WHERE s.token_hash=? AND s.kind='buyer'",
+    )
+    .bind(await sha256Hex(token))
+    .first();
+  if (!row || row.expires_at < nowSec()) return null;
+  return { userId: row.user_id, customer: row.stripe_customer };
+}
+
+// ---------- Stripe ----------
+const stripeKey = (env) => {
+  if (env.ENVIRONMENT === "production") return env.PAYMENT_SECRET_KEY || null;
+  return env.PAYMENT_TEST_SECRET_KEY || env.PAYMENT_SECRET_KEY || null;
+};
+async function stripe(env, path, params) {
+  const key = stripeKey(env);
+  if (!key) return { error: "stripe_not_connected" };
+  const res = await fetch(`https://api.stripe.com/v1/${path}`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${key}`,
+      "Content-Type": "application/x-www-form-urlencoded",
+      "Idempotency-Key": params.get("client_reference_id") || undefined,
+    },
+    body: params,
+  });
+  const data = await res.json();
+  if (!res.ok) return { error: "stripe_unavailable", detail: data?.error?.code };
+  return { data };
+}
+async function stripeGet(env, path) {
+  const key = stripeKey(env);
+  if (!key) return { error: "stripe_not_connected" };
+  const res = await fetch(`https://api.stripe.com/v1/${path}`, { headers: { Authorization: `Bearer ${key}` } });
+  if (!res.ok) return { error: "stripe_unavailable" };
+  return { data: await res.json() };
+}
+
+async function handleCheckout(req, env, url) {
+  // accept both the contract query (tier/period/trial) and the page links (?plan=teacher-year)
+  const q = url.searchParams;
+  let tier = q.get("tier");
+  let period = q.get("period");
+  const trial = q.get("trial") === "1";
+  const plan = q.get("plan");
+  if (plan && (!tier || !period)) {
+    const m = /^(teacher|studio)(-year)?$/.exec(plan);
+    if (m) {
+      tier = m[1];
+      period = m[2] ? "year" : "month";
+    }
+  }
+  if (!TIER_PRICE[tier] || (period !== "month" && period !== "year")) return err("invalid_offer", 400);
+  if (trial && !(tier === "teacher" && period === "month")) return err("invalid_offer", 400);
+  if (env.ENVIRONMENT === "production" && env.SALES_ENABLED !== "1") return err("sales_disabled", 403);
+
+  const user = await userFromSession(req, env);
+  if (!user) {
+    if (!googleConnected(env)) {
+      // Google sign-in is not configured yet: never hand a visitor raw JSON.
+      // Send them to the checkout page, which explains the state in plain words.
+      return new Response(null, {
+        status: 303,
+        headers: { Location: "/checkout/?signin=unavailable", "Cache-Control": "no-store" },
+      });
+    }
+    const next = `/api/pay/checkout?tier=${tier}&period=${period}${trial ? "&trial=1" : ""}`;
+    return new Response(null, { status: 302, headers: { Location: `/api/auth/google/start?next=${encodeURIComponent(next)}`, "Cache-Control": "no-store" } });
+  }
+  // payment keys missing: send the buyer to a page that says so, never raw JSON
+  if (!stripeKey(env)) return seeOther("/pricing/?billing=unavailable");
+  if (!(await rateLimit(env, "checkout", user.id, 10, 600))) return err("rate_limited", 429);
+
+  // one open order per account; reuse an unexpired session for the same config
+  const open = await env.DB.prepare(
+    "SELECT * FROM orders WHERE user_id=? AND status='open' AND expires_at > ?",
+  ).bind(user.id, nowSec()).first();
+  if (open) {
+    if (open.tier === tier && open.period === period && open.stripe_session && open.trial_requested === (trial ? 1 : 0)) {
+      return new Response(null, { status: 303, headers: { Location: `https://checkout.stripe.com/c/pay/${open.stripe_session}` } });
+    }
+    await env.DB.prepare("UPDATE orders SET status='abandoned' WHERE id=?").bind(open.id).run();
+  }
+  const amount = TIER_PRICE[tier][period];
+  const orderId = crypto.randomUUID();
+  const params = new URLSearchParams();
+  params.set("mode", "subscription");
+  params.set("success_url", `${url.origin}/api/pay/return?session_id={CHECKOUT_SESSION_ID}`);
+  params.set("cancel_url", `${url.origin}/checkout/?canceled=1`);
+  params.set("client_reference_id", orderId);
+  params.set("line_items[0][quantity]", "1");
+  const priceId = env[`PRICE_${tier.toUpperCase()}_${period.toUpperCase()}`];
+  if (!priceId) return err("price_not_configured", 503);
+  params.set("line_items[0][price]", priceId);
+  params.set("metadata[shipsite_project_id]", env.SHIPSITE_PROJECT_ID || "");
+  params.set("subscription_data[metadata][shipsite_project_id]", env.SHIPSITE_PROJECT_ID || "");
+  params.set("subscription_data[metadata][shipsite_tier_id]", plan || `${tier}-${period === "year" ? "year" : "month"}`);
+  if (trial) {
+    const firstOrder = await env.DB
+      .prepare("SELECT 1 FROM orders WHERE user_id=? AND status IN ('completed','paid') LIMIT 1")
+      .bind(user.id)
+      .first();
+    if (firstOrder) return err("trial_unavailable", 409);
+    params.set("subscription_data[trial_period_days]", "7");
+  }
+  const res = await stripe(env, "checkout/sessions", params);
+  if (res.error === "stripe_unavailable") {
+    // the payment provider did not answer: a buyer gets a page, never raw JSON
+    return seeOther("/pricing/?billing=unavailable");
+  }
+  if (res.error) return err(res.error, res.error === "stripe_not_connected" ? 503 : 502);
+  const session = res.data;
+  await env.DB.prepare(
+    "INSERT INTO orders (id, user_id, tier, period, trial_requested, amount_cents, status, stripe_session, expires_at, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
+  ).bind(orderId, user.id, tier, period, trial ? 1 : 0, amount, "open", session.id, nowSec() + 86400, nowSec()).run();
+  return new Response(null, { status: 303, headers: { Location: session.url, "Cache-Control": "no-store" } });
+}
+
+async function handleReturn(req, env, url) {
+  const sessionId = url.searchParams.get("session_id") || "";
+  if (!/^cs_(test|live)_[A-Za-z0-9]+$/.test(sessionId)) return err("invalid_session", 400);
+  if (!stripeKey(env)) return err("stripe_not_connected", 503);
+  const user = await userFromSession(req, env);
+  const buyer = await buyerFromCookie(req, env);
+  if (!user && !buyer) return err("sign_in_required", 401);
+  const res = await stripeGet(env, `checkout/sessions/${sessionId}`);
+  if (res.error) return err(res.error, 502);
+  const session = res.data;
+  const order = await env.DB.prepare("SELECT * FROM orders WHERE stripe_session=?").bind(sessionId).first();
+  if (!order) return err("order_not_found", 404);
+  const owner = user?.id || buyer?.userId;
+  if (order.user_id !== owner) return err("order_not_found", 404);
+  if (session.client_reference_id !== order.id) return err("order_not_found", 404);
+  if (session.status !== "complete") {
+    return new Response(null, { status: 303, headers: { Location: "/checkout/?canceled=1" } });
+  }
+  if (order.status === "open") {
+    await env.DB
+      .prepare("UPDATE orders SET status='completed', stripe_customer=?, stripe_subscription=? WHERE id=?")
+      .bind(session.customer, session.subscription, order.id)
+      .run();
+  }
+  const buyerToken = randToken(32);
+  await env.DB.prepare("INSERT INTO sessions (token_hash, user_id, kind, expires_at) VALUES (?,?,?,?)")
+    .bind(await sha256Hex(buyerToken), order.user_id, "buyer", nowSec() + 2592000)
+    .run();
+  return new Response(null, {
+    status: 303,
+    headers: {
+      Location: "/?checkout=success",
+      "Set-Cookie": cookieSet("smt_buyer", buyerToken, 2592000),
+      "Cache-Control": "no-store",
+    },
+  });
+}
+
+// webhook: verify the signature over the raw bytes FIRST — a bad signature is a
+// refusal (400), never a server failure, and must be answered before any
+// key/DB availability check so the provider never retries an unverifiable event.
+async function handleWebhook(req, env) {
+  const sigHeader = req.headers.get("Stripe-Signature") || "";
+  const parts = Object.fromEntries(sigHeader.split(",").map((p) => p.split("=")));
+  const t = parts.t;
+  const given = parts.v1;
+  const body = await req.text();
+  const secret = env.STRIPE_WEBHOOK_SECRET;
+  if (!secret || !t || !given) return err("invalid_signature", 400);
+  const expected = await hmacHex(secret, `${t}.${body}`);
+  if (expected !== given || Math.abs(nowSec() - parseInt(t, 10)) > 300) return err("invalid_signature", 400);
+  let event;
+  try {
+    event = JSON.parse(body);
+  } catch {
+    return err("invalid_event", 400);
+  }
+  if (!event.id || !event.type) return err("invalid_event", 400);
+  const seen = await env.DB.prepare("SELECT 1 FROM pay_event_receipts WHERE event_id=?").bind(event.id).first();
+  if (seen) return new Response(null, { status: 204 });
+
+  const obj = event.data?.object || {};
+  const customerId = obj.customer || null;
+  const subscriptionId = obj.subscription || obj.id || null;
+  const apply = async (fn) => {
+    await env.DB.prepare("INSERT INTO pay_event_receipts (event_id, applied_at) VALUES (?,?)").bind(event.id, nowSec()).run();
+    await fn();
+  };
+  try {
+    if (event.type === "checkout.session.completed" && obj.status === "complete") {
+      const order = await env.DB.prepare("SELECT * FROM orders WHERE stripe_session=?").bind(obj.id).first();
+      if (order && order.status === "open") {
+        await apply(async () => {
+          await env.DB.prepare("UPDATE orders SET status='completed', stripe_customer=?, stripe_subscription=? WHERE id=?")
+            .bind(customerId, subscriptionId, order.id).run();
+          const t0 = nowSec();
+          const period = order.period === "year" ? 31536000 : 2592000;
+          await env.DB
+            .prepare(
+              `INSERT INTO plans (user_id, stripe_customer, stripe_subscription, tier, period, status, anchor_at, valid_from, valid_until, cancel_at_end, version)
+               VALUES (?,?,?,?,?,?,?,?,?,?,1)
+               ON CONFLICT(user_id) DO UPDATE SET stripe_customer=excluded.stripe_customer, stripe_subscription=excluded.stripe_subscription,
+                 tier=excluded.tier, period=excluded.period, status=excluded.status, anchor_at=excluded.anchor_at,
+                 valid_from=excluded.valid_from, valid_until=excluded.valid_until, cancel_at_end=0, version=plans.version+1`,
+            )
+            .bind(order.user_id, customerId, subscriptionId, order.tier, order.period,
+              order.trial_requested ? "trialing" : "active", t0, t0, t0 + period, 0);
+          if (order.trial_requested) {
+            await env.DB.prepare("UPDATE users SET trial_used_at=COALESCE(trial_used_at, ?) WHERE id=?").bind(t0, order.user_id).run();
+          }
+        });
+      }
+    } else if (event.type === "customer.subscription.deleted") {
+      await apply(() =>
+        env.DB.prepare("UPDATE plans SET status='canceled', valid_until=MIN(valid_until, ?), cancel_at_end=1, version=version+1 WHERE stripe_subscription=?")
+          .bind(nowSec(), subscriptionId).run(),
+      );
+    } else if (event.type === "customer.subscription.updated") {
+      const status = obj.status === "active" ? "active" : obj.status === "trialing" ? "trialing" : "past_due";
+      const cancelAtEnd = obj.cancel_at_period_end ? 1 : 0;
+      await apply(() =>
+        env.DB.prepare("UPDATE plans SET status=?, cancel_at_end=?, version=version+1 WHERE stripe_subscription=?")
+          .bind(status, cancelAtEnd, subscriptionId).run(),
+      );
+    } else if (event.type === "invoice.paid" && obj.paid) {
+      const plan = subscriptionId
+        ? await env.DB.prepare("SELECT * FROM plans WHERE stripe_subscription=?").bind(subscriptionId).first()
+        : null;
+      if (plan && obj.billed_at) {
+        const period = plan.period === "year" ? 31536000 : 2592000;
+        const anchor = plan.anchor_at;
+        // month window from the subscription anchor; short months clip to the month end
+        let until = anchor;
+        const d = new Date(anchor * 1000);
+        while (until <= nowSec()) {
+          d.setUTCMonth(d.getUTCMonth() + 1);
+          until = Math.floor(d.getTime() / 1000);
+        }
+        void period;
+        await apply(() =>
+          env.DB.prepare("UPDATE plans SET status='active', valid_until=?, cancel_at_end=0, version=version+1 WHERE stripe_subscription=?")
+            .bind(until, subscriptionId).run(),
+        );
+      } else {
+        await apply(() => Promise.resolve());
+      }
+    } else if (event.type === "invoice.payment_failed") {
+      await apply(() =>
+        env.DB.prepare("UPDATE plans SET status='past_due', version=version+1 WHERE stripe_subscription=?").bind(subscriptionId).run(),
+      );
+    } else {
+      return new Response(null, { status: 204 });
+    }
+    return new Response(null, { status: 204 });
+  } catch {
+    return err("sync_retry", 503);
+  }
+}
+
+// ---------- plan state ----------
+function planWindow(plan, t) {
+  if (!plan) return { monthly_limit: null, remaining: null, resets_at: null, status: "free", tier: "free", period: null, valid: false };
+  const valid = plan.valid_until > t;
+  let windowStart = plan.valid_from;
+  let windowEnd = plan.valid_until;
+  // trial: a 7-day window with its own 60-page allowance
+  if (plan.status === "trialing") {
+    windowStart = plan.valid_from;
+    windowEnd = plan.valid_from + 604800;
+  }
+  return { plan, valid, windowStart, windowEnd };
+}
+
+async function handlePlan(req, env) {
+  const t = nowSec();
+  const user = await userFromSession(req, env);
+  if (!user || !env.DB) {
+    return json({
+      tier: "free", plan: "free", status: "free", period: null, project_limit: 1, monthly_limit: null,
+      limits: PLAN_ANSWER.free.limits,
+      remaining: null, resets_at: null, merged_export: false, split_export: false, pending: false,
+      plans: PLAN_ANSWER,
+    });
+  }
+  const plan = await env.DB.prepare("SELECT * FROM plans WHERE user_id=?").bind(user.id).first();
+  const w = planWindow(plan, t);
+  let remaining = null;
+  let resets_at = null;
+  let monthly_limit = null;
+  let status = "free";
+  let tier = "free";
+  let period = null;
+  if (plan && (w.valid || plan.status === "trialing")) {
+    tier = plan.tier;
+    period = plan.status === "trialing" ? "month" : plan.period;
+    status = plan.valid_until > t ? plan.status : "free";
+    monthly_limit = plan.status === "trialing" ? 60 : PLAN_LIMITS[plan.tier].monthly;
+    const used = await env.DB
+      .prepare("SELECT COALESCE(SUM(successful_pages),0) AS used FROM page_batches WHERE user_id=? AND window_start>=? AND window_start<?")
+      .bind(user.id, w.windowStart, w.windowEnd).first();
+    remaining = Math.max(0, monthly_limit - (used?.used || 0));
+    resets_at = new Date(w.windowEnd * 1000).toISOString();
+  }
+  const pending = await env.DB
+    .prepare("SELECT 1 FROM orders WHERE user_id=? AND status='open' AND expires_at>? LIMIT 1")
+    .bind(user.id, t).first();
+  return json({
+    tier, plan: tier, status, period,
+    project_limit: tier === "free" ? 1 : PLAN_LIMITS[tier].project,
+    limits: PLAN_ANSWER[tier].limits,
+    monthly_limit, remaining, resets_at,
+    merged_export: tier === "teacher" || tier === "studio",
+    split_export: tier === "studio",
+    pending: Boolean(pending),
+    plans: PLAN_ANSWER,
+  });
+}
+
+async function handleUsage(req, env) {
+  if (!sameOrigin(req)) return err("invalid_origin", 403);
+  const user = await userFromSession(req, env);
+  if (!user) return err("sign_in_required", 401);
+  if (!(await rateLimit(env, "usage", user.id, 30, 60))) return err("rate_limited", 429);
+  let body;
+  try {
+    body = await req.json();
+  } catch {
+    return err("invalid_counts", 400);
+  }
+  const keys = Object.keys(body || {}).sort();
+  if (keys.join(",") !== "batch_key,project_pages,successful_pages") return err("invalid_counts", 400);
+  const { batch_key, successful_pages, project_pages } = body;
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(batch_key || "")) return err("invalid_counts", 400);
+  if (!Number.isInteger(successful_pages) || successful_pages <= 0) return err("invalid_counts", 400);
+  if (!Number.isInteger(project_pages) || project_pages < successful_pages) return err("invalid_counts", 400);
+
+  const plan = await env.DB.prepare("SELECT * FROM plans WHERE user_id=?").bind(user.id).first();
+  const t = nowSec();
+  const w = planWindow(plan, t);
+  const entitled = plan && (w.valid || (plan.status === "trialing" && plan.valid_from + 604800 > t));
+  if (!entitled) return err("paid_plan_required", 403);
+  const projectLimit = PLAN_LIMITS[plan.tier].project;
+  if (project_pages > projectLimit) return err("project_limit", 409);
+  const monthly = plan.status === "trialing" ? 60 : PLAN_LIMITS[plan.tier].monthly;
+  const existing = await env.DB
+    .prepare("SELECT * FROM page_batches WHERE user_id=? AND batch_key=?")
+    .bind(user.id, batch_key).first();
+  if (existing) {
+    if (existing.successful_pages === successful_pages && existing.project_pages === project_pages) {
+      return new Response(null, { status: 204 });
+    }
+    return err("batch_conflict", 409);
+  }
+  const used = await env.DB
+    .prepare("SELECT COALESCE(SUM(successful_pages),0) AS used FROM page_batches WHERE user_id=? AND window_start>=? AND window_start<?")
+    .bind(user.id, w.windowStart, w.windowEnd).first();
+  if ((used?.used || 0) + successful_pages > monthly) return err("quota_exceeded", 409);
+  await env.DB.prepare(
+    "INSERT INTO page_batches (user_id, batch_key, window_start, successful_pages, project_pages, created_at) VALUES (?,?,?,?,?,?)",
+  ).bind(user.id, batch_key, w.windowStart, successful_pages, project_pages, t).run();
+  return new Response(null, { status: 204 });
+}
+
+function seeOther(location) {
+  return new Response(null, { status: 303, headers: { Location: location, "Cache-Control": "no-store" } });
+}
+
+async function handlePortal(req, env, url) {
+  // a visitor-opened backend address must land on a human page, never raw JSON
+  if (!stripeKey(env)) return seeOther("/pricing/?billing=unavailable");
+  const user = await userFromSession(req, env);
+  const buyer = await buyerFromCookie(req, env);
+  let userId = user?.id || null;
+  let customer = null;
+  if (user && buyer) {
+    if (buyer.userId !== user.id) return err("identity_mismatch", 403);
+    customer = buyer.customer;
+  } else if (user) {
+    const plan = await env.DB.prepare("SELECT stripe_customer FROM plans WHERE user_id=?").bind(user.id).first();
+    customer = plan?.stripe_customer || null;
+  } else if (buyer) {
+    userId = buyer.userId;
+    customer = buyer.customer;
+  } else {
+    return seeOther("/pricing/?billing=signin");
+  }
+  if (!customer) return seeOther("/pricing/?billing=notfound");
+  if (!(await rateLimit(env, "portal", userId, 10, 600))) return err("rate_limited", 429);
+  const params = new URLSearchParams();
+  params.set("customer", customer);
+  params.set("return_url", `${url.origin}/pricing/`);
+  const res = await stripe(env, "billing_portal/sessions", params);
+  if (res.error) return err(res.error, 502);
+  return new Response(null, { status: 303, headers: { Location: res.data.url, "Cache-Control": "no-store" } });
+}
+
+// ---------- contact ----------
+async function handleContact(req, env) {
+  if (!sameOrigin(req)) return err("invalid_origin", 403);
+  if (!(await rateLimit(env, "contact", ip(req), 3, 600))) return err("rate_limited", 429);
+  if (!(await rateLimit(env, "contact-day", ip(req), 10, 86400))) return err("rate_limited", 429);
+  const ct = req.headers.get("Content-Type") || "";
+  if (!ct.includes("application/json")) return err("unsupported_type", 415);
+  const raw = await req.text();
+  if (raw.length > 20 * 1024) return err("too_large", 413);
+  let body;
+  try {
+    body = JSON.parse(raw);
+  } catch {
+    return err("invalid_message", 400);
+  }
+  const keys = Object.keys(body).sort();
+  if (!["email", "message"].every((k) => keys.includes(k)) || keys.some((k) => !["email", "message", "request_id"].includes(k)))
+    return err("invalid_message", 400);
+  const email = String(body.email || "").trim();
+  const message = String(body.message || "").trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{1,}$/.test(email) || email.length > 254) return err("invalid_message", 400);
+  if (message.length < 1 || message.length > 4000) return err("invalid_message", 400);
+  const requestId = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(body.request_id || ""))
+    ? body.request_id
+    : crypto.randomUUID();
+  const existing = await env.DB.prepare("SELECT id FROM shipsite_contact_messages WHERE id=?").bind(requestId).first();
+  if (existing) return json({ ok: true, stored: true, replay: true });
+  const contentHash = await sha256Hex(`${email}\n${message}`);
+  const dupe = await env.DB.prepare("SELECT id FROM shipsite_contact_messages WHERE content_hash=?").bind(contentHash).first();
+  if (dupe) return json({ ok: true, stored: false, replay: true });
+  await env.DB.prepare("INSERT INTO shipsite_contact_messages (id, email, message, content_hash, created_at) VALUES (?,?,?,?,?)")
+    .bind(requestId, email, message, contentHash, nowSec()).run();
+  return json({ ok: true, stored: true });
+}
+
+// ---------- API router ----------
+async function handleApi(req, env) {
+  const url = new URL(req.url);
+  const path = url.pathname.replace(/\/+$/, "") || "/api";
+  const method = req.method;
+  const t = nowSec();
+  if (!env.DB) return err("db_unavailable", 503);
+
+  if (path === "/api/auth/config" && method === "GET") {
+    return json({ sign_in_ready: googleConnected(env) });
+  }
+  if (path === "/api/auth/google/start" && method === "GET") {
+    if (!(await rateLimit(env, "gstart", ip(req), 10, 600))) return err("rate_limited", 429);
+    return handleGoogleStart(req, env, url);
+  }
+  if (path === "/api/auth/google/callback" && method === "GET") {
+    return handleGoogleCallback(req, env, url);
+  }
+  if (path === "/api/auth/me" && method === "GET") {
+    const user = await userFromSession(req, env);
+    return json({ user: user ? { email: user.email } : null });
+  }
+  if (path === "/api/auth/logout" && method === "POST") {
+    if (!sameOrigin(req)) return err("invalid_origin", 403);
+    if (!(await rateLimit(env, "logout", ip(req), 20, 60))) return err("rate_limited", 429);
+    const token = cookieGet(req, "smt_session");
+    const buyer = cookieGet(req, "smt_buyer");
+    if (token) await env.DB.prepare("DELETE FROM sessions WHERE token_hash=?").bind(await sha256Hex(token)).run();
+    if (buyer) await env.DB.prepare("DELETE FROM sessions WHERE token_hash=?").bind(await sha256Hex(buyer)).run();
+    const headers = [
+      cookieSet("smt_session", "", 0),
+      cookieSet("smt_buyer", "", 0),
+    ];
+    return new Response(JSON.stringify({ ok: true }), {
+      status: 200,
+      headers: { "Content-Type": "application/json; charset=utf-8", "Set-Cookie": headers[0], "Cache-Control": "no-store" },
+    });
+  }
+  if (path === "/api/pay/checkout" && method === "GET") {
+    if (!(await rateLimit(env, "checkout-ip", ip(req), 10, 600))) return err("rate_limited", 429);
+    return handleCheckout(req, env, url);
+  }
+  if (path === "/api/pay/return" && method === "GET") {
+    return handleReturn(req, env, url);
+  }
+  if (path === "/api/pay/webhook" && method === "POST") {
+    return handleWebhook(req, env);
+  }
+  if (path === "/api/pay/plan" && method === "GET") {
+    return handlePlan(req, env);
+  }
+  if (path === "/api/pay/portal" && method === "GET") {
+    return handlePortal(req, env, url);
+  }
+  if (path === "/api/pay/status" && method === "GET") {
+    const key = stripeKey(env);
+    return json({ keysBound: Boolean(key), mode: key && key.startsWith("sk_live_") ? "live" : "test" });
+  }
+  if (path === "/api/usage/pages" && method === "POST") {
+    return handleUsage(req, env);
+  }
+  if (path === "/api/_site/contact" && method === "POST") {
+    return handleContact(req, env);
+  }
+  return err("not_found", 404);
+}
+
+// ---------- static + transport ----------
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const host = url.host;
+    const isProduction = env.ENVIRONMENT === "production";
+    const productionHost = env.NEXT_PUBLIC_SITE_URL ? new URL(env.NEXT_PUBLIC_SITE_URL).host : null;
+
+    if (url.pathname.startsWith("/api/")) {
+      let res;
+      try {
+        res = await handleApi(request, env);
+      } catch {
+        res = err("db_unavailable", 503);
+      }
+      res.headers.set("X-Content-Type-Options", "nosniff");
+      if (isProduction) res.headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+      return res;
+    }
+
+    // http → https (never for localhost / IP)
+    if (url.protocol === "http:" && !IS_DEV_HOST(host)) {
+      const https = new URL(url.toString());
+      https.protocol = "https:";
+      return new Response(null, {
+        status: request.method === "GET" || request.method === "HEAD" ? 301 : 308,
+        headers: { Location: https.toString() },
+      });
+    }
+    // production: workers.dev host → the site's own domain
+    if (isProduction && productionHost && host !== productionHost && !IS_DEV_HOST(host) && host.endsWith(".workers.dev")) {
+      const target = new URL(url.toString());
+      target.hostname = productionHost;
+      return new Response(null, {
+        status: 301,
+        headers: { Location: target.toString() },
+      });
+    }
+    // page URLs get their trailing slash (not /api, which is handled above)
+    const isAsset = /^\/(_next|pdfjs|images|favicon|logo|indexnow-key)/.test(url.pathname) || /\.[A-Za-z0-9]+$/.test(url.pathname);
+    if (!isAsset && !url.pathname.endsWith("/") && url.pathname !== "") {
+      const target = new URL(url.toString());
+      target.pathname += "/";
+      return new Response(null, {
+        status: 308,
+        headers: { Location: target.pathname + target.search },
+      });
+    }
+
+    let res = await env.ASSETS.fetch(new Request(url.toString(), request));
+    const ct = res.headers.get("Content-Type") || "";
+    const isHtml = ct.includes("text/html");
+    const status = res.status;
+    let body = res.body;
+    const headers = new Headers(res.headers);
+    if (status === 404) {
+      // serve the site's own 404.html for unknown page URLs.
+      // The assets binding maps /404 to 404.html (html_handling), answering with the page's status itself.
+      const nf = await env.ASSETS.fetch(new Request("https://assets.local/404"));
+      if (nf.status === 200 || nf.status === 404) {
+        body = nf.body;
+        headers.set("Content-Type", "text/html; charset=utf-8");
+      }
+    }
+    headers.set("X-Content-Type-Options", "nosniff");
+    if (url.pathname.startsWith("/_next/static/")) headers.set("Cache-Control", "public, max-age=31536000, immutable");
+    if (isProduction) {
+      headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+      headers.set("X-Frame-Options", "DENY");
+    } else {
+      headers.set("X-Robots-Tag", "noindex, nofollow");
+    }
+    if (isHtml) {
+      headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+      headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+      headers.set("Content-Security-Policy",
+        "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; frame-ancestors 'none'");
+    }
+    return new Response(body, { status, headers });
+  },
+};
