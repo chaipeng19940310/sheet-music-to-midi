@@ -1,14 +1,10 @@
 "use client";
 
 /**
- * A paid plan's call to action goes straight to the payment provider's hosted
- * checkout (data-shipsite-checkout). The checkout route asks for sign-in
- * itself, so the control renders always — also in the static export, where a
- * client-fetch gate would leave no checkout control at all.
- *
- * While the site launches free first (owner decision: paid plans are "coming
- * soon"), the anchor stays in the markup with its checkout href, but is
- * styled as a coming-soon note, not a buy button, and does not navigate.
+ * A paid plan's call to action. While the site launches free first (owner
+ * decision: paid plans are "coming soon", nothing is buyable today), the CTA
+ * renders as a non-anchor coming-soon block plus a link to the free tool —
+ * no checkout control, no /api/pay route in the markup.
  */
 export default function PlanBuy({
   label,
@@ -25,24 +21,17 @@ export default function PlanBuy({
 }) {
   if (soon) {
     return (
-      <a
-        className="plan-cta-soon"
-        href={href}
-        data-shipsite-checkout
-        data-product={product}
-        aria-disabled="true"
-        onClick={(e) => e.preventDefault()}
-        title="Paid plans are coming soon"
-      >
+      <div className="plan-cta-soon">
         <span className="soon-tag">Coming soon</span>
         <span className="soon-label">{label}</span>
-      </a>
+        <a className="ghost-btn" href="/#converter">Use it free now</a>
+      </div>
     );
   }
   return (
     <a
       className={primary ? "btn btn-primary plan-buy-primary" : "ghost-btn"}
-      href={href}
+      href={href || "#"}
       data-shipsite-checkout
       data-product={product}
     >

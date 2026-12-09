@@ -40,7 +40,7 @@ function PlanCta({ cta }: { cta: PricingCta }) {
     return (
       <PlanBuy
         label={cta.label}
-        href={cta.href}
+        href={cta.comingSoon ? "" : cta.href}
         product={cta.product}
         primary={cta.primary}
         soon={cta.comingSoon}
@@ -48,7 +48,7 @@ function PlanCta({ cta }: { cta: PricingCta }) {
     );
   }
   return (
-    <a className={cta.primary ? "btn btn-primary" : "ghost-btn"} href={cta.href}>
+    <a className={cta.primary ? "btn btn-primary" : "ghost-btn"} href={cta.href || "#"}>
       {cta.label}
     </a>
   );
@@ -130,11 +130,6 @@ export default function PricingPage() {
             <h1>{page.h1}</h1>
             <p style={{ maxWidth: "68ch" }}>{rich(page.heroText ?? "")}</p>
             <BillingToggle monthly={monthlyGrid} yearly={yearlyGrid} />
-            <p className="plan-terms">
-              <a className="ghost-btn" href="/api/pay/portal" data-shipsite-billing-portal>
-                Manage or cancel your subscription
-              </a>
-            </p>
             <BillingNotice />
             {extraCtas.map((cta) => (
               <PlanCta key={cta.label} cta={cta} />

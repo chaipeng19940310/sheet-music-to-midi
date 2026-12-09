@@ -144,6 +144,25 @@ export default function ScoreTool({ reason }: { reason?: string }) {
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }, [job, beats]);
 
+  const loadSample = useCallback(async () => {
+    try {
+      setPhase("idle");
+      setError("");
+      const res = await fetch("/sample-score.png");
+      if (!res.ok) throw new Error(ui.errGeneric);
+      const blob = await res.blob();
+      const file = new File([blob], "sample-score.png", { type: "image/png" });
+      const dt = new DataTransfer();
+      dt.items.add(file);
+      if (fileRef.current) fileRef.current.files = dt.files;
+      setFileName(file.name);
+      await start();
+    } catch (e) {
+      setPhase("error");
+      setError(e instanceof Error ? e.message : ui.errGeneric);
+    }
+  }, [start]);
+
   const editNote = useCallback((idx: number, value: string, commit: boolean) => {
     setScore((prev) => {
       if (!prev) return prev;
@@ -200,8 +219,16 @@ export default function ScoreTool({ reason }: { reason?: string }) {
             onChange={(e) => setFileName(e.target.files?.[0]?.name ?? "")}
           />
           <button type="button" className="ghost-btn" onClick={() => fileRef.current?.click()}>
-            {ui.chooseFile}
-          </button>
+          {ui.chooseFile}
+        </button>
+        <button
+          type="button"
+          className="ghost-btn sample-btn"
+          data-testid="tool-sample"
+          onClick={() => { void loadSample(); }}
+        >
+          {ui.trySample}
+        </button>
         </div>
 
         <details className="page-options">

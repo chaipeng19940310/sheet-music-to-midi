@@ -117,7 +117,7 @@ export default function DocPage({
             <Section tone="plain">
               <div className="closing">
                 <p>{closing.text}</p>
-                <a className="btn btn-primary" href={closing.href}>
+                <a className="btn btn-primary" href={closing.href || "#"}>
                   {closing.label}
                 </a>
               </div>

@@ -7,7 +7,7 @@ export function rich(body: string): ReactNode[] {
     const m = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(part);
     if (!m) return <span key={i}>{part}</span>;
     return (
-      <a key={i} href={m[2]}>
+      <a key={i} href={m[2] || "#"}>
         {m[1]}
       </a>
     );

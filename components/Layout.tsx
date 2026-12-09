@@ -49,7 +49,7 @@ export function Closing({ title, body, cta, href }: { title: string; body: strin
     <div className="closing">
       <h2>{title}</h2>
       <p>{rich(body)}</p>
-      <a className="btn btn-primary" href={href}>{cta}</a>
+      <a className="btn btn-primary" href={href || "#"}>{cta}</a>
     </div>
   );
 }

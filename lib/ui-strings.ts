@@ -1,5 +1,6 @@
 export type UiStrings = {
   chooseFile: string;
+  trySample: string;
   addScore: string;
   recognize: string;
   cancel: string;
@@ -58,6 +59,7 @@ export type UiStrings = {
 
 export const en: UiStrings = {
   chooseFile: "Choose file",
+  trySample: "Try the sample score",
   addScore: "Add a score to recognize",
   recognize: "Recognize score",
   cancel: "Cancel recognition",
