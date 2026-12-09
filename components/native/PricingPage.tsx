@@ -14,7 +14,6 @@ type PricingCta = {
   primary?: boolean;
   action?: string;
   product?: string;
-  comingSoon?: boolean;
 };
 
 type PricingTable = {
@@ -38,13 +37,7 @@ function PlanCta({ cta }: { cta: PricingCta }) {
   }
   if (cta.action === "checkout" && cta.product) {
     return (
-      <PlanBuy
-        label={cta.label}
-        href={cta.comingSoon ? "" : cta.href}
-        product={cta.product}
-        primary={cta.primary}
-        soon={cta.comingSoon}
-      />
+      <PlanBuy label={cta.label} href={cta.href} product={cta.product} primary={cta.primary} />
     );
   }
   return (
@@ -187,6 +180,14 @@ export default function PricingPage() {
             <Container>
               <h2>{faqSection.title}</h2>
               <p>{rich(faqSection.body)}</p>
+              <a
+                className="ghost-btn"
+                href="/api/pay/portal"
+                data-shipsite-billing-portal
+                style={{ marginBottom: 14 }}
+              >
+                Manage or cancel your subscription
+              </a>
               <div className="doc-faq">
                 {(page.faq ?? []).map((f) => (
                   <details key={f.question}>
