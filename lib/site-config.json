@@ -40,6 +40,10 @@
         {
           "label": "Contact",
           "href": "/contact/"
+        },
+        {
+          "label": "hello@sheet-musictomidi.com",
+          "href": "mailto:hello@sheet-musictomidi.com"
         }
       ]
     },
@@ -80,6 +84,10 @@
   "analyticsTags": {
     "ga4": "G-R5QGD2S8JS",
     "clarity": "zpq2mdlhop",
-    "gtm": "GTM-5L4XKB6Q"
+    "gtm": "GTM-5L4XKB6Q",
+    "plausible": {
+      "src": "https://plausible.shipsolo.io/js/script.js",
+      "domain": "sheet-musictomidi.com"
+    }
   }
 }

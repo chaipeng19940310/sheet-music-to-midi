@@ -35,7 +35,12 @@ export default function ContactForm() {
   }
 
   return (
-    <form className="contact-form" data-shipsite-contact onSubmit={onSubmit}>
+    <>
+      <p className="contact-email">
+        Prefer email? Write to{" "}
+        <a href="mailto:hello@sheet-musictomidi.com">hello@sheet-musictomidi.com</a>
+      </p>
+      <form className="contact-form" data-shipsite-contact onSubmit={onSubmit}>
       <label>
         Your email address
         <input type="email" name="email" required autoComplete="email" />
@@ -50,6 +55,7 @@ export default function ContactForm() {
       <p data-shipsite-status role="status" aria-live="polite">
         {status}
       </p>
-    </form>
+      </form>
+    </>
   );
 }
