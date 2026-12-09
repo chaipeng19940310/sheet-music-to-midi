@@ -5,6 +5,7 @@ import { recognizeScore, scoreToMidi, beatsToLabel, pitchName } from "@/lib/scor
 import type { PageScore, NoteEvent } from "@/lib/score-engine";
 import { ui } from "@/lib/ui-strings";
 import { MidiPlayer } from "./ScoreToolPlayer";
+import { track } from "@/lib/events";
 
 type Phase = "idle" | "working" | "success" | "error";
 
@@ -101,6 +102,7 @@ export default function ScoreTool({ reason }: { reason?: string }) {
     if (!file) return;
     cancelRef.current = false;
     setPhase("working");
+    track("task_start");
     setError("");
     setWarnings([]);
     setScore(null);
@@ -128,14 +130,17 @@ export default function ScoreTool({ reason }: { reason?: string }) {
       }
       setJob({ pages: res.pages, tempo, name: file.name.replace(/\.[^.]+$/, "") || "score" });
       setPhase("success");
+      track("task_complete");
     } catch (e) {
       setPhase("error");
+      track("task_failure");
       setError(e instanceof Error ? e.message : ui.errGeneric);
     }
   }, [pages, parts, clefs, tempo]);
 
   const download = useCallback(() => {
     if (!job) return;
+    track("export");
     const bytes = scoreToMidi(job.pages, job.tempo, job.name, beats);
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([bytes as unknown as BlobPart], { type: "audio/midi" }));
@@ -156,6 +161,7 @@ export default function ScoreTool({ reason }: { reason?: string }) {
       dt.items.add(file);
       if (fileRef.current) fileRef.current.files = dt.files;
       setFileName(file.name);
+      track("file_open");
       await start();
     } catch (e) {
       setPhase("error");
@@ -216,7 +222,11 @@ export default function ScoreTool({ reason }: { reason?: string }) {
             aria-label="Score file"
             accept=".pdf,.png,.jpg,.jpeg"
             className="visually-hidden-input"
-            onChange={(e) => setFileName(e.target.files?.[0]?.name ?? "")}
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              setFileName(f?.name ?? "");
+              if (f) track("file_open");
+            }}
           />
           <button type="button" className="ghost-btn" onClick={() => fileRef.current?.click()}>
           {ui.chooseFile}

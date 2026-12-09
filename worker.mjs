@@ -674,6 +674,42 @@ async function handleContact(req, env) {
   return json({ ok: true, stored: true });
 }
 
+// ---------- events ----------
+async function handleEvents(req, env) {
+  if (!sameOrigin(req)) return err("invalid_origin", 403);
+  const isQa = req.headers.get("x-shipsite-qa-visit") === "1";
+  if (!isQa && !(await rateLimit(env, "events", ip(req), 120, 60))) return err("rate_limited", 429);
+  const ct = req.headers.get("Content-Type") || "";
+  if (!ct.includes("application/json")) return err("unsupported_type", 415);
+  const raw = await req.text();
+  if (raw.length > 64 * 1024) return err("too_large", 413);
+  let body;
+  try {
+    body = JSON.parse(raw);
+  } catch {
+    return err("invalid_message", 400);
+  }
+  const list = Array.isArray(body.events) ? body.events : [body];
+  const rows = [];
+  for (const ev of list.slice(0, 50)) {
+    if (!ev || typeof ev !== "object") return err("invalid_message", 400);
+    const name = String(ev.name || "");
+    const path = String(ev.path || "/");
+    const props = ev.props && typeof ev.props === "object" ? ev.props : {};
+    if (!/^[a-z][a-z0-9_]{1,39}$/.test(name)) return err("invalid_message", 400);
+    if (!path.startsWith("/") || path.length > 512) return err("invalid_message", 400);
+    const hex = crypto.getRandomValues(new Uint8Array(8));
+    const id = "evt_" + [...hex].map((b) => b.toString(16).padStart(2, "0")).join("");
+    rows.push(env.DB.prepare("INSERT INTO shipsite_events (id, name, path, props, occurred_at) VALUES (?,?,?,?,?)")
+      .bind(id, name, path, JSON.stringify(props), nowSec()));
+  }
+  await env.DB.batch(rows);
+  if (Math.random() < 0.02) {
+    await env.DB.prepare("DELETE FROM shipsite_events WHERE occurred_at < ?").bind(nowSec() - 90 * 86400).run();
+  }
+  return json({ ok: true, stored: rows.length });
+}
+
 // ---------- API router ----------
 async function handleApi(req, env) {
   const url = new URL(req.url);
@@ -737,6 +773,9 @@ async function handleApi(req, env) {
   }
   if (path === "/api/_site/contact" && method === "POST") {
     return handleContact(req, env);
+  }
+  if (path === "/api/_site/events" && method === "POST") {
+    return handleEvents(req, env);
   }
   return err("not_found", 404);
 }
@@ -817,7 +856,7 @@ export default {
       headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
       headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
       headers.set("Content-Security-Policy",
-        "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; frame-ancestors 'none'");
+        "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://*.google-analytics.com https://*.clarity.ms https://static.cloudflareinsights.com https://cloudflareinsights.com https://plausible.io; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.google-analytics.com https://*.clarity.ms https://static.cloudflareinsights.com https://plausible.io; font-src 'self'; connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.clarity.ms https://static.cloudflareinsights.com https://cloudflareinsights.com https://plausible.io; worker-src 'self' blob:; frame-ancestors 'none'");
     }
     return new Response(body, { status, headers });
   },

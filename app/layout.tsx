@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { buildMetadata } from "@/lib/meta";
+import Analytics from "@/components/site/Analytics";
+import PageViewTracker from "@/components/site/PageViewTracker";
 import "./globals.css";
 
 export const viewport: Viewport = {
@@ -28,6 +30,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <a className="skip-link" href="#main">Skip to content</a>
         {children}
+        <Analytics />
+        <PageViewTracker />
       </body>
     </html>
   );
