@@ -130,6 +130,11 @@ export default function PricingPage() {
             <h1>{page.h1}</h1>
             <p style={{ maxWidth: "68ch" }}>{rich(page.heroText ?? "")}</p>
             <BillingToggle monthly={monthlyGrid} yearly={yearlyGrid} />
+            <p className="plan-terms">
+              <a href="/api/pay/portal" data-shipsite-billing-portal className="ghost-btn">
+                Manage or cancel your subscription
+              </a>
+            </p>
             <BillingNotice />
             {extraCtas.map((cta) => (
               <PlanCta key={cta.label} cta={cta} />

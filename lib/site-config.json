@@ -80,6 +80,162 @@
   "analyticsTags": {
     "ga4": "G-R5QGD2S8JS",
     "clarity": "zpq2mdlhop",
-    "gtm": "GTM-5L4XKB6Q"
-  }
+    "gtm": "GTM-5L4XKB6Q",
+    "plausible": {
+      "src": "https://plausible.shipsolo.io/js/script.js",
+      "domain": "sheet-musictomidi.com"
+    }
+  },
+  "toolSpecs": [
+    {
+      "id": "score-to-midi",
+      "title": "Recognize score",
+      "jtbd": "Recognize notes and rhythms from selected printed PDF pages or JPEG and PNG score images in the browser, let the user audition and correct notes by measure and part, and export the corrected events as a MIDI file.",
+      "inputs": [
+        {
+          "id": "file",
+          "kind": "file",
+          "label": "Choose a score",
+          "required": true,
+          "accept": [
+            "application/pdf",
+            "image/jpeg",
+            "image/png"
+          ],
+          "typical": {
+            "kind": "document",
+            "profile": "Printed piano score, one to thirty PDF pages or a full-resolution JPEG or PNG photo"
+          }
+        },
+        {
+          "id": "pages",
+          "kind": "text",
+          "label": "Pages",
+          "placeholder": "Example: 1, 3–5"
+        },
+        {
+          "id": "parts",
+          "kind": "number",
+          "min": 1,
+          "max": 16,
+          "label": "Parts"
+        },
+        {
+          "id": "clefs",
+          "kind": "text",
+          "label": "Clefs",
+          "placeholder": "treble, bass"
+        },
+        {
+          "id": "preview",
+          "kind": "select",
+          "label": "Part"
+        },
+        {
+          "id": "measure",
+          "kind": "select",
+          "label": "Measure"
+        },
+        {
+          "id": "beats",
+          "kind": "number",
+          "min": 0.25,
+          "max": 32,
+          "label": "Duration in beats"
+        },
+        {
+          "id": "tempo",
+          "kind": "number",
+          "min": 20,
+          "max": 300,
+          "label": "Tempo"
+        }
+      ],
+      "output": {
+        "label": "Corrected MIDI",
+        "description": "A playable, editable score grouped by original page, measure and part. Show the selected measure's duration in beats. Download the same corrected notes as a validated standard MIDI file."
+      },
+      "execution": "client",
+      "privacy": "in-browser",
+      "privacy_note": "Your score stays in this browser. Recognition weights are downloaded when needed; your page images and note events are not uploaded.",
+      "acceptance": [
+        {
+          "id": "four-quarter-notes",
+          "given": {},
+          "files": {
+            "file": {
+              "name": "ascending-quarters.pdf",
+              "mimeType": "application/pdf",
+              "base64": "JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFszIDAgUl0gL0NvdW50IDEgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCAzNTAgMTQwXSAvUmVzb3VyY2VzIDw8IC9Gb250IDw8IC9GMSA0IDAgUiA+PiA+PiAvQ29udGVudHMgNSAwIFIgPj4KZW5kb2JqCjQgMCBvYmoKPDwgL1R5cGUgL0ZvbnQgL1N1YnR5cGUgL1R5cGUxIC9CYXNlRm9udCAvSGVsdmV0aWNhLUJvbGQgPj4KZW5kb2JqCjUgMCBvYmoKPDwgL0xlbmd0aCA2NTIgPj4Kc3RyZWFtCjAuOCB3CjE0IDUwIG0gMzMwIDUwIGwgUwoxNCA2MCBtIDMzMCA2MCBsIFMKMTQgNzAgbSAzMzAgNzAgbCBTCjE0IDgwIG0gMzMwIDgwIGwgUwoxNCA5MCBtIDMzMCA5MCBsIFMKQlQgL0YxIDIyIFRmIDYwIDY5IFRkICg0KSBUaiAwIC0xOSBUZCAoNCkgVGogRVQKMzIgMzEgbSA0NSAyNyA0MiA0NSAzOSA2MyBjIDM3IDc3IDI2IDEwMyAzNSAxMDYgYyA0OCAxMDkgNDEgODkgMzEgNzcgYyAxNyA1OSAyNiA0NiA0MSA1MyBjIDU0IDYxIDQyIDc4IDM0IDY4IGMgMjcgNjAgMzQgNTUgMzYgNTggYyAyIHcgUwpxIDEgMCAwIDEgOTYgNTAgY20gMCAtNSBtIDkgLTMgOSA2IDEgNSBjIC05IDQgLTEwIC01IDAgLTUgYyBmIDYgMCBtIDYgMzMgbCAxLjUgdyBTIFEKcSAxIDAgMCAxIDE2MCA1NSBjbSAwIC01IG0gOSAtMyA5IDYgMSA1IGMgLTkgNCAtMTAgLTUgMCAtNSBjIGYgNiAwIG0gNiAzMyBsIDEuNSB3IFMgUQpxIDEgMCAwIDEgMjI0IDYwIGNtIDAgLTUgbSA5IC0zIDkgNiAxIDUgYyAtOSA0IC0xMCAtNSAwIC01IGMgZiA2IDAgbSA2IDMzIGwgMS41IHcgUyBRCnEgMSAwIDAgMSAyODggNjUgY20gMCAtNSBtIDkgLTMgOSA2IDEgNSBjIC05IDQgLTEwIC01IDAgLTUgYyBmIDYgMCBtIDYgMzMgbCAxLjUgdyBTIFEKMzMwIDUwIG0gMzMwIDkwIGwgMiB3IFMKZW5kc3RyZWFtCmVuZG9iagp4cmVmCjAgNgowMDAwMDAwMDAwIDY1NTM1IGYgCjAwMDAwMDAwMDkgMDAwMDAgbiAKMDAwMDAwMDA1OCAwMDAwMCBuIAowMDAwMDAwMTE1IDAwMDAwIG4gCjAwMDAwMDAyNDEgMDAwMDAgbiAKMDAwMDAwMDMxNiAwMDAwMCBuIAp0cmFpbGVyCjw8IC9TaXplIDYgL1Jvb3QgMSAwIFIgPj4Kc3RhcnR4cmVmCjEwMTkKJSVFT0Y="
+            }
+          },
+          "actions": [
+            {
+              "do": "click",
+              "target": "@primary"
+            },
+            {
+              "do": "wait-for",
+              "target": "[data-tool-output]",
+              "attr": "data-state",
+              "value": "success"
+            },
+            {
+              "do": "assert-count",
+              "target": "[data-note][data-beats='1']",
+              "min": 4,
+              "max": 4
+            },
+            {
+              "do": "assert-attr",
+              "target": "[data-note]",
+              "nth": 0,
+              "attr": "data-pitch",
+              "equals": "E4"
+            },
+            {
+              "do": "click",
+              "target": "[data-note]",
+              "nth": 0
+            },
+            {
+              "do": "type",
+              "target": "[aria-label='Pitch']",
+              "text": "D4"
+            },
+            {
+              "do": "press",
+              "key": "Enter"
+            },
+            {
+              "do": "assert-attr",
+              "target": "[data-note]",
+              "nth": 0,
+              "attr": "data-pitch",
+              "equals": "D4"
+            },
+            {
+              "do": "click",
+              "target": "Audition this part and measure"
+            },
+            {
+              "do": "expect-audio"
+            },
+            {
+              "do": "download",
+              "target": "Download MIDI",
+              "type": "midi",
+              "minBytes": 45
+            }
+          ],
+          "expect": [
+            {
+              "kind": "contains",
+              "value": "4 beats"
+            }
+          ]
+        }
+      ]
+    }
+  ]
 }

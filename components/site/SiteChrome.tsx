@@ -32,6 +32,13 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
             </Link>
           ))}
         </nav>
+        <a
+          className="ghost-btn chrome-signin"
+          href={`/api/auth/google/start?next=${encodeURIComponent(pathname)}`}
+          data-shipsite-google-login
+        >
+          Sign in
+        </a>
         <button
           type="button"
           className="menu-toggle"
@@ -48,6 +55,14 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
                 {item.label}
               </Link>
             ))}
+            <a
+              className="ghost-btn"
+              href={`/api/auth/google/start?next=${encodeURIComponent(pathname)}`}
+              data-shipsite-google-login
+              onClick={() => setOpen(false)}
+            >
+              Sign in
+            </a>
           </div>
         )}
       </div>
