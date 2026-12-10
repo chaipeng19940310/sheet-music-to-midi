@@ -2,7 +2,9 @@
 
 import { useEffect } from "react";
 import { track } from "@/lib/site-events";
+import OfferTerms from "./OfferTerms";
 import PlanBuy from "./PlanBuy";
+import RealResults from "./RealResults";
 
 /**
  * The paywall moment the plan puts at the result (conversion_design.paywall.moment
@@ -26,7 +28,7 @@ export default function ResultOffer() {
       <h3>Converting a whole score?</h3>
       <p className="result-offer__line">
         Teacher holds 10 pages per project and 60 pages a month, and exports the pages you have
-        checked as one MIDI file — $7.99/month, cancel any time.
+        checked as one MIDI file — $7.99/month.
       </p>
       <PlanBuy
         label="Get Teacher — $7.99/month"
@@ -37,6 +39,8 @@ export default function ResultOffer() {
         moment="result"
         where="result"
       />
+      <OfferTerms className="result-offer__terms" />
+      <RealResults className="result-offer__results" />
       <p className="result-offer__note">
         <a href="/pricing/">Compare all plans</a>
       </p>

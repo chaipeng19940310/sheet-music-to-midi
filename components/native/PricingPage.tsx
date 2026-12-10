@@ -2,6 +2,8 @@ import { Container, Section } from "@/components/Layout";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import BillingToggle from "@/components/site/BillingToggle";
 import BillingNotice from "@/components/site/BillingNotice";
+import OfferTerms from "@/components/site/OfferTerms";
+import RealResults from "@/components/site/RealResults";
 import PlanBuy from "@/components/site/PlanBuy";
 import PriceView from "@/components/site/PriceView";
 import { rich } from "@/components/site/Inline";
@@ -130,6 +132,8 @@ export default function PricingPage() {
             <PriceView where="pricing" />
             <BillingToggle monthly={monthlyGrid} yearly={yearlyGrid} />
             <BillingNotice />
+            <OfferTerms />
+            <RealResults />
             {extraCtas.map((cta) => (
               <PlanCta key={cta.label} cta={cta} />
             ))}
