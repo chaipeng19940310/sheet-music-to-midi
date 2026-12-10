@@ -779,6 +779,33 @@ async function handleEvents(req, env) {
   return json({ ok: true, stored });
 }
 
+/**
+ * The site's own result count for the trust line beside an offer: rows from this site's event
+ * record in the last 7 days, never an estimate. Zero is a real answer and is shown as one.
+ */
+async function handleResults(env) {
+  const since = Math.floor((Date.now() - 7 * 86400000) / 1000);
+  let rows;
+  try {
+    ({ results: rows } = await env.DB.prepare(
+      "SELECT name, COUNT(*) AS n FROM shipsite_events WHERE occurred_at >= ? AND name IN ('task_complete', 'export') GROUP BY name"
+    ).bind(since).all());
+  } catch {
+    return err("results_unavailable", 503);
+  }
+  const count = (name) => {
+    const hit = (rows || []).find((row) => row.name === name);
+    return hit ? Number(hit.n) || 0 : 0;
+  };
+  return json({
+    ok: true,
+    window_days: 7,
+    scores: count("task_complete"),
+    exports: count("export"),
+    counted_at: new Date().toISOString(),
+  });
+}
+
 // ---------- API router ----------
 async function handleApi(req, env) {
   const url = new URL(req.url);
@@ -842,6 +869,10 @@ async function handleApi(req, env) {
   }
   if (path === "/api/_site/events" && method === "POST") {
     return handleEvents(req, env);
+  }
+  if (path === "/api/_site/results" && method === "GET") {
+    if (!(await rateLimit(env, "results", ip(req), 60, 60))) return err("rate_limited", 429);
+    return handleResults(env);
   }
   if (path === "/api/_site/contact" && method === "POST") {
     return handleContact(req, env);

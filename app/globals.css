@@ -589,4 +589,9 @@ h1, h2, h3, .ss-lead, .lead { text-wrap: balance; }
 .result-offer h3 { margin: 0 0 6px; }
 .result-offer__line { margin: 0 0 12px; }
 .result-offer__note { margin: 10px 0 0; font-size: 0.9rem; }
+/* The trust lines that sit beside an offer: refund and cancellation in the offer card and on the
+   pricing page, and the site's own count of what happened this week (never an estimate). */
+.offer-terms { margin: 14px 0 0; font-size: 0.9rem; color: var(--muted); max-width: 70ch; }
+.real-results { margin: 10px 0 0; font-size: 0.9rem; color: var(--muted); max-width: 70ch; }
+.result-offer__terms, .result-offer__results { margin: 8px 0 0; font-size: 0.85rem; }
 .plan-buy-full { display: flex; width: 100%; justify-content: center; }
