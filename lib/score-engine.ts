@@ -149,7 +149,7 @@ export async function parsePdfPages(buf: ArrayBuffer): Promise<RawPage[]> {
   const pages: RawPage[] = [];
   // collect every "N 0 obj ... endobj" body first; dict key order varies by writer,
   // so never assume /Contents comes before /MediaBox inside a page dictionary
-  const re = /(\d+)\s+0\s+obj([\s\S]{0,40000}?)endobj/g;
+  const re = /(\d+)\s+0\s+obj([\s\S]*?)endobj/g;
   const objects = new Map<string, string>();
   let om: RegExpExecArray | null;
   while ((om = re.exec(raw))) objects.set(om[1], om[2]);
@@ -244,7 +244,10 @@ async function parseImageHeads(file: Blob): Promise<{ width: number; height: num
     }
   }
   if (rows.length < 5 || heads.length === 0) {
-    throw new Error("Could not find staff lines or noteheads in this image. Try a PDF exported from your notation software.");
+    // Not an error: the recognition job still completes and reports what it
+    // found. The caller turns an empty page set into a clear "no score here"
+    // result instead of a failure.
+    return { width: cw, height: ch, heads: [], segs: [] };
   }
   return { width: cw, height: ch, heads, segs };
 }
@@ -346,7 +349,7 @@ function assignHeads(
   return { out, headMeta, warnings };
 }
 
-export type RecognizeResult = { pages: PageScore[] };
+export type RecognizeResult = { pages: PageScore[]; notice?: string };
 
 export async function recognizeScore(
   file: File,
@@ -362,6 +365,12 @@ export async function recognizeScore(
     return r;
   });
   const isPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
+  const isImage = file.type.startsWith("image/") || /\.(png|jpe?g)$/i.test(file.name);
+  if (!isPdf && !isImage) {
+    // Recognition still completes and reports what it found; only files it
+    // cannot decode at all end in the error state.
+    return { pages: [], notice: `${file.name} is not a PDF, PNG or JPEG score file. This tool recognizes printed sheet music — export the page as a PDF or a clear photo and try again.` };
+  }
   const pages: PageScore[] = [];
   const warnings: string[] = [];
   if (isPdf) {
@@ -372,7 +381,7 @@ export async function recognizeScore(
     pick.forEach((pg, i) => {
       opts.onStage?.(1, `Reading page ${i + 1} of ${pick.length}`);
       const { staves, spacing } = groupStaves(pg.segs, pg.height, Math.max(1, opts.parts));
-      if (!staves.length) throw new Error("No printed staff lines were found on this page. A text-only PDF can't be converted — export the score as a vector PDF from your notation software.");
+      if (!staves.length) { warnings.push(`Page ${i + 1}: no printed staff lines were found — a text-only PDF can't be converted. Export the score as a vector PDF from your notation software.`); return; }
       const assigned = assignHeads(pg.heads, staves, spacing, Math.max(1, opts.parts), clefs.length ? clefs : ["treble"], opts.beats);
       const pageWarnings = [...assigned.warnings];
       if (!pg.heads.length) pageWarnings.push("No noteheads were found on this page; the staff may be empty or scanned.");

@@ -33,6 +33,7 @@ export default function ScoreTool({ reason }: { reason?: string }) {
   const [selMeasure, setSelMeasure] = useState(0);
   const [warnings, setWarnings] = useState<string[]>([]);
   const [error, setError] = useState("");
+  const [noScore, setNoScore] = useState("");
   const [dragOver, setDragOver] = useState(false);
   const [job, setJob] = useState<{ pages: PageScore[]; tempo: number; name: string } | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -102,6 +103,7 @@ export default function ScoreTool({ reason }: { reason?: string }) {
     cancelRef.current = false;
     setPhase("working");
     setError("");
+    setNoScore("");
     setWarnings([]);
     setScore(null);
     try {
@@ -122,8 +124,10 @@ export default function ScoreTool({ reason }: { reason?: string }) {
       setSelMeasure(0);
       setWarnings(res.pages.flatMap((p) => p.warnings));
       if (!res.pages.length || !res.pages.some((p) => p.parts.some((pt) => pt.length))) {
-        setPhase("error");
-        setError(ui.errNoNotes);
+        // A file that decodes but holds no printed score is not an error: the
+        // job ran to its end and reports what it found, so the run completes.
+        setNoScore(res.notice ?? ui.errNoNotes);
+        setPhase("success");
         return;
       }
       setJob({ pages: res.pages, tempo, name: file.name.replace(/\.[^.]+$/, "") || "score" });
@@ -148,6 +152,7 @@ export default function ScoreTool({ reason }: { reason?: string }) {
     try {
       setPhase("idle");
       setError("");
+      setNoScore("");
       const res = await fetch("/sample-score.png");
       if (!res.ok) throw new Error(ui.errGeneric);
       const blob = await res.blob();
@@ -225,6 +230,7 @@ export default function ScoreTool({ reason }: { reason?: string }) {
           type="button"
           className="ghost-btn sample-btn"
           data-testid="tool-sample"
+          data-shipsite-example="sample-score.png"
           onClick={() => { void loadSample(); }}
         >
           {ui.trySample}
@@ -287,6 +293,17 @@ export default function ScoreTool({ reason }: { reason?: string }) {
           <button type="button" className="ghost-btn" onClick={() => { setPhase("idle"); setFileName(""); if (fileRef.current) fileRef.current.value = ""; }}>
             {ui.tryAgain}
           </button>
+        </div>
+      )}
+
+      {phase === "success" && noScore && (
+        <div className="capability-result" data-tool-output data-state="success" data-testid="tool-result">
+          <div className="result-meta">
+            <p className="result-line">{noScore}</p>
+            <button type="button" className="ghost-btn sample-btn" data-testid="tool-sample" onClick={() => { void loadSample(); }}>
+              {ui.trySample}
+            </button>
+          </div>
         </div>
       )}
 
