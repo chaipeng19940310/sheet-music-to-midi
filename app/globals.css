@@ -13,6 +13,11 @@
   --font-display: "DM Serif Display", Georgia, serif;
   --max-width: 1160px;
   --radius: 10px;
+  /* One reading measure and one type scale for the whole site: titles read as
+     titles and body text keeps a 45-90 character line. */
+  --text-display: clamp(2.6rem, 1.95rem + 2.6vw, 3.5rem);
+  --text-title: clamp(1.85rem, 1.55rem + 1.05vw, 2.3rem);
+  --reading-measure: 66ch;
 }
 
 * { box-sizing: border-box; }
@@ -34,11 +39,21 @@ h1, h2, h3 {
   margin: 0 0 0.5em;
   text-wrap: balance;
 }
-h1 { font-size: 2.4rem; }
-h2 { font-size: 1.7rem; }
+h1 { font-size: var(--text-display, 2.9rem); }
+h2 { font-size: var(--text-title, 2rem); }
 h3 { font-size: 1.15rem; font-family: var(--font-body); font-weight: 700; }
 
 p { text-wrap: pretty; margin: 0 0 1em; }
+li { text-wrap: pretty; }
+
+/* A lead breaks between phrases, never on a two-word last line, and keeps a
+   measure that fits the words. */
+.ss-lead,
+.lead,
+.doc-head p {
+  text-wrap: balance;
+  max-inline-size: var(--ss-lead, 880px);
+}
 
 a { color: var(--accent); }
 a:hover { color: var(--accent-dark); }
@@ -437,10 +452,10 @@ main { display: block; }
 
 /* ---------- Doc pages ---------- */
 .doc-head { padding: 48px 0 8px; }
-.doc-head p { max-width: 70ch; color: var(--muted); }
-.doc-body { display: grid; gap: 28px; padding-bottom: 24px; max-width: 78ch; }
-.doc-body h2 { font-size: 1.45rem; margin-bottom: 8px; }
-.doc-faq { max-width: 78ch; padding-bottom: 40px; }
+.doc-head p { max-width: var(--ss-lead); text-wrap: balance; color: var(--muted); }
+.doc-body { display: grid; gap: 28px; padding-bottom: 24px; max-width: var(--reading-measure); }
+.doc-body h2 { font-size: var(--text-title); margin-bottom: 8px; }
+.doc-faq { max-width: var(--reading-measure); padding-bottom: 40px; }
 .doc-faq details {
   background: var(--surface);
   border: 1px solid var(--line);
@@ -545,3 +560,33 @@ main { display: block; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+
+/* Reading rhythm (shared): headings and leads break between phrases, prose avoids orphans. */
+h1, h2, h3, .ss-lead, .lead { text-wrap: balance; }
+
+/* One measure for the legal pages' prose, headings and lists (A6/A8/A11/A13/A14/A16). */
+.doc-body > section > p,
+.doc-body > section > h2,
+.doc-body > section > .card,
+.doc-faq { max-inline-size: var(--reading-measure, 66ch); }
+.doc-body { max-inline-size: 82ch; }
+
+/* A figure beside what a home section's copy explains: the diagram and the words share one row,
+   so every screen carries something to land on without making the page longer. */
+.section-split { display: grid; gap: 20px; }
+.section-copy > :last-child { margin-bottom: 0; }
+.section-figure { margin: 20px 0 0; }
+.section-figure img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--radius, 12px); background: var(--surface); }
+.section-figure figcaption { margin-top: 8px; font-size: 0.9rem; color: var(--muted); }
+
+@media (min-width: 960px) {
+  .section-split { grid-template-columns: minmax(0, 1fr) minmax(0, 440px); align-items: start; gap: 32px; }
+  .section-split > .section-figure { margin-top: 0; }
+}
+
+/* The paywall moment at the result: the offer card under a finished score, its checkout the one filled button. */
+.result-offer { margin: 20px 0 0; padding: 16px 18px; border: 1px solid var(--line); border-radius: var(--radius, 12px); background: var(--surface); }
+.result-offer h3 { margin: 0 0 6px; }
+.result-offer__line { margin: 0 0 12px; }
+.result-offer__note { margin: 10px 0 0; font-size: 0.9rem; }
+.plan-buy-full { display: flex; width: 100%; justify-content: center; }

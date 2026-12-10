@@ -36,7 +36,7 @@
   "sections": [
     { "id": "plans", "title": "Plans", "body": "Prices are in US dollars. Taxes may apply.", "items": [
       { "title": "Free", "body": "$0. Hear, correct and download your MIDI without an account." },
-      { "title": "Teacher", "body": "$0 today for eligible new customers (regularly $7.99/month). 7 days free for new customers, then $7.99/month. Cancel before the trial ends to avoid the charge." },
+      { "title": "Teacher", "body": "7 days free for new customers, then $7.99/month. Cancel before the trial ends to avoid the charge." },
       { "title": "Teacher", "body": "$6.58/month equivalent. Save 18%; billed $79 yearly." },
       { "title": "Studio", "body": "$14.99 a month. For teachers preparing longer scores and separate rehearsal files." },
       { "title": "Studio", "body": "$12.42/month equivalent. Save 17%; billed $149 yearly." }

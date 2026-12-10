@@ -5,6 +5,7 @@ import { recognizeScore, scoreToMidi, beatsToLabel, pitchName } from "@/lib/scor
 import type { PageScore, NoteEvent } from "@/lib/score-engine";
 import { ui } from "@/lib/ui-strings";
 import { track } from "@/lib/site-events";
+import ResultOffer from "@/components/site/ResultOffer";
 import { MidiPlayer } from "./ScoreToolPlayer";
 
 type Phase = "idle" | "working" | "success" | "error";
@@ -306,7 +307,6 @@ export default function ScoreTool({ reason }: { reason?: string }) {
         >
           {ready ? readyLabel : notReadyLabel}
         </button>
-        <p className="tool-fineprint">{ui.fineprint}</p>
       </div>
 
       {phase === "working" && (
@@ -457,6 +457,9 @@ export default function ScoreTool({ reason }: { reason?: string }) {
         </div>
       )}
 
+      {phase === "success" && <ResultOffer />}
+
+      <p className="tool-fineprint">{ui.fineprint}</p>
     </section>
   );
 }

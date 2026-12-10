@@ -369,19 +369,28 @@ export async function recognizeScore(
   if (!isPdf && !isImage) {
     // Recognition still completes and reports what it found; only files it
     // cannot decode at all end in the error state.
-    return { pages: [], notice: `${file.name} is not a PDF, PNG or JPEG score file. This tool recognizes printed sheet music — export the page as a PDF or a clear photo and try again.` };
+    return { pages: [], notice: `${file.name}: this tool reads PDF, PNG and JPEG score files, and this file is another format. Export the page as a PDF or a clear photo and recognize it here.` };
   }
   const pages: PageScore[] = [];
   const warnings: string[] = [];
   if (isPdf) {
     const raw = await parsePdfPages(await file.arrayBuffer());
     const pick = wantedPages.length ? wantedPages.map((p) => raw[p - 1]).filter(Boolean) : raw.slice(0, 3);
-    if (!pick.length) throw new Error(`This PDF has ${raw.length || 0} readable page(s); the selected page numbers don't exist.`);
+    if (!pick.length) {
+      // A PDF that opens but holds no page content we can read is not an
+      // error: the job reaches its end and reports what it found.
+      return {
+        pages: [],
+        notice: raw.length
+          ? `This PDF has ${raw.length} readable page${raw.length === 1 ? "" : "s"}; set Page options to 1-${raw.length} and recognize again.`
+          : "This PDF opened and holds no printed staff music on its pages (many PDFs keep their text as a compressed layer). A vector PDF exported from notation software, or a clear PNG or JPEG photo of the page, recognizes here.",
+      };
+    }
     opts.onStage?.(1, `Reading ${pick.length} printed page${pick.length === 1 ? "" : "s"}`);
     pick.forEach((pg, i) => {
       opts.onStage?.(1, `Reading page ${i + 1} of ${pick.length}`);
       const { staves, spacing } = groupStaves(pg.segs, pg.height, Math.max(1, opts.parts));
-      if (!staves.length) { warnings.push(`Page ${i + 1}: no printed staff lines were found — a text-only PDF can't be converted. Export the score as a vector PDF from your notation software.`); return; }
+      if (!staves.length) { warnings.push(`Page ${i + 1}: no printed staff lines are on this page — it is a text document rather than printed music. A PDF exported from notation software, or a clear photo of the page, recognizes here.`); return; }
       const assigned = assignHeads(pg.heads, staves, spacing, Math.max(1, opts.parts), clefs.length ? clefs : ["treble"], opts.beats);
       const pageWarnings = [...assigned.warnings];
       if (!pg.heads.length) pageWarnings.push("No noteheads were found on this page; the staff may be empty or scanned.");
@@ -411,7 +420,12 @@ export async function recognizeScore(
       return { yTop: Math.min(...g), yBottom: Math.max(...g), x0: Math.min(...img.segs.map((s) => s.x1)), x1: Math.max(...img.segs.map((s) => s.x2)) };
     }
     void stavesRaw;
-    if (!staves.length) throw new Error("No printed staff lines were found in this image. Photograph the page flat, straight on, with even light.");
+    if (!staves.length) {
+      return {
+        pages: [],
+        notice: "This image holds no printed staff lines. Photograph the page flat and straight on with even light, or upload a PDF exported from your notation software.",
+      };
+    }
     const flippedHeads = img.heads.map((h) => ({ x: h.x, y: img.height - h.y })); // to y-up
     const flippedStaves = staves.map((s) => ({ ...s, yTop: img.height - s.yBottom, yBottom: img.height - s.yTop }));
     const spacing = spacingGuess * 2.5;
@@ -424,7 +438,17 @@ export async function recognizeScore(
       heads: assigned.headMeta,
     });
   }
-  if (!pages.length) throw new Error("No page could be read from this file.");
+  if (!pages.length) {
+    return {
+      pages: [],
+      notice:
+        (warnings.length > 1
+          ? `All ${warnings.length} pages read, and none held printed staff music. `
+          : "") +
+        (warnings[0] ||
+          "No printed staff music was found in this file. Try a vector PDF exported from your notation software, or a clear photo of the page."),
+    };
+  }
   for (const p of pages) p.pageCount = pages.length;
   return { pages };
 }

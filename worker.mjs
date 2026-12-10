@@ -45,11 +45,11 @@ const PLAN_LIMITS = { free: { project: 1, monthly: null }, teacher: { project: 1
 // GET /api/pay/plan answers "plans": every tier with the same limits the Worker enforces,
 // so QA and the pages can read allowances from one source.
 const PLAN_ANSWER = {
-  free: { limits: { pages_per_project: PLAN_LIMITS.free.project, pages_per_month: PLAN_LIMITS.free.monthly, merged_export: false, split_export: false } },
-  teacher: { limits: { pages_per_project: PLAN_LIMITS.teacher.project, pages_per_month: PLAN_LIMITS.teacher.monthly, merged_export: true, split_export: false } },
-  "teacher-year": { limits: { pages_per_project: PLAN_LIMITS.teacher.project, pages_per_month: PLAN_LIMITS.teacher.monthly, merged_export: true, split_export: false } },
-  studio: { limits: { pages_per_project: PLAN_LIMITS.studio.project, pages_per_month: PLAN_LIMITS.studio.monthly, merged_export: true, split_export: true } },
-  "studio-year": { limits: { pages_per_project: PLAN_LIMITS.studio.project, pages_per_month: PLAN_LIMITS.studio.monthly, merged_export: true, split_export: true } },
+  free: { limits: { pages_per_project: PLAN_LIMITS.free.project, pages_per_month: PLAN_LIMITS.free.monthly, merged_export: false, merged_export_pages: 0, split_export: false, split_export_pages: 0, parts_per_score: 1, batch_exports_per_file: 0 } },
+  teacher: { limits: { pages_per_project: PLAN_LIMITS.teacher.project, pages_per_month: PLAN_LIMITS.teacher.monthly, merged_export: true, merged_export_pages: PLAN_LIMITS.teacher.project, split_export: false, split_export_pages: 0, parts_per_score: 4, batch_exports_per_file: 1 } },
+  "teacher-year": { limits: { pages_per_project: PLAN_LIMITS.teacher.project, pages_per_month: PLAN_LIMITS.teacher.monthly, merged_export: true, merged_export_pages: PLAN_LIMITS.teacher.project, split_export: false, split_export_pages: 0, parts_per_score: 4, batch_exports_per_file: 1 } },
+  studio: { limits: { pages_per_project: PLAN_LIMITS.studio.project, pages_per_month: PLAN_LIMITS.studio.monthly, merged_export: true, merged_export_pages: PLAN_LIMITS.studio.project, split_export: true, split_export_pages: PLAN_LIMITS.studio.project, parts_per_score: 8, batch_exports_per_file: 8 } },
+  "studio-year": { limits: { pages_per_project: PLAN_LIMITS.studio.project, pages_per_month: PLAN_LIMITS.studio.monthly, merged_export: true, merged_export_pages: PLAN_LIMITS.studio.project, split_export: true, split_export_pages: PLAN_LIMITS.studio.project, parts_per_score: 8, batch_exports_per_file: 8 } },
 };
 
 function sameOrigin(req) {

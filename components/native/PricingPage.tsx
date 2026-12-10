@@ -3,6 +3,7 @@ import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import BillingToggle from "@/components/site/BillingToggle";
 import BillingNotice from "@/components/site/BillingNotice";
 import PlanBuy from "@/components/site/PlanBuy";
+import PriceView from "@/components/site/PriceView";
 import { rich } from "@/components/site/Inline";
 import { siteConfig } from "@/lib/site-config";
 import { content } from "@/lib/content";
@@ -37,7 +38,14 @@ function PlanCta({ cta }: { cta: PricingCta }) {
   }
   if (cta.action === "checkout" && cta.product) {
     return (
-      <PlanBuy label={cta.label} href={cta.href} product={cta.product} primary={cta.primary} />
+      <PlanBuy
+        label={cta.label}
+        href={cta.href}
+        product={cta.product}
+        primary={cta.primary}
+        moment="page"
+        where="pricing"
+      />
     );
   }
   return (
@@ -119,6 +127,7 @@ export default function PricingPage() {
       <SiteHeader config={config} />
       <main id="main">
         <Section id="plans" title={page.h1} lead={rich(page.heroText ?? "")} level={1}>
+            <PriceView where="pricing" />
             <BillingToggle monthly={monthlyGrid} yearly={yearlyGrid} />
             <BillingNotice />
             {extraCtas.map((cta) => (

@@ -5,26 +5,41 @@ import { track } from "@/lib/site-events";
 /**
  * A paid plan's call to action: a real checkout link. Payments are live
  * (owner go-live), so every tier for sale carries its own anchor to the
- * site's hosted checkout.
+ * site's hosted checkout. The selling funnel reads the data-shipsite-cta
+ * marks, so every offer's click carries its moment and offer id.
  */
 export default function PlanBuy({
   label,
   href,
   product,
   primary,
+  moment,
+  where,
+  fullWidth,
 }: {
   label: string;
   href: string;
   product?: string;
   primary?: boolean;
+  moment?: string;
+  where?: string;
+  fullWidth?: boolean;
 }) {
+  const className = fullWidth
+    ? "btn btn-primary plan-buy-primary plan-buy-full"
+    : primary
+      ? "btn btn-primary plan-buy-primary"
+      : "ghost-btn";
   return (
     <a
-      className={primary ? "btn btn-primary plan-buy-primary" : "ghost-btn"}
+      className={className}
       href={href || "/api/pay/checkout"}
       data-shipsite-checkout
+      data-shipsite-cta
+      data-shipsite-moment={moment}
+      data-shipsite-offer={product}
       data-product={product}
-      onClick={() => track("checkout", { plan: product || "default", where: "pricing" })}
+      onClick={() => track("checkout", { plan: product || "default", where: where || "pricing" })}
     >
       {label}
     </a>
