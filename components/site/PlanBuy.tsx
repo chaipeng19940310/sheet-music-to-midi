@@ -1,5 +1,7 @@
 "use client";
 
+import { track } from "@/lib/site-events";
+
 /**
  * A paid plan's call to action: a real checkout link. Payments are live
  * (owner go-live), so every tier for sale carries its own anchor to the
@@ -22,6 +24,7 @@ export default function PlanBuy({
       href={href || "/api/pay/checkout"}
       data-shipsite-checkout
       data-product={product}
+      onClick={() => track("checkout", { plan: product || "default", where: "pricing" })}
     >
       {label}
     </a>

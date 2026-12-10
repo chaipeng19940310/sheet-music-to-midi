@@ -55,6 +55,8 @@ export type UiStrings = {
   auditionBtn: string;
   labelTempo: string;
   downloadBtn: string;
+  importAsk: string;
+  importYes: string;
 };
 
 export const en: UiStrings = {
@@ -114,6 +116,8 @@ export const en: UiStrings = {
   auditionBtn: "Audition full score",
   labelTempo: "Tempo (BPM)",
   downloadBtn: "Download MIDI",
+  importAsk: "Did the file open in your music app?",
+  importYes: "Yes, it opened",
 };
 
 export const ui = en;
