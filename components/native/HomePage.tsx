@@ -62,6 +62,12 @@ export default function HomePage() {
               <p className="coming-soon plan-terms" style={{ marginTop: "0.75rem", textAlign: "center" }}>
                 Paid plans are coming soon — the converter itself is free, no account needed.
               </p>
+              <p className="plan-terms" style={{ marginTop: "0.75rem", textAlign: "center" }}>
+                Privacy &amp; terms:{" "}
+                <a href="/privacy/">Privacy Policy</a> ·{" "}
+                <a href="/terms/">Terms of Service</a> ·{" "}
+                <a href="/refund-policy/">Refund Policy</a>
+              </p>
             </Container>
           </Section>
         )}

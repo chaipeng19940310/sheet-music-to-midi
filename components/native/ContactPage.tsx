@@ -34,6 +34,14 @@ export default function ContactPage() {
             </Container>
           </Section>
         ))}
+        <Section id="privacy-terms" tone="plain">
+          <Container>
+            <p>
+              Read how we handle your data in our{" "}
+              <a href="/privacy/">privacy policy</a>.
+            </p>
+          </Container>
+        </Section>
       </main>
       <SiteFooter config={siteConfig} />
     </>

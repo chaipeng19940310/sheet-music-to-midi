@@ -128,6 +128,11 @@ export default function PricingPage() {
               <PlanCta key={cta.label} cta={cta} />
             ))}
             {plans ? <p>{rich(plans.body)}</p> : null}
+            <p>
+              Questions about billing or your data? See our{" "}
+              <a href="/privacy/">privacy policy</a> and{" "}
+              <a href="/terms/">terms of service</a>.
+            </p>
           </Section>
         </Container>
         {comparison?.table ? (
