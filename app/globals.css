@@ -528,8 +528,12 @@ main { display: block; }
 .checkout-option .co-terms { color: var(--muted); font-size: 0.9rem; margin: 2px 0 0; }
 
 @media (max-width: 760px) {
+  .chrome-inner { gap: 12px; }
   .chrome-nav { display: none; }
-  .menu-toggle { display: inline-flex; }
+  .brand { min-width: 0; }
+  .brand-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .menu-toggle { display: inline-flex; flex-shrink: 0; padding: 9px 12px; }
+  .chrome-login { display: none; }
   .footer-groups { grid-template-columns: 1fr; gap: 20px; }
   h1 { font-size: 1.9rem; }
   .section { padding: 40px 0; }

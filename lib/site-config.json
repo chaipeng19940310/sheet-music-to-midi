@@ -233,6 +233,36 @@
       ]
     }
   ],
+  "routes": [
+    {
+      "path": "/",
+      "contentKey": "home"
+    },
+    {
+      "path": "/pricing/",
+      "contentKey": "pricing"
+    },
+    {
+      "path": "/privacy/",
+      "contentKey": "privacy"
+    },
+    {
+      "path": "/terms/",
+      "contentKey": "terms"
+    },
+    {
+      "path": "/refund-policy/",
+      "contentKey": "refund_policy"
+    },
+    {
+      "path": "/contact/",
+      "contentKey": "contact"
+    },
+    {
+      "path": "/checkout/",
+      "contentKey": "checkout"
+    }
+  ],
   "analyticsTags": {
     "ga4": "G-R5QGD2S8JS",
     "clarity": "zpq2mdlhop",
