@@ -2,7 +2,7 @@
   "title": "Sheet Music to MIDI: Free PDF and Photo Converter",
   "description": "Use Sheet Music to MIDI to turn a printed PDF page or score photo into a free MIDI file. Hear and correct the notes before downloading.",
   "h1": "Sheet Music to MIDI",
-  "heroText": "Sheet Music to MIDI reads notes and rhythms from printed sheet music in PDF, JPEG or PNG files. Convert one page at a time for free, with no account or monthly limit. Local processing keeps the score in your browser instead of uploading it.",
+  "heroText": "Turn a printed score — PDF, JPEG or PNG — into a MIDI file in your browser. One page converts free, no account and no upload.",
   "ctas": [
     { "label": "Convert my score", "href": "/#tool", "primary": true },
     { "label": "See a score example", "href": "/#examples", "primary": false }

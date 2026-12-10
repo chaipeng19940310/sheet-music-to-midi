@@ -45,11 +45,11 @@ const PLAN_LIMITS = { free: { project: 1, monthly: null }, teacher: { project: 1
 // GET /api/pay/plan answers "plans": every tier with the same limits the Worker enforces,
 // so QA and the pages can read allowances from one source.
 const PLAN_ANSWER = {
-  free: { limits: { pages_per_project: PLAN_LIMITS.free.project, pages_per_month: PLAN_LIMITS.free.monthly, merged_export: false, split_export: false } },
-  teacher: { limits: { pages_per_project: PLAN_LIMITS.teacher.project, pages_per_month: PLAN_LIMITS.teacher.monthly, merged_export: true, split_export: false } },
-  "teacher-year": { limits: { pages_per_project: PLAN_LIMITS.teacher.project, pages_per_month: PLAN_LIMITS.teacher.monthly, merged_export: true, split_export: false } },
-  studio: { limits: { pages_per_project: PLAN_LIMITS.studio.project, pages_per_month: PLAN_LIMITS.studio.monthly, merged_export: true, split_export: true } },
-  "studio-year": { limits: { pages_per_project: PLAN_LIMITS.studio.project, pages_per_month: PLAN_LIMITS.studio.monthly, merged_export: true, split_export: true } },
+  free: { limits: { pages_per_project: PLAN_LIMITS.free.project, pages_per_month: PLAN_LIMITS.free.monthly, merged_export: false, merged_export_pages: 0, split_export: false, split_export_pages: 0, parts_per_score: 1, batch_exports_per_file: 0 } },
+  teacher: { limits: { pages_per_project: PLAN_LIMITS.teacher.project, pages_per_month: PLAN_LIMITS.teacher.monthly, merged_export: true, merged_export_pages: PLAN_LIMITS.teacher.project, split_export: false, split_export_pages: 0, parts_per_score: 4, batch_exports_per_file: 1 } },
+  "teacher-year": { limits: { pages_per_project: PLAN_LIMITS.teacher.project, pages_per_month: PLAN_LIMITS.teacher.monthly, merged_export: true, merged_export_pages: PLAN_LIMITS.teacher.project, split_export: false, split_export_pages: 0, parts_per_score: 4, batch_exports_per_file: 1 } },
+  studio: { limits: { pages_per_project: PLAN_LIMITS.studio.project, pages_per_month: PLAN_LIMITS.studio.monthly, merged_export: true, merged_export_pages: PLAN_LIMITS.studio.project, split_export: true, split_export_pages: PLAN_LIMITS.studio.project, parts_per_score: 8, batch_exports_per_file: 8 } },
+  "studio-year": { limits: { pages_per_project: PLAN_LIMITS.studio.project, pages_per_month: PLAN_LIMITS.studio.monthly, merged_export: true, merged_export_pages: PLAN_LIMITS.studio.project, split_export: true, split_export_pages: PLAN_LIMITS.studio.project, parts_per_score: 8, batch_exports_per_file: 8 } },
 };
 
 function sameOrigin(req) {
@@ -360,6 +360,13 @@ async function handleCheckout(req, env, url) {
   await env.DB.prepare(
     "INSERT INTO orders (id, user_id, tier, period, trial_requested, amount_cents, status, stripe_session, expires_at, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
   ).bind(orderId, user.id, tier, period, trial ? 1 : 0, amount, "open", session.id, nowSec() + 86400, nowSec()).run();
+  await recordWorkerEvent(env, "checkout_started", "/checkout/", {
+    plan: plan || `${tier}-${period === "year" ? "year" : "month"}`,
+    tier,
+    interval: period,
+    amount_usd: amount / 100,
+    location: env.ENVIRONMENT === "production" ? "live" : "test",
+  });
   return new Response(null, { status: 303, headers: { Location: session.url, "Cache-Control": "no-store" } });
 }
 
@@ -453,8 +460,23 @@ async function handleWebhook(req, env) {
           if (order.trial_requested) {
             await env.DB.prepare("UPDATE users SET trial_used_at=COALESCE(trial_used_at, ?) WHERE id=?").bind(t0, order.user_id).run();
           }
+          await recordWorkerEvent(env, "purchase", "/checkout/", {
+            plan: `${order.tier}-${order.period === "year" ? "year" : "month"}`,
+            tier: order.tier,
+            interval: order.period,
+            amount_usd: Number(obj.amount_total ?? order.amount_cents ?? 0) / 100,
+            location: "checkout_return",
+          });
         });
       }
+    } else if (event.type === "charge.refunded") {
+      await apply(() =>
+        env.DB.prepare("UPDATE plans SET status='canceled', cancel_at_end=1, version=version+1 WHERE stripe_customer=?").bind(customerId).run(),
+      );
+      await recordWorkerEvent(env, "refund", "/checkout/", {
+        amount_usd: Number(obj.amount_refunded ?? obj.amount ?? 0) / 100,
+        location: "refund",
+      });
     } else if (event.type === "customer.subscription.deleted") {
       await apply(() =>
         env.DB.prepare("UPDATE plans SET status='canceled', valid_until=MIN(valid_until, ?), cancel_at_end=1, version=version+1 WHERE stripe_subscription=?")
@@ -674,6 +696,89 @@ async function handleContact(req, env) {
   return json({ ok: true, stored: true });
 }
 
+// ---------- events ----------
+// The site's own event record (owner-accounts.md, "Events"): one row per visit
+// and per key action, written by the browser's tracker and by this Worker.
+const EVENT_NAME_RE = /^[a-z][a-z0-9_]{1,39}$/;
+const RESERVED_EVENTS = ["purchase", "refund", "checkout_started", "checkout_completed"];
+const hex16 = () => [...crypto.getRandomValues(new Uint8Array(8))].map((b) => b.toString(16).padStart(2, "0")).join("");
+
+function cleanProps(props) {
+  if (!props || typeof props !== "object" || Array.isArray(props)) return {};
+  const out = {};
+  for (const [k, v] of Object.entries(props)) {
+    if (!/^[a-zA-Z0-9_]{1,30}$/.test(k)) continue;
+    if (typeof v === "string") out[k] = v.slice(0, 200);
+    else if (typeof v === "number" && Number.isFinite(v)) out[k] = v;
+    else if (typeof v === "boolean") out[k] = v;
+  }
+  return out;
+}
+
+async function insertEvent(env, prefix, name, path, props) {
+  const id = prefix + hex16();
+  await env.DB.prepare("INSERT INTO shipsite_events (id, name, path, props, occurred_at) VALUES (?,?,?,?,?)")
+    .bind(
+      id,
+      name,
+      String(path || "/").slice(0, 300),
+      JSON.stringify(cleanProps(props)),
+      Math.floor(Date.now() / 1000),
+    )
+    .run();
+  return id;
+}
+
+// The Worker's own code writes the events a browser may not claim (purchase,
+// refund, checkout_started, checkout_completed); a failure there never breaks
+// the payment path it is attached to.
+async function recordWorkerEvent(env, name, path, props) {
+  try {
+    await insertEvent(env, "evs_", name, path, props);
+  } catch {
+    /* best effort */
+  }
+}
+
+async function handleEvents(req, env) {
+  if (!(await rateLimit(env, "events", ip(req), 120, 60))) return json({ ok: true, stored: false });
+  const ct = req.headers.get("Content-Type") || "";
+  if (!ct.includes("application/json") && !ct.includes("text/plain")) return err("unsupported_type", 415);
+  const raw = await req.text();
+  if (raw.length > 4096) return err("too_large", 413);
+  let body;
+  try {
+    body = JSON.parse(raw);
+  } catch {
+    return err("invalid_event", 400);
+  }
+  if (!body || typeof body !== "object" || Array.isArray(body)) return err("invalid_event", 400);
+  const name = String(body.name || "");
+  if (!EVENT_NAME_RE.test(name)) return err("invalid_event", 400);
+  if (RESERVED_EVENTS.includes(name)) return err("reserved_event", 400);
+  const path = typeof body.path === "string" && body.path.startsWith("/") ? body.path : "/";
+  // A measurement beacon never fails the visitor's action: if the store is not
+  // reachable (a local/development database without the migration), accept the
+  // event and drop it instead of answering 5xx into the running tool.
+  let stored = false;
+  try {
+    await insertEvent(env, "evt_", name, path, body.props);
+    stored = true;
+  } catch (e) {
+    console.warn("event_not_stored", name, String(e && e.message ? e.message : e));
+  }
+  // Housekeeping: a visit record is kept for 90 days.
+  if (Math.random() < 0.02) {
+    const cutoff = Math.floor((Date.now() - 90 * 86400000) / 1000);
+    try {
+      await env.DB.prepare("DELETE FROM shipsite_events WHERE occurred_at < ?").bind(cutoff).run();
+    } catch {
+      /* best effort */
+    }
+  }
+  return json({ ok: true, stored });
+}
+
 // ---------- API router ----------
 async function handleApi(req, env) {
   const url = new URL(req.url);
@@ -734,6 +839,9 @@ async function handleApi(req, env) {
   }
   if (path === "/api/usage/pages" && method === "POST") {
     return handleUsage(req, env);
+  }
+  if (path === "/api/_site/events" && method === "POST") {
+    return handleEvents(req, env);
   }
   if (path === "/api/_site/contact" && method === "POST") {
     return handleContact(req, env);

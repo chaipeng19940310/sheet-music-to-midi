@@ -8,7 +8,16 @@
     {
       "id": "data-categories-email-payment-reference-aggregat",
       "title": "Data Categories (Email, Payment Reference, Aggregate Counts)",
-      "body": "This site processes the following categories of data: none (source: browser; purpose: free tier: page selection, recognition, playback, correction and MIDI export run entirely in the visitor's browser; retention: no storage; score leaves the browser only via the visitor's own download; processor: first party (no external call); legal basis: not_applicable); account/email (source: form (paid sign-in only); purpose: login, subscription management, support contact; retention: until account deletion; processor: first party; legal basis: contract); payment-reference (source: processor; purpose: subscription status and entitlement reference only; no card data touches this site; retention: life of subscription plus accounting period; processor: hosted payment provider; legal basis: contract); log/usage (source: server and browser, cookieless; purpose: aggregate page and interaction counts; standard short-lived server logs with no request bodies; retention: aggregate indefinitely; logs 30 days; processor: first party; legal basis: legitimate interest). No personal data beyond what is listed here is collected. To learn which pages help visitors, the live site counts page views and clicks in aggregate. These counts use no cookies, no visitor or session identifier and no storage on your device; individual counts are not linked to each other or to you, and browsers that send Do Not Track or Global Privacy Control are not counted."
+      "body": "This site processes the following categories of data. No personal data beyond what is listed here is collected. To learn which pages help visitors, the live site counts page views and clicks in aggregate. These counts use no cookies, no visitor or session identifier and no storage on your device; individual counts are not linked to each other or to you, and browsers that send Do Not Track or Global Privacy Control are not counted.",
+      "table": {
+        "columns": ["Data", "Source", "Purpose", "Processor", "Legal basis"],
+        "rows": [
+          { "cells": ["none (score file)", "browser", "free tier: page selection, recognition, playback, correction and MIDI export run entirely in the visitor's browser; score leaves the browser only via the visitor's own download", "first party (no external call)", "not_applicable"] },
+          { "cells": ["account/email", "form (paid sign-in only)", "login, subscription management, support contact", "first party", "contract"] },
+          { "cells": ["payment-reference", "processor", "subscription status and entitlement reference only; no card data touches this site", "hosted payment provider", "contract"] },
+          { "cells": ["log/usage", "server and browser, cookieless", "aggregate page and interaction counts; standard short-lived server logs with no request bodies", "first party", "legitimate interest"] }
+        ]
+      }
     },
     {
       "id": "payment-processor-named",
@@ -18,7 +27,16 @@
     {
       "id": "retention-and-deletion",
       "title": "Retention And Deletion",
-      "body": "How long each kind of data is kept: none: no storage; score leaves the browser only via the visitor's own download; account/email: until account deletion; payment-reference: life of subscription plus accounting period; log/usage: aggregate indefinitely; logs 30 days. When that period ends, the data is deleted."
+      "body": "How long each kind of data is kept. When that period ends, the data is deleted.",
+      "table": {
+        "columns": ["Data", "Kept for"],
+        "rows": [
+          { "cells": ["none", "no storage; the score leaves the browser only via the visitor's own download"] },
+          { "cells": ["account/email", "until account deletion"] },
+          { "cells": ["payment-reference", "life of subscription plus accounting period"] },
+          { "cells": ["log/usage", "aggregate indefinitely; logs 30 days"] }
+        ]
+      }
     },
     {
       "id": "rights-and-contact-email",

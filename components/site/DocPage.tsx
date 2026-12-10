@@ -113,16 +113,14 @@ export default function DocPage({
           </Container>
         )}
         {closing && (
-          <Container>
-            <Section tone="plain">
-              <div className="closing">
-                <p>{closing.text}</p>
-                <a className="btn btn-primary" href={closing.href || "#"}>
-                  {closing.label}
-                </a>
-              </div>
-            </Section>
-          </Container>
+          <Section band>
+            <div className="closing">
+              <p>{closing.text}</p>
+              <a className="btn btn-primary" href={closing.href || "#"}>
+                {closing.label}
+              </a>
+            </div>
+          </Section>
         )}
       </main>
       <SiteFooter config={siteConfig} />

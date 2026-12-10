@@ -4,6 +4,8 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import { recognizeScore, scoreToMidi, beatsToLabel, pitchName } from "@/lib/score-engine";
 import type { PageScore, NoteEvent } from "@/lib/score-engine";
 import { ui } from "@/lib/ui-strings";
+import { track } from "@/lib/site-events";
+import ResultOffer from "@/components/site/ResultOffer";
 import { MidiPlayer } from "./ScoreToolPlayer";
 
 type Phase = "idle" | "working" | "success" | "error";
@@ -36,8 +38,19 @@ export default function ScoreTool({ reason }: { reason?: string }) {
   const [noScore, setNoScore] = useState("");
   const [dragOver, setDragOver] = useState(false);
   const [job, setJob] = useState<{ pages: PageScore[]; tempo: number; name: string } | null>(null);
+  const [exported, setExported] = useState(false);
+  const [importAsked, setImportAsked] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const cancelRef = useRef(false);
+  const entryRef = useRef<"sample" | "picker" | "drop">("picker");
+  const reviewedRef = useRef(false);
+  // review_complete: the first time the visitor accepts the recognized notes —
+  // by correcting one (edited) or by going straight to the export.
+  const markReview = (edited: boolean) => {
+    if (reviewedRef.current) return;
+    reviewedRef.current = true;
+    track("review_complete", { edited });
+  };
 
   const hasFile = fileName.length > 0;
   const ready = hasFile;
@@ -100,6 +113,7 @@ export default function ScoreTool({ reason }: { reason?: string }) {
   const start = useCallback(async () => {
     const file = fileRef.current?.files?.[0];
     if (!file) return;
+    track("task_start", { pages, parts });
     cancelRef.current = false;
     setPhase("working");
     setError("");
@@ -123,18 +137,32 @@ export default function ScoreTool({ reason }: { reason?: string }) {
       setSelPart(0);
       setSelMeasure(0);
       setWarnings(res.pages.flatMap((p) => p.warnings));
+      // file_open: the file decoded and a preview exists (not the moment it
+      // was picked: a file that cannot be read reports task_failure instead).
+      track("file_open", {
+        entry: entryRef.current,
+        format: (file.name.split(".").pop() || "").toLowerCase(),
+        pages: res.pages.length,
+      });
       if (!res.pages.length || !res.pages.some((p) => p.parts.some((pt) => pt.length))) {
         // A file that decodes but holds no printed score is not an error: the
         // job ran to its end and reports what it found, so the run completes.
         setNoScore(res.notice ?? ui.errNoNotes);
+        track("task_complete", { notes: 0 });
         setPhase("success");
         return;
       }
       setJob({ pages: res.pages, tempo, name: file.name.replace(/\.[^.]+$/, "") || "score" });
+      track("task_complete", {
+        pages: res.pages.length,
+        parts: res.pages[0]?.parts.length ?? parts,
+        notes: res.pages.reduce((n, p) => n + p.parts.reduce((m, pt) => m + pt.length, 0), 0),
+      });
       setPhase("success");
     } catch (e) {
       setPhase("error");
       setError(e instanceof Error ? e.message : ui.errGeneric);
+      track("task_failure", { where: "recognize", reason: e instanceof Error ? e.message.slice(0, 100) : "unknown" });
     }
   }, [pages, parts, clefs, tempo]);
 
@@ -145,6 +173,9 @@ export default function ScoreTool({ reason }: { reason?: string }) {
     a.href = URL.createObjectURL(new Blob([bytes as unknown as BlobPart], { type: "audio/midi" }));
     a.download = `${job.name}-midi.mid`;
     a.click();
+    markReview(false);
+    setExported(true);
+    track("export", { format: "midi", pages: job.pages.length, tempo: job.tempo });
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }, [job, beats]);
 
@@ -161,6 +192,7 @@ export default function ScoreTool({ reason }: { reason?: string }) {
       dt.items.add(file);
       if (fileRef.current) fileRef.current.files = dt.files;
       setFileName(file.name);
+      entryRef.current = "sample";
       await start();
     } catch (e) {
       setPhase("error");
@@ -176,6 +208,7 @@ export default function ScoreTool({ reason }: { reason?: string }) {
       const nt = list?.[idx];
       if (!nt) return prev;
       if (commit) nt.n = parsePitch(value, nt.n);
+      if (commit) markReview(true);
       (nt as NoteEvent & { m?: number; raw?: string }).raw = value;
       return next;
     });
@@ -207,6 +240,7 @@ export default function ScoreTool({ reason }: { reason?: string }) {
               dt.items.add(f);
               fileRef.current.files = dt.files;
               setFileName(f.name);
+              entryRef.current = "drop";
             }
           }}
         >
@@ -221,7 +255,11 @@ export default function ScoreTool({ reason }: { reason?: string }) {
             aria-label="Score file"
             accept=".pdf,.png,.jpg,.jpeg"
             className="visually-hidden-input"
-            onChange={(e) => setFileName(e.target.files?.[0]?.name ?? "")}
+            onChange={(e) => {
+              const picked = e.target.files?.[0] ?? null;
+              setFileName(picked?.name ?? "");
+              if (picked) entryRef.current = "picker";
+            }}
           />
           <button type="button" className="ghost-btn" onClick={() => fileRef.current?.click()}>
           {ui.chooseFile}
@@ -242,7 +280,7 @@ export default function ScoreTool({ reason }: { reason?: string }) {
           <div className="options-grid">
             <label>
               {ui.labelPages}
-              <input type="text" inputMode="numeric" data-tool-input="pages" data-testid="tool-input-pages" value={pages} onChange={(e) => setPages(e.target.value)} />
+              <input type="text" inputMode="numeric" data-tool-input="pages" data-testid="tool-input-pages" value={pages} onChange={(e) => setPages(e.target.value)} onBlur={() => track("page_confirm", { pages: pages.trim() || "1", entry: entryRef.current })} />
             </label>
             <label>
               {ui.labelParts}
@@ -269,7 +307,6 @@ export default function ScoreTool({ reason }: { reason?: string }) {
         >
           {ready ? readyLabel : notReadyLabel}
         </button>
-        <p className="tool-fineprint">{ui.fineprint}</p>
       </div>
 
       {phase === "working" && (
@@ -398,10 +435,31 @@ export default function ScoreTool({ reason }: { reason?: string }) {
             <button type="button" className="primary-btn download-btn" data-testid="tool-download" onClick={download}>
               {ui.downloadBtn}
             </button>
+            {exported && !importAsked && (
+              <p className="result-line import-ask">
+                {ui.importAsk}{" "}
+                <button
+                  type="button"
+                  className="ghost-btn"
+                  data-testid="tool-import-yes"
+                  onClick={() => {
+                    setImportAsked(true);
+                    // import_confirm: the visitor reports the import themselves;
+                    // a download never implies it.
+                    track("import_confirm", { app: "other" });
+                  }}
+                >
+                  {ui.importYes}
+                </button>
+              </p>
+            )}
           </div>
         </div>
       )}
 
+      {phase === "success" && <ResultOffer />}
+
+      <p className="tool-fineprint">{ui.fineprint}</p>
     </section>
   );
 }

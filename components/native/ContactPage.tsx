@@ -1,5 +1,5 @@
 import { siteConfig } from "@/lib/site-config";
-import { Container, Section, Cards } from "@/components/Layout";
+import { Section, Cards } from "@/components/Layout";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import ContactForm from "@/components/site/ContactForm";
 import { content } from "@/lib/content";
@@ -18,20 +18,22 @@ export default function ContactPage() {
     <>
       <SiteHeader config={siteConfig} />
       <main id="main">
-        <Container>
-          <Section id="recognition" tone="plain">
-            <h1>{c.h1}</h1>
-            <p style={{ maxWidth: "68ch" }}>{rich(c.heroText)}</p>
-            <ContactForm />
-          </Section>
-        </Container>
+        <Section id="recognition" title={c.h1} lead={rich(c.heroText)} level={1}>
+          <ContactForm />
+        </Section>
         {c.sections.slice(1).map((s) => (
-          <Section key={s.id} id={s.id} tone="surface">
-            <Container>
-              <h2>{s.title}</h2>
-              <p style={{ maxWidth: "68ch" }}>{rich(s.body)}</p>
-              {s.items && <Cards cards={s.items} />}
-            </Container>
+          <Section key={s.id} id={s.id} title={s.title} band>
+            <p>{rich(s.body)}</p>
+            {s.items && (
+              <Cards>
+                {s.items.map((it) => (
+                  <div key={it.title} className="card">
+                    <h3>{it.title}</h3>
+                    <p>{it.body}</p>
+                  </div>
+                ))}
+              </Cards>
+            )}
           </Section>
         ))}
       </main>

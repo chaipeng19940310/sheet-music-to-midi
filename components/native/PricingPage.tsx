@@ -3,6 +3,7 @@ import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import BillingToggle from "@/components/site/BillingToggle";
 import BillingNotice from "@/components/site/BillingNotice";
 import PlanBuy from "@/components/site/PlanBuy";
+import PriceView from "@/components/site/PriceView";
 import { rich } from "@/components/site/Inline";
 import { siteConfig } from "@/lib/site-config";
 import { content } from "@/lib/content";
@@ -37,7 +38,14 @@ function PlanCta({ cta }: { cta: PricingCta }) {
   }
   if (cta.action === "checkout" && cta.product) {
     return (
-      <PlanBuy label={cta.label} href={cta.href} product={cta.product} primary={cta.primary} />
+      <PlanBuy
+        label={cta.label}
+        href={cta.href}
+        product={cta.product}
+        primary={cta.primary}
+        moment="page"
+        where="pricing"
+      />
     );
   }
   return (
@@ -118,23 +126,18 @@ export default function PricingPage() {
     <>
       <SiteHeader config={config} />
       <main id="main">
-        <Container>
-          <Section id="plans" tone="plain">
-            <h1>{page.h1}</h1>
-            <p style={{ maxWidth: "68ch" }}>{rich(page.heroText ?? "")}</p>
+        <Section id="plans" title={page.h1} lead={rich(page.heroText ?? "")} level={1}>
+            <PriceView where="pricing" />
             <BillingToggle monthly={monthlyGrid} yearly={yearlyGrid} />
             <BillingNotice />
             {extraCtas.map((cta) => (
               <PlanCta key={cta.label} cta={cta} />
             ))}
             {plans ? <p>{rich(plans.body)}</p> : null}
-          </Section>
-        </Container>
+        </Section>
         {comparison?.table ? (
-          <Section id="comparison" tone="surface">
-            <Container>
-              <h2>{comparison.title}</h2>
-              <p style={{ maxWidth: "68ch" }}>{rich(comparison.body)}</p>
+          <Section id="comparison" title={comparison.title} band>
+              <p>{rich(comparison.body)}</p>
               <div
                 className="compare-wrap"
                 tabIndex={0}
@@ -172,13 +175,10 @@ export default function PricingPage() {
                   </time>
                 </p>
               ) : null}
-            </Container>
           </Section>
         ) : null}
         {faqSection ? (
-          <Section id="faq" tone="plain">
-            <Container>
-              <h2>{faqSection.title}</h2>
+          <Section id="faq" title={faqSection.title}>
               <p>{rich(faqSection.body)}</p>
               <a
                 className="ghost-btn"
@@ -196,7 +196,6 @@ export default function PricingPage() {
                   </details>
                 ))}
               </div>
-            </Container>
           </Section>
         ) : null}
       </main>
