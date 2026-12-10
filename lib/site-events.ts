@@ -84,9 +84,13 @@ export function track(name: string, props?: EventProps) {
   } catch {
     /* vendor tag not loaded */
   }
+  // Written as a plain call on window.clarity (never an optional call, which the minifier rewrites into a
+  // temporary): the live bundle keeps the literal clarity("event", …) that Studio's session filter looks for.
   try {
-    w.clarity?.("event", name);
-    w.clarity?.("set", "funnel_step", name);
+    if (typeof w.clarity === "function") {
+      w.clarity("event", name);
+      w.clarity("set", "funnel_step", name);
+    }
   } catch {
     /* vendor tag not loaded */
   }
