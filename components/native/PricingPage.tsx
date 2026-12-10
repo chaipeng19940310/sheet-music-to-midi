@@ -118,23 +118,17 @@ export default function PricingPage() {
     <>
       <SiteHeader config={config} />
       <main id="main">
-        <Container>
-          <Section id="plans" tone="plain">
-            <h1>{page.h1}</h1>
-            <p style={{ maxWidth: "68ch" }}>{rich(page.heroText ?? "")}</p>
+        <Section id="plans" title={page.h1} lead={rich(page.heroText ?? "")} level={1}>
             <BillingToggle monthly={monthlyGrid} yearly={yearlyGrid} />
             <BillingNotice />
             {extraCtas.map((cta) => (
               <PlanCta key={cta.label} cta={cta} />
             ))}
             {plans ? <p>{rich(plans.body)}</p> : null}
-          </Section>
-        </Container>
+        </Section>
         {comparison?.table ? (
-          <Section id="comparison" tone="surface">
-            <Container>
-              <h2>{comparison.title}</h2>
-              <p style={{ maxWidth: "68ch" }}>{rich(comparison.body)}</p>
+          <Section id="comparison" title={comparison.title} band>
+              <p>{rich(comparison.body)}</p>
               <div
                 className="compare-wrap"
                 tabIndex={0}
@@ -172,13 +166,10 @@ export default function PricingPage() {
                   </time>
                 </p>
               ) : null}
-            </Container>
           </Section>
         ) : null}
         {faqSection ? (
-          <Section id="faq" tone="plain">
-            <Container>
-              <h2>{faqSection.title}</h2>
+          <Section id="faq" title={faqSection.title}>
               <p>{rich(faqSection.body)}</p>
               <a
                 className="ghost-btn"
@@ -196,7 +187,6 @@ export default function PricingPage() {
                   </details>
                 ))}
               </div>
-            </Container>
           </Section>
         ) : null}
       </main>
