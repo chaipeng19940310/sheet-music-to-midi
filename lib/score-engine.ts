@@ -93,6 +93,12 @@ function parseContent(content: string) {
       if (closed && w >= 2 && w <= 24 && h >= 2 && h <= 16 && h / w < 1.2) {
         heads.push({ x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2 });
       }
+      // a staff line may be drawn as a very wide, very short filled shape
+      // (engravers and word processors both do this), not only as a stroke
+      if (closed && w > 40 && h <= 8 && w / h > 8) {
+        const y = (Math.min(...ys) + Math.max(...ys)) / 2;
+        segs.push({ x1: Math.min(...xs), y1: y, x2: Math.max(...xs), y2: y, w: h });
+      }
     }
     pts = [];
     start = null;
@@ -149,7 +155,7 @@ export async function parsePdfPages(buf: ArrayBuffer): Promise<RawPage[]> {
   const pages: RawPage[] = [];
   // collect every "N 0 obj ... endobj" body first; dict key order varies by writer,
   // so never assume /Contents comes before /MediaBox inside a page dictionary
-  const re = /(\d+)\s+0\s+obj([\s\S]{0,40000}?)endobj/g;
+  const re = /(\d+)\s+0\s+obj([\s\S]{0,600000}?)endobj/g;
   const objects = new Map<string, string>();
   let om: RegExpExecArray | null;
   while ((om = re.exec(raw))) objects.set(om[1], om[2]);
@@ -254,7 +260,7 @@ async function parseImageHeads(file: Blob): Promise<{ width: number; height: num
 const TREBLE_TOP_MIDI = 77; // F5 on the top line
 const BASS_TOP_MIDI = 57; // A3 on the top line
 
-function groupStaves(segs: Seg[], height: number, expect: number) {
+export function groupStaves(segs: Seg[], height: number, expect: number) {
   const lines = segs
     .filter((s) => Math.abs(s.y1 - s.y2) < 2 && Math.abs(s.x2 - s.x1) > 40 && s.x1 < s.x2)
     .map((s) => ({ y: (s.y1 + s.y2) / 2, x0: Math.min(s.x1, s.x2), x1: Math.max(s.x1, s.x2) }));
@@ -352,9 +358,11 @@ export async function recognizeScore(
   file: File,
   opts: { pages: string; parts: number; clefs: string; beats: number; onStage?: (s: number, t: string) => void },
 ): Promise<RecognizeResult> {
-  const clefs = opts.clefs.split(/[,+]/).map((s) => s.trim().toLowerCase()).filter(Boolean);
-  const wantedPages = opts.pages.split(/[,-]/).flatMap((s) => {
-    const [a, b] = s.split("-").map((x) => parseInt(x, 10));
+  const o = opts as Partial<{ pages: string; parts: number; clefs: string; beats: number }>;
+  const pagesOpt = o.pages ?? ""; const partsOpt = o.parts ?? 1; const clefsOpt = o.clefs ?? "treble"; const beatsOpt = o.beats ?? 4;
+  const clefs = clefsOpt.split(/[,+]/).map((s: string) => s.trim().toLowerCase()).filter(Boolean);
+  const wantedPages = pagesOpt.split(/[,-]/).flatMap((s) => {
+    const [a, b] = s.split("-").map((x: string) => parseInt(x, 10));
     if (Number.isNaN(a)) return [];
     if (Number.isNaN(b)) return [a];
     const r: number[] = [];
@@ -371,9 +379,21 @@ export async function recognizeScore(
     opts.onStage?.(1, `Reading ${pick.length} printed page${pick.length === 1 ? "" : "s"}`);
     pick.forEach((pg, i) => {
       opts.onStage?.(1, `Reading page ${i + 1} of ${pick.length}`);
-      const { staves, spacing } = groupStaves(pg.segs, pg.height, Math.max(1, opts.parts));
-      if (!staves.length) throw new Error("No printed staff lines were found on this page. A text-only PDF can't be converted — export the score as a vector PDF from your notation software.");
-      const assigned = assignHeads(pg.heads, staves, spacing, Math.max(1, opts.parts), clefs.length ? clefs : ["treble"], opts.beats);
+      const { staves, spacing } = groupStaves(pg.segs, pg.height, Math.max(1, partsOpt));
+      if (!staves.length) {
+        // A readable page with no notation (e.g. a text document) is not a
+        // crash: report it as a page with a clear warning so the user sees
+        // what happened and can retry with a real score.
+        pages.push({
+          page: wantedPages.length ? (wantedPages[i] ?? i + 1) : i + 1,
+          parts: [[]],
+          warnings: ["No printed staff lines were found on this page. It doesn't look like sheet music — export the score as a vector PDF from your notation software and try again."],
+          staves: [],
+          heads: [],
+        });
+        return;
+      }
+      const assigned = assignHeads(pg.heads, staves, spacing, Math.max(1, partsOpt), clefs.length ? clefs : ["treble"], beatsOpt);
       const pageWarnings = [...assigned.warnings];
       if (!pg.heads.length) pageWarnings.push("No noteheads were found on this page; the staff may be empty or scanned.");
       pages.push({
@@ -406,7 +426,7 @@ export async function recognizeScore(
     const flippedHeads = img.heads.map((h) => ({ x: h.x, y: img.height - h.y })); // to y-up
     const flippedStaves = staves.map((s) => ({ ...s, yTop: img.height - s.yBottom, yBottom: img.height - s.yTop }));
     const spacing = spacingGuess * 2.5;
-    const assigned = assignHeads(flippedHeads, flippedStaves, spacing, Math.max(1, opts.parts), clefs.length ? clefs : ["treble"], opts.beats);
+    const assigned = assignHeads(flippedHeads, flippedStaves, spacing, Math.max(1, partsOpt), clefs.length ? clefs : ["treble"], beatsOpt);
     pages.push({
       page: 1,
       parts: assigned.out,

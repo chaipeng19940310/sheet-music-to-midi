@@ -1,7 +1,9 @@
 import { notFound } from "next/navigation";
+import type { Metadata } from "next";
 import type { ComponentType } from "react";
 import { nativeRoutes } from "@/components/native/registry";
 import { content } from "@/lib/content";
+import { buildMetadata } from "@/lib/meta";
 import { siteConfig, siteRoutes } from "@/lib/site-config";
 
 export function generateStaticParams() {
@@ -11,6 +13,19 @@ export function generateStaticParams() {
 }
 
 export const dynamicParams = false;
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug?: string[] }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const path = "/" + (slug ?? []).join("/") + (slug?.length ? "/" : "");
+  const route = siteRoutes.find((r) => r.path === path);
+  if (!route) return {};
+  const c = content(route.key);
+  return buildMetadata(c.title, c.description, path);
+}
 
 export default async function CatchAll({
   params,

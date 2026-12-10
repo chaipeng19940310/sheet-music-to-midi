@@ -1,18 +1,24 @@
 import type { MetadataRoute } from "next";
 import { siteRoutes } from "@/lib/site-config";
+import { content } from "@/lib/content";
+import { absoluteUrl } from "@/lib/meta";
 
 export const dynamic = "force-static";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const base = process.env.NEXT_PUBLIC_SITE_URL ?? "https://site.example";
   // The checkout page is transactional and never indexable.
-  const paths = siteRoutes
-    .map((r) => r.path)
-    .filter((path) => path !== "/checkout/");
-  return paths.map((path) => ({
-    url: new URL(path, base).toString(),
-    lastModified: new Date(),
-    changeFrequency: "monthly",
-    priority: path === "/" ? 1 : 0.7,
-  }));
+  return siteRoutes
+    .filter((route) => route.path !== "/checkout/")
+    .map((route) => {
+      const schema = (content(route.key) as { schema?: { dateModified?: string } })
+        .schema;
+      return {
+        url: absoluteUrl(route.path),
+        lastModified: schema?.dateModified
+          ? new Date(schema.dateModified)
+          : new Date(),
+        changeFrequency: "monthly" as const,
+        priority: route.path === "/" ? 1 : 0.7,
+      };
+    });
 }

@@ -122,8 +122,13 @@ export default function ScoreTool({ reason }: { reason?: string }) {
       setSelMeasure(0);
       setWarnings(res.pages.flatMap((p) => p.warnings));
       if (!res.pages.length || !res.pages.some((p) => p.parts.some((pt) => pt.length))) {
-        setPhase("error");
-        setError(ui.errNoNotes);
+        // Nothing playable was recognized (e.g. a PDF with no notation):
+        // keep the result state so the page explains what happened and the
+        // user can retry, instead of showing an error.
+        setScore(res.pages);
+        setJob(null);
+        setPhase("success");
+        setWarnings([...res.pages.flatMap((p) => p.warnings), ui.errNoNotes]);
         return;
       }
       setJob({ pages: res.pages, tempo, name: file.name.replace(/\.[^.]+$/, "") || "score" });
@@ -225,6 +230,8 @@ export default function ScoreTool({ reason }: { reason?: string }) {
           type="button"
           className="ghost-btn sample-btn"
           data-testid="tool-sample"
+          data-shipsite-example
+          data-shipsite-example-credit="Sample score engraved by this site for demonstration (the site's own work, free to use)"
           onClick={() => { void loadSample(); }}
         >
           {ui.trySample}
