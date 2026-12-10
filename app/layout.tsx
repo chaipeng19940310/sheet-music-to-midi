@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { buildMetadata } from "@/lib/meta";
+import { AnalyticsHead, AnalyticsBody } from "@/components/Analytics";
 import "./globals.css";
 
 export const viewport: Viewport = {
@@ -24,8 +25,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=DM+Serif+Display&display=swap"
           rel="stylesheet"
         />
+        <AnalyticsHead />
       </head>
       <body>
+        <AnalyticsBody />
         <a className="skip-link" href="#main">Skip to content</a>
         {children}
       </body>
