@@ -817,7 +817,7 @@ export default {
       headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
       headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
       headers.set("Content-Security-Policy",
-        "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; frame-ancestors 'none'");
+        "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://static.clarity.ms https://www.clarity.ms https://scripts.clarity.ms https://plausible.shipsolo.io https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https://www.googletagmanager.com https://www.google-analytics.com https://www.clarity.ms https://*.clarity.ms https://c.clarity.ms https://c.bing.com https://plausible.shipsolo.io; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://region1.google-analytics.com https://plausible.shipsolo.io https://www.clarity.ms https://*.clarity.ms https://static.cloudflareinsights.com https://cloudflareinsights.com; worker-src 'self' blob:; frame-src https://www.googletagmanager.com; frame-ancestors 'none'");
     }
     return new Response(body, { status, headers });
   },

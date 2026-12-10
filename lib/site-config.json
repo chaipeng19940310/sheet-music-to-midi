@@ -77,6 +77,30 @@
     "display": "DM Serif Display",
     "text": "Public Sans"
   },
+  "toolSpecs": [
+    {
+      "id": "score-to-midi",
+      "title": "Recognize score",
+      "job": "Recognize notes and rhythms from selected printed PDF pages or JPEG and PNG score images in the browser, let the user audition and correct notes by measure and part, and export the corrected events as a MIDI file.",
+      "inputs": [
+        { "id": "file", "kind": "file", "label": "Choose a score", "required": true, "accept": ["application/pdf", "image/jpeg", "image/png"] },
+        { "id": "pages", "kind": "text", "label": "Pages", "placeholder": "Example: 1, 3–5" },
+        { "id": "parts", "kind": "number", "min": 1, "max": 16, "label": "Parts" },
+        { "id": "clefs", "kind": "text", "label": "Clefs", "placeholder": "treble, bass" },
+        { "id": "preview", "kind": "select", "label": "Part" },
+        { "id": "measure", "kind": "select", "label": "Measure" },
+        { "id": "beats", "kind": "number", "min": 0.25, "max": 32, "label": "Duration in beats" },
+        { "id": "tempo", "kind": "number", "min": 20, "max": 300, "label": "Tempo" }
+      ],
+      "output": {
+        "label": "Corrected MIDI",
+        "description": "A playable, editable score grouped by original page, measure and part. Show the selected measure's duration in beats. Download the same corrected notes as a validated standard MIDI file."
+      },
+      "execution": "client",
+      "privacy": "in-browser",
+      "privacyNote": "Your score stays in this browser. Recognition weights are downloaded when needed; your page images and note events are not uploaded."
+    }
+  ],
   "runtimeRequirements": {
     "requiresBilling": true
   },
@@ -84,6 +108,7 @@
   "analyticsTags": {
     "ga4": "G-R5QGD2S8JS",
     "clarity": "zpq2mdlhop",
+    "cloudflare": "9d11fca27c6148d38e5db3a7e7a32b38",
     "gtm": "GTM-5L4XKB6Q",
     "plausible": {
       "src": "https://plausible.shipsolo.io/js/script.js",
