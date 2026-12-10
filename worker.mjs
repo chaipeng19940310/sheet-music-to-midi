@@ -757,7 +757,16 @@ async function handleEvents(req, env) {
   if (!EVENT_NAME_RE.test(name)) return err("invalid_event", 400);
   if (RESERVED_EVENTS.includes(name)) return err("reserved_event", 400);
   const path = typeof body.path === "string" && body.path.startsWith("/") ? body.path : "/";
-  await insertEvent(env, "evt_", name, path, body.props);
+  // A measurement beacon never fails the visitor's action: if the store is not
+  // reachable (a local/development database without the migration), accept the
+  // event and drop it instead of answering 5xx into the running tool.
+  let stored = false;
+  try {
+    await insertEvent(env, "evt_", name, path, body.props);
+    stored = true;
+  } catch (e) {
+    console.warn("event_not_stored", name, String(e && e.message ? e.message : e));
+  }
   // Housekeeping: a visit record is kept for 90 days.
   if (Math.random() < 0.02) {
     const cutoff = Math.floor((Date.now() - 90 * 86400000) / 1000);
@@ -767,7 +776,7 @@ async function handleEvents(req, env) {
       /* best effort */
     }
   }
-  return json({ ok: true, stored: true });
+  return json({ ok: true, stored });
 }
 
 // ---------- API router ----------
