@@ -4,6 +4,8 @@ import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import ScoreTool from "./ScoreTool";
 import PaidUse from "@/components/site/PaidUse";
 import PlanBuy from "@/components/site/PlanBuy";
+import SampleRun from "@/components/site/SampleRun";
+import LimitNotice from "@/components/site/LimitNotice";
 import { content } from "@/lib/content";
 import { rich } from "@/components/site/Inline";
 import type { ReactNode } from "react";
@@ -14,27 +16,13 @@ type HomeSection = {
   body: string;
   items?: { title: string; body: string }[];
   steps?: { title: string; body: string }[];
+  faq?: { question: string; answer: string }[];
 };
 
 type Figure = { src: string; alt: string; caption: string };
 
 /** A diagram drawn for the section it sits in: it shows what the text beside it says. */
 const FIGURES: Record<string, Figure> = {
-  examples: {
-    src: "/images/score-in-hand.png",
-    alt: "A printed page of staff music with one measure marked and the notes in it read across to the right",
-    caption: "One marked measure: the notes the tool reads out of a printed page.",
-  },
-  prepare: {
-    src: "/images/flat-score.jpg",
-    alt: "A single score page squared to the crop frame, its staff lines running level",
-    caption: "A flat, single page squared to the frame — the easiest input the tool can read.",
-  },
-  limits: {
-    src: "/images/bound-score.jpg",
-    alt: "Staff lines curving away towards the binding of a book, with the outer edge of the page flat",
-    caption: "A page photographed inside a book: the lines curve into the binding and the far side drifts.",
-  },
   project: {
     src: "/images/practice-part.jpg",
     alt: "Two staves of one score each sending an arrow to its own separate output file",
@@ -73,10 +61,20 @@ function SectionBlock({ s, children }: { s: HomeSection; children?: ReactNode })
           <p>{rich(s.body)}</p>
           {s.items && <SectionCards items={s.items} />}
           {s.steps && <SectionCards items={s.steps} />}
-          {children}
+          {s.faq && (
+            <div className="doc-faq">
+              {s.faq.map((qa) => (
+                <details key={qa.question}>
+                  <summary>{qa.question}</summary>
+                  <p>{rich(qa.answer)}</p>
+                </details>
+              ))}
+            </div>
+          )}
         </div>
         {figure && <SectionFigure figure={figure} />}
       </div>
+      {children}
     </Section>
   );
 }
@@ -92,13 +90,18 @@ export default function HomePage() {
       <SiteHeader config={siteConfig} />
       <main id="main">
         <Section id="converter" title={c.h1} lead={c.heroText} level={1}>
-          <ScoreTool />
+          <div className="tool-row">
+            <ScoreTool />
+            <LimitNotice />
+          </div>
           <PaidUse />
         </Section>
         {sections
           .filter((s) => s.id !== "return")
           .map((s) => (
-            <SectionBlock key={s.id} s={s} />
+            <SectionBlock key={s.id} s={s}>
+              {s.id === "examples" ? <SampleRun /> : undefined}
+            </SectionBlock>
           ))}
         {returnSection && (
           <Closing

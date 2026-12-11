@@ -1,10 +1,12 @@
 "use client";
 
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { recognizeScore, scoreToMidi, beatsToLabel, pitchName } from "@/lib/score-engine";
 import type { PageScore, NoteEvent } from "@/lib/score-engine";
 import { ui } from "@/lib/ui-strings";
 import { track } from "@/lib/site-events";
+import { cropModel, groupMeasures } from "@/lib/score-view";
+import { SAMPLE_RUN_EVENT, SAMPLE_SRC } from "@/lib/sample";
 import ResultOffer from "@/components/site/ResultOffer";
 import { MidiPlayer } from "./ScoreToolPlayer";
 
@@ -57,45 +59,13 @@ export default function ScoreTool({ reason }: { reason?: string }) {
 
   const page = score?.[selPage] ?? null;
   const partData = page?.parts[selPart] ?? [];
-  const measures = useMemo(() => {
-    const ms: NoteEvent[][] = [];
-    for (const nt of partData) {
-      const mi = (nt as NoteEvent & { m?: number }).m ?? 0;
-      (ms[mi] ||= []).push(nt);
-    }
-    return ms.length ? ms : [[]];
-  }, [partData]);
+  const measures = useMemo(() => groupMeasures(partData), [partData]);
   const measureNotes = measures[Math.min(selMeasure, measures.length - 1)] ?? [];
   const mLabel = beatsToLabel(beats);
 
   // Source crop drawn from the same staves/heads the editable events were
   // recognized from (same set the audition and export revise).
-  const scoreCrop = useMemo(() => {
-    if (!page || !page.staves.length) return null;
-    const heads = page.heads.filter((h) => h.part === selPart || selPart >= page.parts.length);
-    if (!heads.length) return null;
-    const x0 = Math.min(...page.staves.map((s) => s.x0));
-    const x1 = Math.max(...page.staves.map((s) => s.x1));
-    const yTop = Math.min(...page.staves.map((s) => s.yTop));
-    const yBottom = Math.max(...page.staves.map((s) => s.yBottom));
-    const pad = 24;
-    const w = x1 - x0 + pad * 2;
-    const h = yBottom - yTop + pad * 2;
-    const flip = (y: number) => pad + (yBottom - y);
-    const lines: { x0: number; x1: number; y: number }[] = [];
-    for (const s of page.staves) {
-      for (let i = 0; i < 5; i++) {
-        const y = s.yTop + ((s.yBottom - s.yTop) * i) / 4;
-        lines.push({ x0: s.x0 - x0 + pad, x1: s.x1 - x0 + pad, y: flip(y) });
-      }
-    }
-    const mapped = heads.map((n) => ({
-      cx: n.x - x0 + pad,
-      cy: flip(n.y),
-      hit: n.measure === selMeasure,
-    }));
-    return { w, h, lines, heads: mapped };
-  }, [page, selPart, selMeasure]);
+  const scoreCrop = useMemo(() => cropModel(page, selPart, selMeasure), [page, selPart, selMeasure]);
 
   // Audition plays exactly the revisable events of the selected part and
   // measure — the same set the crop marks and the editor edits. Measure 0 so
@@ -184,7 +154,7 @@ export default function ScoreTool({ reason }: { reason?: string }) {
       setPhase("idle");
       setError("");
       setNoScore("");
-      const res = await fetch("/sample-score.png");
+      const res = await fetch(SAMPLE_SRC);
       if (!res.ok) throw new Error(ui.errGeneric);
       const blob = await res.blob();
       const file = new File([blob], "sample-score.png", { type: "image/png" });
@@ -199,6 +169,16 @@ export default function ScoreTool({ reason }: { reason?: string }) {
       setError(e instanceof Error ? e.message : ui.errGeneric);
     }
   }, [start]);
+
+  // The home page's real-sample section runs the same sample through this one
+  // implementation, so its button opens exactly what the tool reads.
+  useEffect(() => {
+    const run = () => {
+      void loadSample();
+    };
+    window.addEventListener(SAMPLE_RUN_EVENT, run);
+    return () => window.removeEventListener(SAMPLE_RUN_EVENT, run);
+  }, [loadSample]);
 
   const editNote = useCallback((idx: number, value: string, commit: boolean) => {
     setScore((prev) => {
