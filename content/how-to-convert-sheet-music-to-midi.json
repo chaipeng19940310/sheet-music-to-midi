@@ -14,7 +14,7 @@
     {
       "id": "what-you-actually-get",
       "title": "What the result really is",
-      "body": "A MIDI file is not a picture of the printed page. It holds notes, when each one starts and stops, how hard it is played, and separate tracks that play back and import into music software. The notes come across; the layout does not. Knowing that before you start sets what to check and what not to expect.",
+      "body": "A MIDI file is not a picture of the printed page. It holds notes, when each one starts and stops, how hard it is played, and separate tracks that play back and import into music software. The notes come across; the layout does not. Knowing that before you start sets what to check and what not to expect. The [MIDI file documentation](https://github.com/Tonejs/Midi) sets out the track and note data a .mid file carries (read December 6, 2026).",
       "items": [
         {
           "title": "Comes across",
@@ -29,7 +29,7 @@
     {
       "id": "prepare-the-page",
       "title": "Step 1 — Start from a clean scan or photo",
-      "body": "The reading can only be as good as what it is given. Use clear printed sheet music — PDF pages of the score, or a photo taken flat from above — and spend a minute on the file before anything is read.",
+      "body": "The reading can only be as good as what it is given. Use clear printed sheet music — PDF pages of the score, or a photo taken flat from above — and spend a minute on the file before anything is read. The [PDF rendering documentation](https://mozilla.github.io/pdf.js/) explains how a PDF page is drawn at full size in a browser (read December 6, 2026).",
       "items": [
         {
           "title": "Straighten and crop",

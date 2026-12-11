@@ -6,7 +6,10 @@ export const dynamic = "force-static";
 type ConfigRoute = { path: string; index?: boolean; lastModified?: string };
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const base = process.env.NEXT_PUBLIC_SITE_URL ?? "https://site.example";
+  const base = (process.env.NEXT_PUBLIC_SITE_URL || "https://sheet-musictomidi.com").replace(
+  /\/+$/,
+  "",
+);
   const configured = (siteConfig.routes ?? []) as ConfigRoute[];
 
   return siteRoutes

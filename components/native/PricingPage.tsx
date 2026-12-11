@@ -134,6 +134,11 @@ export default function PricingPage() {
             <BillingNotice />
             <OfferTerms />
             <RealResults />
+            <p className="plan-manage">
+              <a className="ghost-btn" href="/api/pay/portal" data-shipsite-billing-portal="">
+                Manage or cancel your subscription
+              </a>
+            </p>
             {extraCtas.map((cta) => (
               <PlanCta key={cta.label} cta={cta} />
             ))}
@@ -184,14 +189,6 @@ export default function PricingPage() {
         {faqSection ? (
           <Section id="faq" title={faqSection.title}>
               <p>{rich(faqSection.body)}</p>
-              <a
-                className="ghost-btn"
-                href="/api/pay/portal"
-                data-shipsite-billing-portal
-                style={{ marginBottom: 14 }}
-              >
-                Manage or cancel your subscription
-              </a>
               <div className="doc-faq">
                 {(page.faq ?? []).map((f) => (
                   <details key={f.question}>

@@ -55,6 +55,10 @@
           "href": "/contact/"
         },
         {
+          "label": "Manage subscription",
+          "href": "/api/pay/portal"
+        },
+        {
           "label": "hello@sheet-musictomidi.com",
           "href": "mailto:hello@sheet-musictomidi.com"
         }

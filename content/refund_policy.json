@@ -31,7 +31,7 @@
     {
       "id": "cancellation-effective-date",
       "title": "Cancellation Effective Date",
-      "body": "A subscription is billed in advance for the period you choose and renews until you cancel. You can cancel at any time from your account.",
+      "body": "A subscription is billed in advance for the period you choose and renews until you cancel. You can cancel at any time from your billing portal: the “Manage or cancel your subscription” button on the [pricing page](/pricing/), or “Manage subscription” in the site footer, opens it.",
       "items": [
         {
           "title": "No further charge",
