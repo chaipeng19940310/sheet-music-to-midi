@@ -374,7 +374,7 @@ export default function ScoreTool({ reason }: { reason?: string }) {
           </div>
 
           {auditionPages.length > 0 && (
-            <MidiPlayer pages={auditionPages} tempo={tempo} beats={beats} label={ui.auditionPart} />
+            <MidiPlayer pages={auditionPages} tempo={tempo} beats={beats} label={ui.auditionPart} pauseLabel="Pause this measure" />
           )}
 
           <div className="graph" aria-hidden="true">
@@ -406,7 +406,7 @@ export default function ScoreTool({ reason }: { reason?: string }) {
           </div>
 
           <div className="play-strip">
-            <MidiPlayer pages={score} tempo={tempo} beats={beats} label={ui.auditionBtn} />
+            <MidiPlayer pages={score} tempo={tempo} beats={beats} label={ui.auditionBtn} pauseLabel="Pause full score" />
             <label className="tempo-pick">
               {ui.labelTempo}
               <input type="number" min={20} max={280} data-tool-input="tempo" data-testid="tool-input-tempo" value={tempo}

@@ -90,11 +90,12 @@ export default function HomePage() {
     <>
       <SiteHeader config={siteConfig} />
       <main id="main">
-        <Section id="converter" title={c.h1} lead={c.heroText} level={1}>
+        <Section id="converter" title={c.h1} level={1}>
           <div className="tool-row">
             <ScoreTool />
-            <LimitNotice />
           </div>
+          <p>{c.heroText}</p>
+          <LimitNotice />
           <PaidUse />
         </Section>
         {sections

@@ -458,17 +458,20 @@ main { display: block; }
 }
 .player { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .play-btn {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding-inline: 14px;
+  border-radius: 8px;
   border: 1px solid var(--accent);
   background: var(--accent);
   color: #fff;
   font-size: 1rem;
+  font-weight: 600;
   cursor: pointer;
 }
 .play-btn:hover { background: var(--accent-dark); }
-.play-label { font-weight: 600; }
 .seek {
   flex: 1 1 140px;
   min-width: 120px;

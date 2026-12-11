@@ -6,7 +6,7 @@ import type { PageScore } from "@/lib/score-engine";
 
 type Stop = () => void;
 
-export function MidiPlayer({ pages, tempo, beats, label }: { pages: PageScore[]; tempo: number; beats: number; label: string }) {
+export function MidiPlayer({ pages, tempo, beats, label, pauseLabel }: { pages: PageScore[]; tempo: number; beats: number; label: string; pauseLabel: string }) {
   const [playing, setPlaying] = useState(false);
   const [pos, setPos] = useState(0);
   const ctxRef = useRef<AudioContext | null>(null);
@@ -95,13 +95,12 @@ export function MidiPlayer({ pages, tempo, beats, label }: { pages: PageScore[];
         type="button"
         className="play-btn"
         data-testid="tool-play"
-        aria-label={playing ? `${label} — pause` : label}
         aria-pressed={playing}
         onClick={() => void play()}
       >
-        {playing ? "❚❚" : "▶"}
+        <span aria-hidden="true">{playing ? "❚❚" : "▶"}</span>
+        <span>{playing ? pauseLabel : label}</span>
       </button>
-      <span className="play-label">{label}</span>
       <div className="seek" role="slider" aria-label="Playback position" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
         <div className="seek-fill" style={{ width: `${pct}%` }} />
       </div>
