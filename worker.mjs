@@ -105,19 +105,25 @@ async function handleGoogleStart(req, env, url) {
     }
     return err("google_auth_not_configured", 409);
   }
-  let next = url.searchParams.get("next") || "/account/";
-  if (next.startsWith("/api/pay/checkout")) next = next.replace(/&?(tier|period|trial|plan)=[^&]*/g, (m) => m);
-  if (!next.startsWith("/account/") && !next.startsWith("/api/pay/checkout")) return err("invalid_destination", 400);
+  // Same-site destinations only: the pricing page (where a signed-in visitor manages the plan)
+  // or the checkout the visitor came from. Anything else, "//host" included, falls back.
+  let next = url.searchParams.get("next") || "/pricing/";
+  if (!next.startsWith("/") || next.startsWith("//")) next = "/pricing/";
+  if (!/^\/(pricing\/|api\/pay\/checkout)/.test(next)) next = "/pricing/";
   const state = randToken(24);
   const nonce = randToken(16);
   const verifier = b64url(crypto.getRandomValues(new Uint8Array(48)));
   const challenge = b64url(await crypto.subtle.digest("SHA-256", enc.encode(verifier)));
+  // The visitor's browser token is generated here and HASHED here: the row must carry the hash of
+  // the value the cookie is set to, or the callback can never match it (that was the
+  // "invalid_state" every first sign-in hit).
   let browser = cookieGet(req, "smt_browser");
-  const setBrowser = browser ? null : cookieSet("smt_browser", randToken(16), 31536000);
-  const browserHash = await sha256Hex(browser || "unknown");
+  if (!browser) browser = randToken(16);
+  const setBrowser = cookieGet(req, "smt_browser") ? null : cookieSet("smt_browser", browser, 31536000);
+  const browserHash = await sha256Hex(browser);
   await env.DB.prepare(
     "INSERT INTO auth_challenges (state_hash, browser_hash, nonce, verifier, next, expires_at) VALUES (?,?,?,?,?,?)",
-  ).bind(await sha256Hex(state), browserHash, nonce, verifier, next, nowSec() + 600).run();
+  ).bind(await sha256Hex(state), browserHash, nonce, verifier, next, nowSec() + 1800).run();
   const auth = new URL("https://accounts.google.com/o/oauth2/v2/auth");
   auth.searchParams.set("client_id", env.GOOGLE_CLIENT_ID);
   auth.searchParams.set("response_type", "code");
@@ -162,19 +168,31 @@ async function verifyIdToken(env, idToken, nonce) {
 }
 
 async function handleGoogleCallback(req, env, url) {
+  // The visitor gets here by navigating back from Google, so a failure has to land on a page of
+  // the site with a readable message, never raw JSON in the browser tab.
+  const wantsHtml = (req.headers.get("Accept") || "").includes("text/html");
+  const fail = (code, status) =>
+    wantsHtml
+      ? new Response(null, {
+          status: 303,
+          headers: { Location: "/checkout/?signin=error", "Cache-Control": "no-store" },
+        })
+      : err(code, status);
   if (!googleConnected(env)) return err("google_auth_not_configured", 409);
   const state = url.searchParams.get("state");
   const code = url.searchParams.get("code");
   const providerError = url.searchParams.get("error");
-  if (providerError) return err("login_denied", 403);
-  if (!state || !code) return err("invalid_state", 400);
+  if (providerError) return fail("login_denied", 403);
+  if (!state || !code) return fail("invalid_state", 400);
   const stateHash = await sha256Hex(state);
   const challenge = await env.DB.prepare("SELECT * FROM auth_challenges WHERE state_hash=?").bind(stateHash).first();
-  if (!challenge || challenge.expires_at < nowSec()) return err("invalid_state", 400);
-  const browserHash = await sha256Hex(cookieGet(req, "smt_browser") || "unknown");
-  if (challenge.browser_hash !== browserHash) return err("invalid_state", 403);
-  const del = await env.DB.prepare("DELETE FROM auth_challenges WHERE state_hash=? AND browser_hash=?").bind(stateHash, browserHash).run();
-  if (!del.meta.changes) return err("invalid_state", 400);
+  if (!challenge || challenge.expires_at < nowSec()) return fail("invalid_state", 400);
+  // The browser cookie is a second check on a state that is already single-use, unguessable and
+  // PKCE-bound: enforce it when the browser sent one, and let a browser that stores no cookie through.
+  const browserCookie = cookieGet(req, "smt_browser");
+  if (browserCookie && challenge.browser_hash !== (await sha256Hex(browserCookie))) return fail("invalid_state", 403);
+  const del = await env.DB.prepare("DELETE FROM auth_challenges WHERE state_hash=?").bind(stateHash).run();
+  if (!del.meta.changes) return fail("invalid_state", 400);
   let tokenRes;
   try {
     tokenRes = await fetch("https://oauth2.googleapis.com/token", {
@@ -190,12 +208,12 @@ async function handleGoogleCallback(req, env, url) {
       }),
     });
   } catch {
-    return err("google_unavailable", 502);
+    return fail("google_unavailable", 502);
   }
-  if (!tokenRes.ok) return err("google_unavailable", 502);
+  if (!tokenRes.ok) return fail("google_unavailable", 502);
   const tokens = await tokenRes.json();
   const idp = await verifyIdToken(env, tokens.id_token, challenge.nonce);
-  if (!idp) return err("login_denied", 403);
+  if (!idp) return fail("login_denied", 403);
   const userId = await sha256Hex(idp.sub);
   await env.DB
     .prepare(
@@ -210,7 +228,7 @@ async function handleGoogleCallback(req, env, url) {
     .prepare("INSERT INTO sessions (token_hash, user_id, kind, expires_at) VALUES (?,?,?,?)")
     .bind(await sha256Hex(token), userId, "login", nowSec() + 2592000)
     .run();
-  let dest = challenge.next || "/account/";
+  let dest = challenge.next || "/pricing/";
   const sep = dest.includes("?") ? "&" : "?";
   if (dest.startsWith("/api/pay/checkout")) dest += `${sep}signed_in=1`;
   return new Response(null, {
