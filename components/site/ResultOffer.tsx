@@ -31,7 +31,7 @@ export default function ResultOffer() {
         checked as one MIDI file — $7.99/month.
       </p>
       <PlanBuy
-        label="Get Teacher — $7.99/month"
+        label="Start Teacher free for 7 days, then $7.99/month"
         href="/api/pay/checkout?plan=teacher&trial=1"
         product="teacher"
         primary
@@ -42,7 +42,8 @@ export default function ResultOffer() {
       <OfferTerms className="result-offer__terms" />
       <RealResults className="result-offer__results" />
       <p className="result-offer__note">
-        <a href="/pricing/">Compare all plans</a>
+        Studio $14.99/month, save $30.88 a year, if you work through longer scores ·{" "}
+        <a href="/pricing/">compare all plans</a>
       </p>
     </aside>
   );

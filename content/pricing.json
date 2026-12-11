@@ -2,7 +2,7 @@
   "title": "Sheet Music to MIDI Pricing",
   "description": "Compare Sheet Music to MIDI plans for occasional practice, weekly lessons, and longer scores. See billing options, page allowances, and trial terms.",
   "h1": "Sheet Music to MIDI Pricing",
-  "heroText": "Choose a plan for the scores you prepare, from the occasional practice page to multi-page rehearsal projects. You can [try the converter](/) before choosing a subscription.",
+  "heroText": "Choose a plan for the scores you prepare, from the occasional practice page to multi-page rehearsal projects. You can [try the converter](/#converter) before choosing a subscription.",
   "ctas": [
     {
       "label": "Start Teacher trial — 7 days free, then $7.99/mo",
@@ -53,7 +53,7 @@
     { "question": "What counts toward my page allowance?", "answer": "Only successfully recognized pages count. Each selected PDF page or score image counts as one page when recognized successfully. Failed pages don’t count. Paid page allowances reset monthly, even with yearly billing." },
     { "question": "When will I be charged?", "answer": "If you qualify for the trial, checkout shows the date of your first charge before you agree. Otherwise, your first payment is due at checkout. Subscriptions renew automatically on the chosen billing schedule under the [Terms of Use](/terms/)." },
     { "question": "How do I cancel?",
-    "answer": "Use the “Manage or cancel your subscription” button on this page — it signs you in with the account you bought your plan with and opens your billing portal, where you can stop the next renewal. Cancelling keeps your plan until the period you paid for ends, and the free converter stays available." },
+    "answer": "Use the “Manage or cancel your subscription” button on this page, or “Manage subscription” in the site footer: either one signs you in with the account you bought your plan with and opens your billing portal, where you can stop the next renewal. Cancelling keeps your plan until the period you paid for ends, and the free converter stays available." },
     { "question": "Does cancelling give me a refund?", "answer": "Cancelling stops future renewals. See the [Refund Policy](/refund-policy/) for eligibility and how to request a refund." }
   ],
   "schema": { "@context": "https://schema.org", "@graph": [
@@ -61,7 +61,7 @@
     { "@type": "FAQPage", "mainEntity": [
       { "@type": "Question", "name": "What counts toward my page allowance?", "acceptedAnswer": { "@type": "Answer", "text": "Only successfully recognized pages count. Each selected PDF page or score image counts as one page when recognized successfully. Failed pages don’t count. Paid page allowances reset monthly, even with yearly billing." } },
       { "@type": "Question", "name": "When will I be charged?", "acceptedAnswer": { "@type": "Answer", "text": "If you qualify for the trial, checkout shows the date of your first charge before you agree. Otherwise, your first payment is due at checkout. Subscriptions renew automatically on the chosen billing schedule under the Terms of Use." } },
-      { "@type": "Question", "name": "How do I cancel?", "acceptedAnswer": { "@type": "Answer", "text": "Use the Manage or cancel your subscription button on the pricing page — it signs you in with the account you bought your plan with and opens your billing portal, where you can stop the next renewal. Cancelling keeps your plan until the period you paid for ends." } },
+      { "@type": "Question", "name": "How do I cancel?", "acceptedAnswer": { "@type": "Answer", "text": "Use the Manage or cancel your subscription button on the pricing page, or the Manage subscription link in the site footer. Either one signs you in with the account you bought your plan with and opens your billing portal, where you can stop the next renewal. Cancelling keeps your plan until the period you paid for ends." } },
       { "@type": "Question", "name": "Does cancelling give me a refund?", "acceptedAnswer": { "@type": "Answer", "text": "Cancelling stops future renewals. See the Refund Policy for eligibility and how to request a refund." } }
     ] }
   ] }

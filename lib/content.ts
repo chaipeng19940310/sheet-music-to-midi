@@ -5,6 +5,7 @@ import termsJson from "@/content/terms.json";
 import refundJson from "@/content/refund_policy.json";
 import contactJson from "@/content/contact.json";
 import checkoutJson from "@/content/checkout.json";
+import howToJson from "@/content/how-to-convert-sheet-music-to-midi.json";
 
 export type HomeContent = {
   title: string;
@@ -34,6 +35,7 @@ const files: Record<string, unknown> = {
   refund_policy: refundJson,
   contact: contactJson,
   checkout: checkoutJson,
+  "how-to-convert-sheet-music-to-midi": howToJson,
 };
 
 /** Read an approved content file. */

@@ -3,6 +3,7 @@ import { Section, Cards, Closing } from "@/components/Layout";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import ScoreTool from "./ScoreTool";
 import PaidUse from "@/components/site/PaidUse";
+import PlanBuy from "@/components/site/PlanBuy";
 import { content } from "@/lib/content";
 import { rich } from "@/components/site/Inline";
 import type { ReactNode } from "react";
@@ -105,11 +106,24 @@ export default function HomePage() {
             title={returnSection.title}
             line={rich(returnSection.body)}
             action={
-              <>
-                <a className="btn btn-primary" href="#converter">
-                  {c.ctas?.[0]?.label ?? "Convert a page free"}
-                </a>
-              </>
+              <div className="home-offer">
+                <PlanBuy
+                  label="Start Teacher free for 7 days, then $7.99/month"
+                  href="/api/pay/checkout?plan=teacher&trial=1"
+                  product="teacher"
+                  primary
+                  moment="home"
+                  where="home"
+                />
+                <p className="home-offer__compare">
+                  Studio $14.99/month · save $30.88 a year · <a href="/pricing/">compare all plans</a>
+                </p>
+                <p className="home-offer__free">
+                  <a className="ghost-btn" href="#converter">
+                    {c.ctas?.[0]?.label ?? "Convert a page free"}
+                  </a>
+                </p>
+              </div>
             }
           />
         )}

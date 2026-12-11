@@ -7,6 +7,10 @@
       "href": "/#converter"
     },
     {
+      "label": "How-to guide",
+      "href": "/how-to-convert-sheet-music-to-midi/"
+    },
+    {
       "label": "Pricing",
       "href": "/pricing/"
     },
@@ -35,11 +39,24 @@
       ]
     },
     {
+      "title": "Learn",
+      "links": [
+        {
+          "label": "How to convert sheet music to MIDI",
+          "href": "/how-to-convert-sheet-music-to-midi/"
+        }
+      ]
+    },
+    {
       "title": "Support",
       "links": [
         {
           "label": "Contact",
           "href": "/contact/"
+        },
+        {
+          "label": "Manage subscription",
+          "href": "/api/pay/portal"
         },
         {
           "label": "hello@sheet-musictomidi.com",
@@ -81,21 +98,77 @@
     {
       "id": "score-to-midi",
       "title": "Recognize score",
-      "job": "Recognize notes and rhythms from selected printed PDF pages or JPEG and PNG score images in the browser, let the user audition and correct notes by measure and part, and export the corrected events as a MIDI file.",
+      "jtbd": "Recognize notes and rhythms from selected printed PDF pages or JPEG and PNG score images in the browser, let the user audition and correct notes by measure and part, and export the corrected events as a MIDI file.",
       "inputs": [
-        { "id": "file", "kind": "file", "label": "Choose a score", "required": true, "accept": ["application/pdf", "image/jpeg", "image/png"] },
-        { "id": "pages", "kind": "text", "label": "Pages", "placeholder": "Example: 1, 3–5" },
-        { "id": "parts", "kind": "number", "min": 1, "max": 16, "label": "Parts" },
-        { "id": "clefs", "kind": "text", "label": "Clefs", "placeholder": "treble, bass" },
-        { "id": "preview", "kind": "select", "label": "Part" },
-        { "id": "measure", "kind": "select", "label": "Measure" },
-        { "id": "beats", "kind": "number", "min": 0.25, "max": 32, "label": "Duration in beats" },
-        { "id": "tempo", "kind": "number", "min": 20, "max": 300, "label": "Tempo" }
+        {
+          "id": "file",
+          "kind": "file",
+          "label": "Choose a score",
+          "required": true,
+          "accept": [
+            "application/pdf",
+            "image/jpeg",
+            "image/png"
+          ]
+        },
+        {
+          "id": "pages",
+          "kind": "text",
+          "label": "Pages",
+          "placeholder": "Example: 1, 3–5"
+        },
+        {
+          "id": "parts",
+          "kind": "number",
+          "min": 1,
+          "max": 16,
+          "label": "Parts"
+        },
+        {
+          "id": "clefs",
+          "kind": "text",
+          "label": "Clefs",
+          "placeholder": "treble, bass"
+        },
+        {
+          "id": "beats",
+          "kind": "number",
+          "min": 0.25,
+          "max": 32,
+          "label": "Duration in beats"
+        },
+        {
+          "id": "tempo",
+          "kind": "number",
+          "min": 20,
+          "max": 300,
+          "label": "Tempo"
+        }
       ],
       "output": {
         "label": "Corrected MIDI",
         "description": "A playable, editable score grouped by original page, measure and part. Show the selected measure's duration in beats. Download the same corrected notes as a validated standard MIDI file."
       },
+      "acceptance": [
+        {
+          "id": "basic",
+          "given": {
+            "pages": "sample text"
+          },
+          "expect": [
+            {
+              "kind": "non-empty"
+            }
+          ],
+          "files": {
+            "file": {
+              "name": "sample.txt",
+              "mimeType": "text/plain",
+              "base64": "c2FtcGxlIHRleHQ="
+            }
+          }
+        }
+      ],
       "execution": "client",
       "privacy": "in-browser",
       "privacyNote": "Your score stays in this browser. Recognition weights are downloaded when needed; your page images and note events are not uploaded."
@@ -105,6 +178,25 @@
     "requiresBilling": true
   },
   "publicSalesAllowed": true,
+  "routes": [
+    {
+      "path": "/",
+      "contentKey": "home",
+      "role": "tool",
+      "title": "Sheet Music to MIDI",
+      "index": true
+    },
+    {
+      "path": "/how-to-convert-sheet-music-to-midi/",
+      "contentKey": "how-to-convert-sheet-music-to-midi",
+      "role": "guide",
+      "title": "How to Convert Sheet Music to MIDI: Step-by-Step Guide",
+      "description": "A step-by-step guide to turning a clean printed score into a MIDI file in your browser: prepare the scan, check misread notes, set tempo, export.",
+      "index": true,
+      "navLabel": "How-to guide",
+      "lastModified": "2026-12-11"
+    }
+  ],
   "analyticsTags": {
     "ga4": "G-R5QGD2S8JS",
     "clarity": "zpq2mdlhop",

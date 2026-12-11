@@ -82,7 +82,14 @@ export function SiteFooter({ config = siteConfig }: { config?: SiteConfig }) {
               <ul>
                 {group.links.map((link) => (
                   <li key={link.href + link.label}>
-                    <a href={link.href}>{link.label}</a>
+                    <a
+                      href={link.href}
+                      data-shipsite-billing-portal={
+                        link.href === "/api/pay/portal" ? "" : undefined
+                      }
+                    >
+                      {link.label}
+                    </a>
                   </li>
                 ))}
               </ul>
