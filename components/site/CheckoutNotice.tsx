@@ -7,6 +7,8 @@ const NOTICES: Record<string, string> = {
     "Signing in with Google isn't connected on this site yet, so checkout can't start. Please try again later or use the contact page to reach us.",
   canceled:
     "Checkout was canceled — you have not been charged. You can pick a plan again any time.",
+  error:
+    "Signing in with Google did not finish. Please try again — if it keeps failing, reach us on the contact page.",
 };
 
 export default function CheckoutNotice() {
