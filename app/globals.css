@@ -148,6 +148,40 @@ main { display: block; }
   border-bottom: 1px solid var(--secondary);
 }
 
+/* The header's real session state: the account the visitor signed in with and the way out.
+   One rule set for both places that carry it, the desktop bar and the mobile menu. */
+.chrome-login { white-space: nowrap; }
+.chrome-session {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 44px;
+}
+.chrome-account {
+  font-size: 0.9rem;
+  color: var(--muted);
+  max-width: 168px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chrome-signout {
+  padding: 7px 12px;
+  min-height: 38px;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+.chrome-signout:disabled { opacity: 0.6; cursor: default; }
+.site-menu .chrome-session {
+  align-items: stretch;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 4px 12px;
+  border-bottom: 1px solid var(--secondary);
+}
+.site-menu .chrome-account { max-width: none; }
+
 .footer {
   background: var(--accent-dark);
   color: #dfeee8;
@@ -542,6 +576,10 @@ main { display: block; }
 @media (max-width: 760px) {
   .chrome-nav { display: none; }
   .menu-toggle { display: inline-flex; }
+  /* The phone bar runs out of room first: tighten its gaps and cap the signed-in address so the
+     brand still reads beside it and the email keeps a readable run instead of collapsing to "…". */
+  .chrome-inner { gap: 10px; }
+  .chrome-account { max-width: 104px; }
   .footer-groups { grid-template-columns: 1fr; gap: 20px; }
   h1 { font-size: 1.9rem; }
   .section { padding: 40px 0; }
