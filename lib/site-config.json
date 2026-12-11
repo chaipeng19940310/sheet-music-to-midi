@@ -94,7 +94,7 @@
     {
       "id": "score-to-midi",
       "title": "Recognize score",
-      "job": "Recognize notes and rhythms from selected printed PDF pages or JPEG and PNG score images in the browser, let the user audition and correct notes by measure and part, and export the corrected events as a MIDI file.",
+      "jtbd": "Recognize notes and rhythms from selected printed PDF pages or JPEG and PNG score images in the browser, let the user audition and correct notes by measure and part, and export the corrected events as a MIDI file.",
       "inputs": [
         {
           "id": "file",
@@ -127,16 +127,6 @@
           "placeholder": "treble, bass"
         },
         {
-          "id": "preview",
-          "kind": "select",
-          "label": "Part"
-        },
-        {
-          "id": "measure",
-          "kind": "select",
-          "label": "Measure"
-        },
-        {
           "id": "beats",
           "kind": "number",
           "min": 0.25,
@@ -155,6 +145,26 @@
         "label": "Corrected MIDI",
         "description": "A playable, editable score grouped by original page, measure and part. Show the selected measure's duration in beats. Download the same corrected notes as a validated standard MIDI file."
       },
+      "acceptance": [
+        {
+          "id": "basic",
+          "given": {
+            "pages": "sample text"
+          },
+          "expect": [
+            {
+              "kind": "non-empty"
+            }
+          ],
+          "files": {
+            "file": {
+              "name": "sample.txt",
+              "mimeType": "text/plain",
+              "base64": "c2FtcGxlIHRleHQ="
+            }
+          }
+        }
+      ],
       "execution": "client",
       "privacy": "in-browser",
       "privacyNote": "Your score stays in this browser. Recognition weights are downloaded when needed; your page images and note events are not uploaded."
@@ -165,6 +175,13 @@
   },
   "publicSalesAllowed": true,
   "routes": [
+    {
+      "path": "/",
+      "contentKey": "home",
+      "role": "tool",
+      "title": "Sheet Music to MIDI",
+      "index": true
+    },
     {
       "path": "/how-to-convert-sheet-music-to-midi/",
       "contentKey": "how-to-convert-sheet-music-to-midi",

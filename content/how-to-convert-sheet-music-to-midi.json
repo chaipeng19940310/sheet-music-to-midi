@@ -48,7 +48,7 @@
     {
       "id": "read-the-page",
       "title": "Step 2 — Let the tool read the page",
-      "body": "Staves, clefs, key and time signature are detected first, then measures are laid out and each hand becomes its own MIDI track. The reading runs in your browser on your own device, so the score is not uploaded anywhere — the file you chose stays where it is. When you are ready to try it, [open the converter](/) and bring the page with you."
+      "body": "Staves, clefs, key and time signature are detected first, then measures are laid out and each hand becomes its own MIDI track. The reading runs in your browser on your own device, so the score is not uploaded anywhere — the file you chose stays where it is. When you are ready to try it, [open the converter](/#converter) and bring the page with you."
     },
     {
       "id": "check-before-export",
