@@ -1,0 +1,99 @@
+{
+  "title": "How to Convert Sheet Music to MIDI: Step-by-Step Guide",
+  "description": "A step-by-step guide to turning a clean printed score into a MIDI file in your browser: prepare the scan, check misread notes, set tempo, export.",
+  "h1": "How to convert sheet music to MIDI",
+  "heroText": "From a straight, clean page of printed music to a file you can play, correct and hand to a student — done on your own device, in five steps, with your eyes on the original where it matters.",
+  "ctas": [
+    {
+      "label": "Open the converter",
+      "href": "/",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-you-actually-get",
+      "title": "What the result really is",
+      "body": "A MIDI file is not a picture of the printed page. It holds notes, when each one starts and stops, how hard it is played, and separate tracks that play back and import into music software. The notes come across; the layout does not. Knowing that before you start sets what to check and what not to expect.",
+      "items": [
+        {
+          "title": "Comes across",
+          "body": "Pitches, rhythm and timing, velocity, and a track per hand that any music app can import and play."
+        },
+        {
+          "title": "Stays behind",
+          "body": "The engraving, the spacing, the page turns and the printed text of the original."
+        }
+      ]
+    },
+    {
+      "id": "prepare-the-page",
+      "title": "Step 1 — Start from a clean scan or photo",
+      "body": "The reading can only be as good as what it is given. Use clear printed sheet music — PDF pages of the score, or a photo taken flat from above — and spend a minute on the file before anything is read.",
+      "items": [
+        {
+          "title": "Straighten and crop",
+          "body": "Square up a tilted photo and crop away the desk, the stand and the margins, so the page sits upright in the frame."
+        },
+        {
+          "title": "Keep enough resolution",
+          "body": "The notes and their beams need to stay crisp when the page is viewed at normal size; a soft, dim photo is where trouble starts."
+        },
+        {
+          "title": "Pick the pages you need",
+          "body": "Choose pages by their original page numbers, so the part you read matches the part you will rehearse."
+        }
+      ]
+    },
+    {
+      "id": "read-the-page",
+      "title": "Step 2 — Let the tool read the page",
+      "body": "Staves, clefs, key and time signature are detected first, then measures are laid out and each hand becomes its own MIDI track. The reading runs in your browser on your own device, so the score is not uploaded anywhere — the file you chose stays where it is. When you are ready to try it, [open the converter](/) and bring the page with you."
+    },
+    {
+      "id": "check-before-export",
+      "title": "Step 3 — Check before you export",
+      "body": "This is the step that decides whether the file is usable. Listen to the result, then jump to a measure that sounds off and compare it with the same measure on the original page. Fix misread notes, rests and ties there and then, while the part is still open — a wrong tie or a missing rest is exactly what a student will practise wrong."
+    },
+    {
+      "id": "export-the-mid",
+      "title": "Step 4 — Export the .mid",
+      "body": "Set the tempo, choose how tightly the timing is quantized and pick the instrument, then export the .mid file. Name the tracks so each hand is recognisable the moment the file is opened somewhere else — your own naming is the only label the file will carry."
+    },
+    {
+      "id": "open-in-your-app",
+      "title": "Step 5 — Open it in a DAW or notation app",
+      "body": "Import the file into the software you actually work in and play it through with the score in front of you. Go bar by bar through measures, pitches and rests before you practise from it or hand it to a student; the import is the last place a misread note can be caught cheaply."
+    },
+    {
+      "id": "where-reading-fails",
+      "title": "Where reading goes wrong",
+      "body": "Handwriting is not supported: a handwritten page is not a hard case, it is a different job. On printed music, the failures cluster in a few familiar places.",
+      "items": [
+        {
+          "title": "Low-resolution photos",
+          "body": "Soft or dim images lose beams and accidentals — retake the photo flat, straight and sharper."
+        },
+        {
+          "title": "Dense chords",
+          "body": "Stacked notes crowd each other; check those bars first, and correct them by ear against the page."
+        },
+        {
+          "title": "Repeats and lyrics",
+          "body": "Repeat signs and text under the staff are the least reliable parts of a page — choose cleaner pages where you can, and fix the affected bars by ear rather than trusting them."
+        }
+      ]
+    },
+    {
+      "id": "what-midi-does-not-restore",
+      "title": "What the export leaves behind",
+      "body": "An exported MIDI file does not restore the printed layout, the page turns or the printed text. Opening it in a notation app gives you editable notes to lay out again — not the original engraving — so plan on setting the page up once more if you need a printed part from it."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Do I need an account to convert a score?",
+      "answer": "Not for the basic job. You can pick pages, read them, listen, correct and export on your own device without signing in; an account only comes into play when you want to reuse multi-page projects and review parts in batches."
+    }
+  ]
+}

@@ -36,7 +36,7 @@
       { "title": "Find the passage you checked", "body": "Locate the correction you made and play through it. With a score on a grand staff, compare the MIDI tracks with the intended upper and lower parts before sending the file to a student." },
       { "title": "Keep the source close", "body": "Give the exported file a name that identifies the edition and page. If two students have different editions, matching page numbers alone may not identify the same passage." }
     ] },
-    { "id": "project", "title": "Keep a score together", "body": "Preparing a longer assignment? [Compare multi-page plans](/pricing/) if the music needs to stay together across page turns.", "items": [
+    { "id": "project", "title": "Keep a score together", "body": "Preparing a longer assignment? [Compare multi-page plans](/pricing/) if the music needs to stay together across page turns. New to the workflow? [Follow the five-step guide](/how-to-convert-sheet-music-to-midi/) from a clean page to a file you can play.", "items": [
       { "title": "Private rehearsal material", "body": "For details about score files and subscription data, read [how your files are handled](/privacy/)." },
       { "title": "Permission to convert", "body": "Use a score you have the right to convert. See the [Terms of Use](/terms/) before preparing or sharing a practice file from someone else’s edition." }
     ] },
