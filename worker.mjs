@@ -138,25 +138,53 @@ async function handleGoogleStart(req, env, url) {
   return new Response(null, { status: 302, headers });
 }
 
+// base64url → bytes: "-" and "_" are alphabet characters (62/63), not padding, and atob needs the
+// "=" padding back. Replacing "_" with "=" corrupted every id_token that contained one, which
+// threw inside the callback and surfaced as {"error":"db_unavailable"} in the visitor's tab.
+function b64urlBytes(s) {
+  const pad = s.length % 4 === 0 ? "" : "=".repeat(4 - (s.length % 4));
+  const b64 = s.replace(/-/g, "+").replace(/_/g, "/") + pad;
+  return Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+}
+const b64urlText = (s) => new TextDecoder().decode(b64urlBytes(s));
+
 async function verifyIdToken(env, idToken, nonce) {
   const certsRes = await fetch("https://www.googleapis.com/oauth2/v3/certs");
   if (!certsRes.ok) return null;
   const jwks = await certsRes.json();
-  const key = crypto.subtle.importKey(
-    "jwk",
-    jwks.keys[0],
-    { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
-    false,
-    ["verify"],
-  );
-  const [h, p, s] = idToken.split(".");
-  const payload = JSON.parse(atob(p.replace(/-/g, "+").replace(/_/g, "=")));
-  const ok = await crypto.subtle.verify(
-    "RSASSA-PKCS1-v1_5",
-    await key,
-    Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "=")), (c) => c.charCodeAt(0)),
-    enc.encode(`${h}.${p}`),
-  );
+  const [h, p, s] = String(idToken || "").split(".");
+  if (!h || !p || !s) return null;
+  let header;
+  let payload;
+  try {
+    header = JSON.parse(b64urlText(h));
+    payload = JSON.parse(b64urlText(p));
+  } catch {
+    return null;
+  }
+  // Google rotates its signing keys, so verify with the key the token's header names (keys[0] is
+  // not always the signer) and fall back to every published key only when the header names none.
+  const all = jwks.keys || [];
+  const named = header.kid ? all.filter((k) => k.kid === header.kid) : [];
+  const candidates = named.length ? named : all;
+  const sig = b64urlBytes(s);
+  const signed = enc.encode(`${h}.${p}`);
+  let ok = false;
+  for (const jwk of candidates) {
+    try {
+      const key = await crypto.subtle.importKey(
+        "jwk",
+        jwk,
+        { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
+        false,
+        ["verify"],
+      );
+      ok = await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, sig, signed);
+    } catch {
+      ok = false;
+    }
+    if (ok) break;
+  }
   if (!ok) return null;
   if (payload.iss !== "https://accounts.google.com" && payload.iss !== "accounts.google.com") return null;
   if (payload.aud !== env.GOOGLE_CLIENT_ID) return null;
@@ -214,14 +242,21 @@ async function handleGoogleCallback(req, env, url) {
   const tokens = await tokenRes.json();
   const idp = await verifyIdToken(env, tokens.id_token, challenge.nonce);
   if (!idp) return fail("login_denied", 403);
-  const userId = await sha256Hex(idp.sub);
-  await env.DB
+  // The live users table declares created_at and updated_at NOT NULL, so an INSERT that omitted
+  // them threw on every sign-in and the catch-all answered {"error":"db_unavailable"}. Write both.
+  // RETURNING id: sessions.user_id references users(id), so use the id the row really has (an
+  // account created by an older code version could carry another one) instead of assuming it.
+  const stamp = new Date().toISOString();
+  const userRow = await env.DB
     .prepare(
-      `INSERT INTO users (id, google_sub, email) VALUES (?,?,?)
-       ON CONFLICT(google_sub) DO UPDATE SET email=excluded.email`,
+      `INSERT INTO users (id, google_sub, email, created_at, updated_at) VALUES (?,?,?,?,?)
+       ON CONFLICT(google_sub) DO UPDATE SET email=excluded.email, updated_at=excluded.updated_at
+       RETURNING id`,
     )
-    .bind(userId, idp.sub, idp.email)
-    .run();
+    .bind(await sha256Hex(idp.sub), idp.sub, idp.email, stamp, stamp)
+    .first();
+  const userId = userRow?.id;
+  if (!userId) return fail("db_unavailable", 503);
   const token = randToken(32);
   await env.DB.prepare("DELETE FROM sessions WHERE user_id=? AND kind='login'").bind(userId).run();
   await env.DB
@@ -475,9 +510,8 @@ async function handleWebhook(req, env) {
             )
             .bind(order.user_id, customerId, subscriptionId, order.tier, order.period,
               order.trial_requested ? "trialing" : "active", t0, t0, t0 + period, 0);
-          if (order.trial_requested) {
-            await env.DB.prepare("UPDATE users SET trial_used_at=COALESCE(trial_used_at, ?) WHERE id=?").bind(t0, order.user_id).run();
-          }
+          // The trial is limited to a first purchase by the orders lookup, so no extra column is
+          // written here: the live users table has no trial_used_at and that UPDATE threw.
           await recordWorkerEvent(env, "purchase", "/checkout/", {
             plan: `${order.tier}-${order.period === "year" ? "year" : "month"}`,
             tier: order.tier,
@@ -910,8 +944,11 @@ export default {
       let res;
       try {
         res = await handleApi(request, env);
-      } catch {
-        res = err("db_unavailable", 503);
+      } catch (e) {
+        // A thrown error is a bug in a handler, not a missing database: log it so it can be fixed
+        // and answer with its own code, instead of blaming D1 for everything.
+        console.error("api_error", url.pathname, e && (e.stack || e.message || String(e)));
+        res = err("api_error", 500);
       }
       res.headers.set("X-Content-Type-Options", "nosniff");
       if (isProduction) res.headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
