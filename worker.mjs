@@ -247,15 +247,25 @@ async function handleGoogleCallback(req, env, url) {
   // RETURNING id: sessions.user_id references users(id), so use the id the row really has (an
   // account created by an older code version could carry another one) instead of assuming it.
   const stamp = new Date().toISOString();
-  const userRow = await env.DB
-    .prepare(
-      `INSERT INTO users (id, google_sub, email, created_at, updated_at) VALUES (?,?,?,?,?)
-       ON CONFLICT(google_sub) DO UPDATE SET email=excluded.email, updated_at=excluded.updated_at
-       RETURNING id`,
-    )
-    .bind(await sha256Hex(idp.sub), idp.sub, idp.email, stamp, stamp)
-    .first();
-  const userId = userRow?.id;
+  const subHash = await sha256Hex(idp.sub);
+  let userId;
+  try {
+    await env.DB
+      .prepare(
+        `INSERT INTO users (id, google_sub, email, created_at, updated_at) VALUES (?,?,?,?,?)
+         ON CONFLICT(google_sub) DO UPDATE SET email=excluded.email, updated_at=excluded.updated_at`,
+      )
+      .bind(subHash, idp.sub, idp.email, stamp, stamp)
+      .run();
+    // Read the id back instead of relying on RETURNING: the row may have been created by an older
+    // code version with another id, and sessions.user_id must point at the id the row really has.
+    const row = await env.DB.prepare("SELECT id FROM users WHERE google_sub=?").bind(idp.sub).first();
+    userId = row?.id;
+  } catch (e) {
+    // Log what the database actually refused: a bare db_unavailable hid this bug for two releases.
+    console.error("signin_user_write", e && (e.message || String(e)));
+    return fail("db_unavailable", 503);
+  }
   if (!userId) return fail("db_unavailable", 503);
   const token = randToken(32);
   await env.DB.prepare("DELETE FROM sessions WHERE user_id=? AND kind='login'").bind(userId).run();
