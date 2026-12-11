@@ -1,10 +1,15 @@
 PRAGMA foreign_keys = ON;
 
+-- Shape matches the live users table (preview and production): created_at/updated_at are NOT NULL
+-- and there is no trial_used_at column. Kept identical so a fresh environment cannot reproduce the
+-- NOT NULL failure that surfaced as {"error":"db_unavailable"} on every Google sign-in.
 CREATE TABLE IF NOT EXISTS users (
   id TEXT PRIMARY KEY,
-  google_sub TEXT NOT NULL UNIQUE,
   email TEXT NOT NULL,
-  trial_used_at INTEGER NULL
+  display_name TEXT,
+  google_sub TEXT UNIQUE,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS auth_challenges (
