@@ -9,7 +9,7 @@ run_worker_first = true
 
 [env.preview]
 name = "sheet-music-to-midi-preview"
-vars = { ENVIRONMENT = "preview", SHIPSITE_PROJECT_ID = "prj_fb5f6417-ef7", PRICE_TEACHER_MONTH = "price_1Uk3gP7JY3eZ68Jh85DElEGi", PRICE_TEACHER_YEAR = "price_1Uk3gP7JY3eZ68Jh1N6W26hH", PRICE_STUDIO_MONTH = "price_1Uk3gQ7JY3eZ68JhtyDR6cQJ", PRICE_STUDIO_YEAR = "price_1Uk3gR7JY3eZ68JhVDIBaZVs" }
+vars = { ENVIRONMENT = "preview", SHIPSITE_PROJECT_ID = "prj_fb5f6417-ef7", PRODUCT_TEACHER = "prod_VlascXLgkiIWSR", PRODUCT_STUDIO = "prod_Vlas9EFBglLEsR", PAYMENT_PORTAL_CONFIGURATION = "bpc_1UFLXr7JY3eZ68JhjdNZR8sO", PRICE_TEACHER_MONTH = "price_1Uk3gP7JY3eZ68Jh85DElEGi", PRICE_TEACHER_YEAR = "price_1Uk3gP7JY3eZ68Jh1N6W26hH", PRICE_STUDIO_MONTH = "price_1Uk3gQ7JY3eZ68JhtyDR6cQJ", PRICE_STUDIO_YEAR = "price_1Uk3gR7JY3eZ68JhVDIBaZVs" }
 
 [[env.preview.d1_databases]]
 binding = "DB"

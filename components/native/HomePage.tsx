@@ -15,6 +15,7 @@ type HomeSection = {
   title: string;
   body: string;
   items?: { title: string; body: string }[];
+  workedExample?: { title: string; body: string };
   steps?: { title: string; body: string }[];
   faq?: { question: string; answer: string }[];
 };
@@ -36,7 +37,7 @@ function SectionCards({ items }: { items: { title: string; body: string }[] }) {
       {items.map((it) => (
         <div key={it.title} className="card">
           <h3>{it.title}</h3>
-          <p>{it.body}</p>
+          <p>{rich(it.body)}</p>
         </div>
       ))}
     </Cards>
@@ -60,7 +61,7 @@ function SectionBlock({ s, children }: { s: HomeSection; children?: ReactNode })
         <div className="section-copy">
           <p>{rich(s.body)}</p>
           {s.items && <SectionCards items={s.items} />}
-          {s.steps && <SectionCards items={s.steps} />}
+          {s.steps && s.id !== "examples" && <SectionCards items={s.steps} />}
           {s.faq && (
             <div className="doc-faq">
               {s.faq.map((qa) => (
@@ -100,7 +101,18 @@ export default function HomePage() {
           .filter((s) => s.id !== "return")
           .map((s) => (
             <SectionBlock key={s.id} s={s}>
-              {s.id === "examples" ? <SampleRun /> : undefined}
+              {s.id === "examples" && (
+                <>
+                  <SampleRun />
+                  {s.workedExample && s.steps && (
+                    <>
+                      <h3>{s.workedExample.title}</h3>
+                      <p>{rich(s.workedExample.body)}</p>
+                      <SectionCards items={s.steps} />
+                    </>
+                  )}
+                </>
+              )}
             </SectionBlock>
           ))}
         {returnSection && (

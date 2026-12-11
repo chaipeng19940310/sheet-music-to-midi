@@ -319,8 +319,10 @@ async function buyerFromCookie(req, env) {
 
 // ---------- Stripe ----------
 const stripeKey = (env) => {
-  if (env.ENVIRONMENT === "production") return env.PAYMENT_SECRET_KEY || null;
-  return env.PAYMENT_TEST_SECRET_KEY || env.PAYMENT_SECRET_KEY || null;
+  const production = env.ENVIRONMENT === "production";
+  const key = production ? env.PAYMENT_SECRET_KEY : env.PAYMENT_TEST_SECRET_KEY;
+  const prefix = production ? /^(sk|rk)_live_/ : /^(sk|rk)_test_/;
+  return prefix.test(key || "") ? key : null;
 };
 async function stripe(env, path, params) {
   const key = stripeKey(env);
@@ -387,7 +389,13 @@ async function handleCheckout(req, env, url) {
   ).bind(user.id, nowSec()).first();
   if (open) {
     if (open.tier === tier && open.period === period && open.stripe_session && open.trial_requested === (trial ? 1 : 0)) {
-      return new Response(null, { status: 303, headers: { Location: `https://checkout.stripe.com/c/pay/${open.stripe_session}` } });
+      // Stripe's hosted URL includes an opaque fragment. Use the provider's URL.
+      const existing = await stripeGet(env, `checkout/sessions/${open.stripe_session}`);
+      if (existing.error) return seeOther("/pricing/?billing=unavailable");
+      if (existing.data.status === "open" && existing.data.url) return seeOther(existing.data.url);
+      if (existing.data.status === "complete") {
+        return seeOther(`/api/pay/return?session_id=${encodeURIComponent(open.stripe_session)}`);
+      }
     }
     await env.DB.prepare("UPDATE orders SET status='abandoned' WHERE id=?").bind(open.id).run();
   }
@@ -521,7 +529,7 @@ async function handleWebhook(req, env) {
                  valid_from=excluded.valid_from, valid_until=excluded.valid_until, cancel_at_end=0, version=plans.version+1`,
             )
             .bind(order.user_id, customerId, subscriptionId, order.tier, order.period,
-              order.trial_requested ? "trialing" : "active", t0, t0, t0 + period, 0);
+              order.trial_requested ? "trialing" : "active", t0, t0, t0 + period, 0).run();
           // The trial is limited to a first purchase by the orders lookup, so no extra column is
           // written here: the live users table has no trial_used_at and that UPDATE threw.
           await recordWorkerEvent(env, "purchase", "/checkout/", {
@@ -720,6 +728,7 @@ async function handlePortal(req, env, url) {
   const params = new URLSearchParams();
   params.set("customer", customer);
   params.set("return_url", `${url.origin}/pricing/`);
+  if (env.PAYMENT_PORTAL_CONFIGURATION) params.set("configuration", env.PAYMENT_PORTAL_CONFIGURATION);
   const res = await stripe(env, "billing_portal/sessions", params);
   if (res.error) return err(res.error, 502);
   return new Response(null, { status: 303, headers: { Location: res.data.url, "Cache-Control": "no-store" } });
@@ -926,7 +935,12 @@ async function handleApi(req, env) {
   }
   if (path === "/api/pay/status" && method === "GET") {
     const key = stripeKey(env);
-    return json({ keysBound: Boolean(key), mode: key && key.startsWith("sk_live_") ? "live" : "test" });
+    return json({
+      keysBound: Boolean(key),
+      mode: /^(sk|rk)_live_/.test(key || "") ? "live" : "test",
+      project: env.SHIPSITE_PROJECT_ID,
+      products: { teacher: env.PRODUCT_TEACHER, studio: env.PRODUCT_STUDIO },
+    });
   }
   if (path === "/api/usage/pages" && method === "POST") {
     return handleUsage(req, env);
