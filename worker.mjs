@@ -387,7 +387,10 @@ async function handleCheckout(req, env, url) {
   ).bind(user.id, nowSec()).first();
   if (open) {
     if (open.tier === tier && open.period === period && open.stripe_session && open.trial_requested === (trial ? 1 : 0)) {
-      return new Response(null, { status: 303, headers: { Location: `https://checkout.stripe.com/c/pay/${open.stripe_session}` } });
+      const existing = await stripeGet(env, `checkout/sessions/${open.stripe_session}`);
+      if (existing.error) return seeOther("/pricing/?billing=unavailable");
+      if (existing.data.status === "complete") return seeOther(`/api/pay/return?session_id=${encodeURIComponent(open.stripe_session)}`);
+      if (existing.data.status === "open" && existing.data.url) return seeOther(existing.data.url);
     }
     await env.DB.prepare("UPDATE orders SET status='abandoned' WHERE id=?").bind(open.id).run();
   }

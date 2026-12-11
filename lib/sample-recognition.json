@@ -1,0 +1,66 @@
+{
+  "source": "/sample-score.png",
+  "page": 1,
+  "measures": [
+    {
+      "number": 1,
+      "notes": [
+        {
+          "pitch": "B5",
+          "beats": 1
+        },
+        {
+          "pitch": "A5",
+          "beats": 1
+        },
+        {
+          "pitch": "G5",
+          "beats": 1
+        },
+        {
+          "pitch": "F5",
+          "beats": 1
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "notes": [
+        {
+          "pitch": "B5",
+          "beats": 1
+        },
+        {
+          "pitch": "A5",
+          "beats": 1
+        },
+        {
+          "pitch": "G5",
+          "beats": 1
+        },
+        {
+          "pitch": "F5",
+          "beats": 1
+        }
+      ]
+    }
+  ],
+  "frames": [
+    107,
+    356,
+    610,
+    856,
+    1105,
+    1356,
+    1622,
+    1855,
+    2106,
+    2343,
+    2621,
+    2873,
+    3105,
+    3375,
+    3622,
+    3873
+  ]
+}
