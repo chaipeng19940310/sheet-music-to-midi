@@ -73,7 +73,7 @@ export const en: UiStrings = {
   play: "Play",
   auditionFull: "Audition full score",
   pause: "Pause",
-  auditionPart: "Audition this part and measure",
+  auditionPart: "Play this measure",
   download: "Download MIDI",
   addNote: "Add note",
   addMeasure: "Add measure",

@@ -988,6 +988,16 @@ export default {
         headers: { Location: target.toString() },
       });
     }
+    // Keep the short policy URLs working without duplicating the canonical pages.
+    if (request.method === "GET" || request.method === "HEAD") {
+      const policyPath = /^\/cookies\/?$/.test(url.pathname) ? "/privacy/"
+        : /^\/refund\/?$/.test(url.pathname) ? "/refund-policy/" : null;
+      if (policyPath) {
+        const headers = new Headers({ Location: policyPath + url.search });
+        if (!isProduction) headers.set("X-Robots-Tag", "noindex, nofollow");
+        return new Response(null, { status: 308, headers });
+      }
+    }
     // page URLs get their trailing slash (not /api, which is handled above)
     const isAsset = /^\/(_next|pdfjs|images|favicon|logo|indexnow-key)/.test(url.pathname) || /\.[A-Za-z0-9]+$/.test(url.pathname);
     if (!isAsset && !url.pathname.endsWith("/") && url.pathname !== "") {

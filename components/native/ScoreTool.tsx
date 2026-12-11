@@ -374,7 +374,7 @@ export default function ScoreTool({ reason }: { reason?: string }) {
           </div>
 
           {auditionPages.length > 0 && (
-            <MidiPlayer pages={auditionPages} tempo={tempo} beats={beats} label={ui.auditionPart} />
+            <MidiPlayer pages={auditionPages} tempo={tempo} beats={beats} label={ui.auditionPart} showButtonLabel />
           )}
 
           <div className="graph" aria-hidden="true">
