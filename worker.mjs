@@ -335,7 +335,7 @@ async function stripe(env, path, params) {
     body: params,
   });
   const data = await res.json();
-  if (!res.ok) return { error: "stripe_unavailable", detail: data?.error?.code };
+  if (!res.ok) return { error: "stripe_unavailable", detail: data?.error?.code, message: data?.error?.message };
   return { data };
 }
 async function stripeGet(env, path) {
@@ -415,7 +415,9 @@ async function handleCheckout(req, env, url) {
   }
   const res = await stripe(env, "checkout/sessions", params);
   if (res.error === "stripe_unavailable") {
-    // the payment provider did not answer: a buyer gets a page, never raw JSON
+    // the payment provider refused or did not answer: keep the buyer-facing page,
+    // but never swallow the cause — a configuration error must be visible in logs.
+    console.error("checkout_session_failed", res.detail || "", res.message || "");
     return seeOther("/pricing/?billing=unavailable");
   }
   if (res.error) return err(res.error, res.error === "stripe_not_connected" ? 503 : 502);

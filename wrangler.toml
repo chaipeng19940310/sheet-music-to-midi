@@ -18,7 +18,7 @@ database_id = "1131c1d3-c7eb-4fad-b6b8-76482e1c1a32"
 
 [env.production]
 name = "sheet-music-to-midi"
-vars = { ENVIRONMENT = "production", SHIPSITE_ENVIRONMENT = "production", NEXT_PUBLIC_SITE_URL = "https://sheet-musictomidi.com" }
+vars = { ENVIRONMENT = "production", SHIPSITE_ENVIRONMENT = "production", NEXT_PUBLIC_SITE_URL = "https://sheet-musictomidi.com", SHIPSITE_PROJECT_ID = "prj_fb5f6417-ef7", SALES_ENABLED = "1", PRICE_TEACHER_MONTH = "price_1UkgMW7JY3eZ68JhvbBiMC8E", PRICE_TEACHER_YEAR = "price_1UkgMX7JY3eZ68Jh3ZybJQpX", PRICE_STUDIO_MONTH = "price_1UkgMY7JY3eZ68JhpLT6CNm2", PRICE_STUDIO_YEAR = "price_1UkgMY7JY3eZ68JhNX1pTdD3" }
 
 [[env.production.d1_databases]]
 binding = "DB"
