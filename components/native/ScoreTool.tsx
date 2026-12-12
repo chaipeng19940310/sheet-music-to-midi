@@ -10,6 +10,7 @@ import { SAMPLE_RUN_EVENT, SAMPLE_SRC } from "@/lib/sample";
 import ResultOffer from "@/components/site/ResultOffer";
 import { MidiPlayer } from "./ScoreToolPlayer";
 
+type EditableNote = NoteEvent & { m?: number; raw?: string };
 type Phase = "idle" | "working" | "success" | "error";
 
 const PITCH_RE = /^([A-G])([#b]?)(-?\d)$/;
@@ -39,7 +40,7 @@ export default function ScoreTool({ reason }: { reason?: string }) {
   const [error, setError] = useState("");
   const [noScore, setNoScore] = useState("");
   const [dragOver, setDragOver] = useState(false);
-  const [job, setJob] = useState<{ pages: PageScore[]; tempo: number; name: string } | null>(null);
+  const [outputName, setOutputName] = useState("score");
   const [exported, setExported] = useState(false);
   const [importAsked, setImportAsked] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -122,7 +123,7 @@ export default function ScoreTool({ reason }: { reason?: string }) {
         setPhase("success");
         return;
       }
-      setJob({ pages: res.pages, tempo, name: file.name.replace(/\.[^.]+$/, "") || "score" });
+      setOutputName(file.name.replace(/\.[^.]+$/, "") || "score");
       track("task_complete", {
         pages: res.pages.length,
         parts: res.pages[0]?.parts.length ?? parts,
@@ -134,20 +135,20 @@ export default function ScoreTool({ reason }: { reason?: string }) {
       setError(e instanceof Error ? e.message : ui.errGeneric);
       track("task_failure", { where: "recognize", reason: e instanceof Error ? e.message.slice(0, 100) : "unknown" });
     }
-  }, [pages, parts, clefs, tempo]);
+  }, [pages, parts, clefs, beats]);
 
-  const download = useCallback(() => {
-    if (!job) return;
-    const bytes = scoreToMidi(job.pages, job.tempo, job.name, beats);
+  const download = () => {
+    if (!score) return;
+    const bytes = scoreToMidi(score, tempo, outputName, beats);
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([bytes as unknown as BlobPart], { type: "audio/midi" }));
-    a.download = `${job.name}-midi.mid`;
+    a.download = `${outputName}-midi.mid`;
     a.click();
     markReview(false);
     setExported(true);
-    track("export", { format: "midi", pages: job.pages.length, tempo: job.tempo });
+    track("export", { format: "midi", pages: score.length, tempo });
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-  }, [job, beats]);
+  };
 
   const loadSample = useCallback(async () => {
     try {
@@ -180,19 +181,45 @@ export default function ScoreTool({ reason }: { reason?: string }) {
     return () => window.removeEventListener(SAMPLE_RUN_EVENT, run);
   }, [loadSample]);
 
-  const editNote = useCallback((idx: number, value: string, commit: boolean) => {
-    setScore((prev) => {
-      if (!prev) return prev;
-      const next = JSON.parse(JSON.stringify(prev)) as PageScore[];
-      const list = next[selPage]?.parts[selPart];
-      const nt = list?.[idx];
-      if (!nt) return prev;
-      if (commit) nt.n = parsePitch(value, nt.n);
-      if (commit) markReview(true);
-      (nt as NoteEvent & { m?: number; raw?: string }).raw = value;
-      return next;
+  const updatePart = (edit: (list: EditableNote[]) => EditableNote[]) => {
+    setScore((prev) => prev?.map((pg, pi) => pi !== selPage ? pg : {
+      ...pg,
+      parts: pg.parts.map((list, index) => index === selPart ? edit(list) : list),
+    }) ?? prev);
+  };
+
+  const editNote = (idx: number, value: string, commit: boolean) => {
+    updatePart((list) => {
+      let row = 0;
+      return list.map((note) => {
+        if ((note.m ?? 0) !== selMeasure || row++ !== idx) return note;
+        return commit
+          ? { ...note, n: parsePitch(value, note.n), raw: undefined }
+          : { ...note, raw: value };
+      });
     });
-  }, [selPage, selPart]);
+    if (commit) markReview(true);
+  };
+
+  const addNote = () => {
+    updatePart((list) => {
+      let lastIndex = list.length - 1;
+      while (lastIndex >= 0 && (list[lastIndex].m ?? 0) !== selMeasure) lastIndex--;
+      const last = list[lastIndex];
+      const end = last ? last.t + last.d : 0;
+      const remaining = beats - end;
+      if (remaining > 0) {
+        return [...list, { n: 60, m: selMeasure, t: end, d: Math.min(1, remaining) }];
+      }
+
+      // Split the last note in a full bar so later bars keep their timing.
+      const duration = last.d / 2;
+      return list.flatMap((event, index) => index === lastIndex
+        ? [{ ...event, d: duration }, { n: 60, m: selMeasure, t: last.t + duration, d: duration }]
+        : [event]);
+    });
+    markReview(true);
+  };
 
   const notReadyLabel = ui.ctaAdd;
   const readyLabel = ui.ctaRun;
@@ -374,7 +401,7 @@ export default function ScoreTool({ reason }: { reason?: string }) {
           </div>
 
           {auditionPages.length > 0 && (
-            <MidiPlayer pages={auditionPages} tempo={tempo} beats={beats} label={ui.auditionPart} />
+            <MidiPlayer pages={auditionPages} tempo={tempo} beats={beats} label={ui.auditionPart} showButtonLabel />
           )}
 
           <div className="graph" aria-hidden="true">
@@ -385,9 +412,12 @@ export default function ScoreTool({ reason }: { reason?: string }) {
             ))}
           </div>
 
+          <div className="measure-nav">
+            <button type="button" className="ghost-btn" onClick={addNote}>{ui.addNote}</button>
+          </div>
           <div className="note-editor">
             {measureNotes.map((nt, i) => {
-              const raw = (nt as NoteEvent & { raw?: string }).raw;
+              const raw = (nt as EditableNote).raw;
               return (
                 <div className="note-row" key={i} data-note data-pitch={pitchName(nt.n)} data-beats={nt.d}>
                   <span className="note-idx">{i + 1}</span>

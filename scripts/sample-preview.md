@@ -1,0 +1,3 @@
+# Homepage sample comparison
+
+The source is the site's original `public/sample-score.png`. Build and serve the site, then run `node scripts/capture-sample.cjs` against it. The script uses the visible sample action and captures the two measure editors, unchanged MIDI download, and converter playback into `.cache/capture`. `lib/sample-recognition.json` records those unedited results and `public/sample-preview/recognized.mid` is the captured download. Run `bash scripts/assemble-sample.sh` to compose the original score with the captured editor frames and playback audio and generate the video and poster; `public/sample-preview/captions.vtt` describes the three segments.

@@ -387,7 +387,10 @@ async function handleCheckout(req, env, url) {
   ).bind(user.id, nowSec()).first();
   if (open) {
     if (open.tier === tier && open.period === period && open.stripe_session && open.trial_requested === (trial ? 1 : 0)) {
-      return new Response(null, { status: 303, headers: { Location: `https://checkout.stripe.com/c/pay/${open.stripe_session}` } });
+      const existing = await stripeGet(env, `checkout/sessions/${open.stripe_session}`);
+      if (existing.error) return seeOther("/pricing/?billing=unavailable");
+      if (existing.data.status === "complete") return seeOther(`/api/pay/return?session_id=${encodeURIComponent(open.stripe_session)}`);
+      if (existing.data.status === "open" && existing.data.url) return seeOther(existing.data.url);
     }
     await env.DB.prepare("UPDATE orders SET status='abandoned' WHERE id=?").bind(open.id).run();
   }
@@ -984,6 +987,16 @@ export default {
         status: 301,
         headers: { Location: target.toString() },
       });
+    }
+    // Keep the short policy URLs working without duplicating the canonical pages.
+    if (request.method === "GET" || request.method === "HEAD") {
+      const policyPath = /^\/cookies\/?$/.test(url.pathname) ? "/privacy/"
+        : /^\/refund\/?$/.test(url.pathname) ? "/refund-policy/" : null;
+      if (policyPath) {
+        const headers = new Headers({ Location: policyPath + url.search });
+        if (!isProduction) headers.set("X-Robots-Tag", "noindex, nofollow");
+        return new Response(null, { status: 308, headers });
+      }
     }
     // page URLs get their trailing slash (not /api, which is handled above)
     const isAsset = /^\/(_next|pdfjs|images|favicon|logo|indexnow-key)/.test(url.pathname) || /\.[A-Za-z0-9]+$/.test(url.pathname);
