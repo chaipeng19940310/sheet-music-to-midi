@@ -24,7 +24,8 @@ function parsePitch(v: string, fallback: number): number {
 
 export default function ScoreTool({ reason }: { reason?: string }) {
   const [phase, setPhase] = useState<Phase>("idle");
-  const [fileName, setFileName] = useState("");
+  const [selected, setSelected] = useState<{ file: File; entry: "sample" | "picker" | "drop" } | null>(null);
+  const fileName = selected?.file.name ?? "";
   const [pages, setPages] = useState("1");
   const [parts, setParts] = useState(1);
   const [clefs, setClefs] = useState("treble");
@@ -44,8 +45,7 @@ export default function ScoreTool({ reason }: { reason?: string }) {
   const [exported, setExported] = useState(false);
   const [importAsked, setImportAsked] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
-  const cancelRef = useRef(false);
-  const entryRef = useRef<"sample" | "picker" | "drop">("picker");
+  const jobRef = useRef<AbortController | null>(null);
   const reviewedRef = useRef(false);
   // review_complete: the first time the visitor accepts the recognized notes —
   // by correcting one (edited) or by going straight to the export.
@@ -81,28 +81,33 @@ export default function ScoreTool({ reason }: { reason?: string }) {
     ];
   }, [page, measureNotes]);
 
-  const start = useCallback(async () => {
-    const file = fileRef.current?.files?.[0];
-    if (!file) return;
-    track("task_start", { pages, parts });
-    cancelRef.current = false;
+  const begin = useCallback((message: string) => {
+    jobRef.current?.abort();
+    const job = new AbortController();
+    jobRef.current = job;
     setPhase("working");
+    setStage(0);
+    setStageText(message);
     setError("");
     setNoScore("");
     setWarnings([]);
     setScore(null);
+    return job;
+  }, []);
+
+  useEffect(() => () => jobRef.current?.abort(), []);
+
+  const start = useCallback(async (file: File, entry: "sample" | "picker" | "drop", job = begin(ui.stagePrep)) => {
+    track("task_start", { pages, parts });
     try {
-      setStage(0);
-      setStageText(ui.stagePrep);
-      await new Promise((r) => setTimeout(r, 400));
-      if (cancelRef.current) return setPhase("idle");
       setStage(1);
       setStageText(ui.stageRead);
-      const res = await recognizeScore(file, { pages, parts, clefs, beats, onStage: (s, t) => { setStage(s); setStageText(t); } });
-      if (cancelRef.current) return setPhase("idle");
+      const res = await recognizeScore(file, { pages, parts, clefs, beats, signal: job.signal, onStage: (s, t) => {
+        if (!job.signal.aborted) { setStage(s); setStageText(t); }
+      } });
+      job.signal.throwIfAborted();
       setStage(2);
       setStageText(ui.stageBuild);
-      await new Promise((r) => setTimeout(r, 300));
       setScore(res.pages);
       setSelPage(0);
       setSelPart(0);
@@ -111,7 +116,7 @@ export default function ScoreTool({ reason }: { reason?: string }) {
       // file_open: the file decoded and a preview exists (not the moment it
       // was picked: a file that cannot be read reports task_failure instead).
       track("file_open", {
-        entry: entryRef.current,
+        entry,
         format: (file.name.split(".").pop() || "").toLowerCase(),
         pages: res.pages.length,
       });
@@ -131,11 +136,14 @@ export default function ScoreTool({ reason }: { reason?: string }) {
       });
       setPhase("success");
     } catch (e) {
+      if (job.signal.aborted) return;
       setPhase("error");
       setError(e instanceof Error ? e.message : ui.errGeneric);
       track("task_failure", { where: "recognize", reason: e instanceof Error ? e.message.slice(0, 100) : "unknown" });
+    } finally {
+      if (jobRef.current === job) jobRef.current = null;
     }
-  }, [pages, parts, clefs, beats]);
+  }, [begin, pages, parts, clefs, beats]);
 
   const download = () => {
     if (!score) return;
@@ -151,25 +159,32 @@ export default function ScoreTool({ reason }: { reason?: string }) {
   };
 
   const loadSample = useCallback(async () => {
+    const job = begin("Loading sample score…");
+    const fetchJob = new AbortController();
+    const cancelFetch = () => fetchJob.abort();
+    job.signal.addEventListener("abort", cancelFetch, { once: true });
+    const timer = setTimeout(() => fetchJob.abort(new Error("The sample score took too long to load. Please try again.")), 8000);
+    let file: File;
     try {
-      setPhase("idle");
-      setError("");
-      setNoScore("");
-      const res = await fetch(SAMPLE_SRC);
-      if (!res.ok) throw new Error(ui.errGeneric);
-      const blob = await res.blob();
-      const file = new File([blob], "sample-score.png", { type: "image/png" });
-      const dt = new DataTransfer();
-      dt.items.add(file);
-      if (fileRef.current) fileRef.current.files = dt.files;
-      setFileName(file.name);
-      entryRef.current = "sample";
-      await start();
+      const res = await fetch(SAMPLE_SRC, { signal: fetchJob.signal });
+      if (!res.ok) throw new Error("Could not load the sample score. Please try again.");
+      file = new File([await res.blob()], "sample-score.png", { type: "image/png" });
+      job.signal.throwIfAborted();
     } catch (e) {
-      setPhase("error");
-      setError(e instanceof Error ? e.message : ui.errGeneric);
+      if (jobRef.current === job) jobRef.current = null;
+      if (!job.signal.aborted) {
+        const reason = fetchJob.signal.reason ?? e;
+        setPhase("error");
+        setError(reason instanceof Error ? reason.message : ui.errGeneric);
+      }
+      return;
+    } finally {
+      clearTimeout(timer);
+      job.signal.removeEventListener("abort", cancelFetch);
     }
-  }, [start]);
+    setSelected({ file, entry: "sample" });
+    await start(file, "sample", job);
+  }, [begin, start]);
 
   // The home page's real-sample section runs the same sample through this one
   // implementation, so its button opens exactly what the tool reads.
@@ -242,13 +257,7 @@ export default function ScoreTool({ reason }: { reason?: string }) {
             e.preventDefault();
             setDragOver(false);
             const f = e.dataTransfer.files?.[0];
-            if (f && fileRef.current) {
-              const dt = new DataTransfer();
-              dt.items.add(f);
-              fileRef.current.files = dt.files;
-              setFileName(f.name);
-              entryRef.current = "drop";
-            }
+            if (f) setSelected({ file: f, entry: "drop" });
           }}
         >
           <span aria-hidden="true" className="drop-glyph">♪</span>
@@ -264,8 +273,8 @@ export default function ScoreTool({ reason }: { reason?: string }) {
             className="visually-hidden-input"
             onChange={(e) => {
               const picked = e.target.files?.[0] ?? null;
-              setFileName(picked?.name ?? "");
-              if (picked) entryRef.current = "picker";
+              if (picked) setSelected({ file: picked, entry: "picker" });
+              e.target.value = "";
             }}
           />
           <button type="button" className="ghost-btn" onClick={() => fileRef.current?.click()}>
@@ -287,7 +296,7 @@ export default function ScoreTool({ reason }: { reason?: string }) {
           <div className="options-grid">
             <label>
               {ui.labelPages}
-              <input type="text" inputMode="numeric" data-tool-input="pages" data-testid="tool-input-pages" value={pages} onChange={(e) => setPages(e.target.value)} onBlur={() => track("page_confirm", { pages: pages.trim() || "1", entry: entryRef.current })} />
+              <input type="text" inputMode="numeric" data-tool-input="pages" data-testid="tool-input-pages" value={pages} onChange={(e) => setPages(e.target.value)} onBlur={() => track("page_confirm", { pages: pages.trim() || "1", entry: selected?.entry ?? "picker" })} />
             </label>
             <label>
               {ui.labelParts}
@@ -311,7 +320,7 @@ export default function ScoreTool({ reason }: { reason?: string }) {
             data-testid="tool-primary"
             data-jtbd-action="recognize-score"
             aria-disabled={!ready}
-            onClick={() => { if (ready) void start(); else fileRef.current?.click(); }}
+            onClick={() => { if (selected && ready) void start(selected.file, selected.entry); else fileRef.current?.click(); }}
           >
             {ready ? readyLabel : notReadyLabel}
           </button>
@@ -322,7 +331,11 @@ export default function ScoreTool({ reason }: { reason?: string }) {
         <div className="capability-moment working" data-testid="tool-working">
           <div className="moment-head">
             <strong>{ui.workingTitle}</strong>
-            <button type="button" className="ghost-btn" onClick={() => { cancelRef.current = true; }}>
+            <button type="button" className="ghost-btn" onClick={() => {
+              jobRef.current?.abort();
+              jobRef.current = null;
+              setPhase("idle");
+            }}>
               {ui.cancel}
             </button>
           </div>
@@ -336,7 +349,7 @@ export default function ScoreTool({ reason }: { reason?: string }) {
           <strong>{ui.errorTitle}</strong>
           <p>{error}</p>
           <p className="err-hint">{ui.errKeepEditable}</p>
-          <button type="button" className="ghost-btn" onClick={() => { setPhase("idle"); setFileName(""); if (fileRef.current) fileRef.current.value = ""; }}>
+          <button type="button" className="ghost-btn" onClick={() => { setPhase("idle"); setSelected(null); if (fileRef.current) fileRef.current.value = ""; }}>
             {ui.tryAgain}
           </button>
         </div>
@@ -469,7 +482,7 @@ export default function ScoreTool({ reason }: { reason?: string }) {
         </div>
       )}
 
-      {phase === "success" && <ResultOffer />}
+      {phase === "success" && score && !noScore && <ResultOffer />}
 
       <p className="tool-fineprint">{ui.fineprint}</p>
     </section>
