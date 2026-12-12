@@ -1,10 +1,9 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { track } from "@/lib/site-events";
 import OfferTerms from "./OfferTerms";
 import PlanBuy from "./PlanBuy";
-import RealResults from "./RealResults";
 
 /**
  * The paywall moment the plan puts at the result (conversion_design.paywall.moment
@@ -13,9 +12,11 @@ import RealResults from "./RealResults";
  * events are reported here so the conversion agent sees the step.
  */
 export default function ResultOffer() {
+  const priceReported = useRef(false);
   useEffect(() => {
-    track("paywall_shown", { where: "result", offer: "teacher" });
-    track("price_view", { where: "result" });
+    if (priceReported.current) return;
+    priceReported.current = true;
+    track("price_view", { where: "result", offer: "teacher" });
   }, []);
   return (
     <aside
@@ -25,10 +26,10 @@ export default function ResultOffer() {
       data-shipsite-offer="teacher"
       aria-label="Teacher plan"
     >
-      <h3>Converting a whole score?</h3>
+      <h3>Keep your next score together with Teacher</h3>
       <p className="result-offer__line">
-        Teacher holds 10 pages per project and 60 pages a month, and exports the pages you have
-        checked as one MIDI file — $7.99/month.
+        Convert up to 10 pages per project and 60 pages a month, then export one MIDI file.
+        The trial is for new customers only.
       </p>
       <PlanBuy
         label="Start Teacher free for 7 days, then $7.99/month"
@@ -40,11 +41,6 @@ export default function ResultOffer() {
         where="result"
       />
       <OfferTerms className="result-offer__terms" />
-      <RealResults className="result-offer__results" />
-      <p className="result-offer__note">
-        Studio $14.99/month, save $30.88 a year, if you work through longer scores ·{" "}
-        <a href="/pricing/">compare all plans</a>
-      </p>
     </aside>
   );
 }

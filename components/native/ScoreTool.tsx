@@ -103,6 +103,7 @@ export default function ScoreTool({ reason }: { reason?: string }) {
       setStage(2);
       setStageText(ui.stageBuild);
       await new Promise((r) => setTimeout(r, 300));
+      if (cancelRef.current) return setPhase("idle");
       setScore(res.pages);
       setSelPage(0);
       setSelPart(0);
@@ -469,7 +470,7 @@ export default function ScoreTool({ reason }: { reason?: string }) {
         </div>
       )}
 
-      {phase === "success" && <ResultOffer />}
+      {phase === "success" && score && !noScore && <ResultOffer />}
 
       <p className="tool-fineprint">{ui.fineprint}</p>
     </section>

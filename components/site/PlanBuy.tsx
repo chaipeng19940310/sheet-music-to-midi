@@ -44,7 +44,8 @@ export default function PlanBuy({
       data-shipsite-moment={moment}
       data-shipsite-offer={product}
       data-product={product}
-      onClick={() => track("checkout", { plan: product || "default", where: where || "pricing" })}
+      onClick={moment === "result" ? undefined : () =>
+        track("checkout", { plan: product || "default", where: where || "pricing" })}
     >
       {product === "teacher" ? entryOffer : label}
     </a>
