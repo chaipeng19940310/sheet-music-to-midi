@@ -37,12 +37,8 @@ export default function PlanBuy({
     : primary
       ? "btn btn-primary plan-buy-primary"
       : "ghost-btn";
-  const entryOffer = "Start Teacher free for 7 days, then $7.99/month";
   return (
     <>
-    {product !== "teacher" && (
-      <p className="plan-terms">Entry offer for new customers: {entryOffer}.</p>
-    )}
     <a
       className={className}
       href={href || "/api/pay/checkout"}
@@ -58,7 +54,7 @@ export default function PlanBuy({
         else setOpening(true);
       }}
     >
-      {product === "teacher" ? entryOffer : label}
+      {label}
     </a>
     {opening && <p className="plan-terms" role="status">Opening secure checkout…</p>}
     </>

@@ -23,7 +23,7 @@ export default function CheckoutPage() {
       <SiteHeader config={siteConfig} />
       <main id="main">
         <Section id="plan-review" title={c.h1} lead={rich(c.heroText)} level={1}>
-          <CheckoutReview beforeBody={before ? before.body : ""} />
+          <CheckoutReview />
           <CheckoutNotice />
           {before && (
             <p id={before.id} style={{ marginTop: 14 }}>
