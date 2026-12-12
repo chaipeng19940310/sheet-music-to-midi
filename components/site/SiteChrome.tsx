@@ -43,17 +43,22 @@ function useSession() {
     readSession();
     /* A browser that restores the page from its back/forward cache (iOS Safari and Chrome do this
        on the way back from Google) must re-read the session too, or the header keeps the state it
-       had before the visitor signed in. */
+       had before the visitor signed in. Every show re-reads — a restored document and a fresh one
+       both get the truth from the Worker, and a phone that kept the page in memory while the
+       visitor was on Google's screen updates as soon as it comes back to the foreground. */
     const onPageShow = (event: PageTransitionEvent) => {
-      if (event.persisted) {
-        setSession({ status: "checking" });
-        readSession();
-      }
+      if (event.persisted) setSession({ status: "checking" });
+      readSession();
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") readSession();
     };
     window.addEventListener("pageshow", onPageShow);
+    document.addEventListener("visibilitychange", onVisibility);
     return () => {
       live = false;
       window.removeEventListener("pageshow", onPageShow);
+      document.removeEventListener("visibilitychange", onVisibility);
       controller.abort();
     };
   }, []);
@@ -80,12 +85,14 @@ function AccountControl({
   signingOut,
   signOut,
   variant,
+  next,
   onActivate,
 }: {
   session: Session;
   signingOut: boolean;
   signOut: () => void;
   variant: "desktop" | "menu";
+  next: string;
   onActivate?: () => void;
 }) {
   if (session.status === "signed-in") {
@@ -111,18 +118,11 @@ function AccountControl({
   return (
     <a
       className={variant === "menu" ? "ghost-btn" : "ghost-btn chrome-login"}
-      href="/api/auth/google/start"
+      href={`/api/auth/google/start?next=${encodeURIComponent(next)}`}
       data-shipsite-google-login
-      onClick={(event) => {
-        if (session.status === "checking") {
-          event.preventDefault();
-          return;
-        }
-        onActivate?.();
-      }}
-      aria-disabled={session.status === "checking"}
+      onClick={() => onActivate?.()}
     >
-      {session.status === "checking" ? "Checking sign-in…" : "Sign in with Google"}
+      Sign in with Google
     </a>
   );
 }
@@ -158,6 +158,7 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
           signingOut={signingOut}
           signOut={signOut}
           variant="desktop"
+          next={pathname}
         />
         <button
           type="button"
@@ -180,6 +181,7 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
               signingOut={signingOut}
               signOut={signOut}
               variant="menu"
+              next={pathname}
               onActivate={() => setOpen(false)}
             />
           </div>

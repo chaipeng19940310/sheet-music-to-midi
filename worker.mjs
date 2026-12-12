@@ -95,21 +95,32 @@ const ip = (req) => req.headers.get("CF-Connecting-IP") || "unknown";
 const googleConnected = (env) => Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
 
 async function handleGoogleStart(req, env, url) {
+  // Same-site destinations only: the page the visitor signed in from (the pricing page, a guide,
+  // the home page) or the checkout they came from. Anything else — "//host", "/\host", a scheme —
+  // falls back to the pricing page. Parsed first, so a sign-in that cannot even start still returns
+  // the visitor to the page they tapped from, with a message, never to another page.
+  let next = url.searchParams.get("next") || "/pricing/";
+  if (!next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\")) next = "/pricing/";
+  if (!/^\/[A-Za-z0-9\-._~/?#=&%+:@]*$/.test(next)) next = "/pricing/";
+  const backPath = next.startsWith("/api/pay/checkout")
+    ? "/checkout/"
+    : "/" + next.slice(1).split("?")[0].split("#")[0];
   if (!googleConnected(env)) {
     const acceptsHtml = (req.headers.get("Accept") || "").includes("text/html");
     if (acceptsHtml) {
       return new Response(null, {
         status: 302,
-        headers: { Location: "/checkout/?signin=unavailable", "Cache-Control": "no-store" },
+        headers: { Location: `${backPath}?signin=unavailable`, "Cache-Control": "no-store" },
       });
     }
     return err("google_auth_not_configured", 409);
   }
-  // Same-site destinations only: the pricing page (where a signed-in visitor manages the plan)
-  // or the checkout the visitor came from. Anything else, "//host" included, falls back.
-  let next = url.searchParams.get("next") || "/pricing/";
-  if (!next.startsWith("/") || next.startsWith("//")) next = "/pricing/";
-  if (!/^\/(pricing\/|api\/pay\/checkout)/.test(next)) next = "/pricing/";
+  // Every sign-in request is recorded here, where it really starts (owner: record every sign-in
+  // request): a visitor who never comes back leaves the request itself, not just a bounce.
+  await recordWorkerEvent(env, "signin_started", next, {
+    method: "google",
+    from: next.startsWith("/api/pay/checkout") ? "checkout" : "page",
+  });
   const state = randToken(24);
   const nonce = randToken(16);
   const verifier = b64url(crypto.getRandomValues(new Uint8Array(48)));
@@ -200,13 +211,18 @@ async function handleGoogleCallback(req, env, url) {
   // the site with a readable message, never raw JSON in the browser tab.
   const wantsHtml = (req.headers.get("Accept") || "").includes("text/html");
   let returnPath = "/pricing/";
-  const fail = (code, status) =>
-    wantsHtml
+  const fail = async (code, status) => {
+    // Every failed return is recorded with its reason: a sign-in that bounces back used to leave no
+    // trace, so the only thing measurable was "clicked, came back, still not signed in". The write
+    // is awaited: a promise left floating when the redirect is returned may never run.
+    await recordWorkerEvent(env, "signin_error", returnPath, { code, method: "google" });
+    return wantsHtml
       ? new Response(null, {
           status: 303,
           headers: { Location: `${returnPath}?signin=error`, "Cache-Control": "no-store" },
         })
       : err(code, status);
+  };
   if (!googleConnected(env)) return fail("google_auth_not_configured", 409);
   const state = url.searchParams.get("state");
   const code = url.searchParams.get("code");
@@ -218,10 +234,18 @@ async function handleGoogleCallback(req, env, url) {
   // The browser cookie is a second check on a state that is already single-use, unguessable and
   // PKCE-bound: enforce it when the browser sent one, and let a browser that stores no cookie through.
   const browserCookie = cookieGet(req, "smt_browser");
-  if (browserCookie && challenge.browser_hash !== (await sha256Hex(browserCookie))) return fail("invalid_state", 403);
+  // The state is the real protection: unguessable, single-use, PKCE-bound and short-lived. The
+  // browser cookie is only a second signal, and refusing on it bounced real phone visitors: two
+  // taps on "Sign in with Google" mint two challenges whose cookies race, so the challenge Google
+  // comes back with can point at a cookie the browser no longer has — the visitor landed on
+  // /pricing/?signin=error with no signed-in state. Record the mismatch, never fail the sign-in.
+  const browserMismatch = Boolean(browserCookie) && challenge.browser_hash !== (await sha256Hex(browserCookie));
   const del = await env.DB.prepare("DELETE FROM auth_challenges WHERE state_hash=?").bind(stateHash).run();
   if (!del.meta.changes) return fail("invalid_state", 400);
+  // Name the page the visitor really signed in from (the pricing page, a guide, the home page) in
+  // the login event, and keep the checkout's own destination for a buy click that needed sign-in.
   if (challenge.next?.startsWith("/api/pay/checkout")) returnPath = "/checkout/";
+  else if (challenge.next?.startsWith("/")) returnPath = challenge.next.split("?")[0];
   if (providerError) return fail("login_denied", 403);
   let tokenRes;
   try {
@@ -276,10 +300,17 @@ async function handleGoogleCallback(req, env, url) {
     .bind(await sha256Hex(token), userId, "login", nowSec() + 2592000)
     .run();
   let dest = challenge.next || "/pricing/";
-  // A single-use OAuth challenge can reach this point only after its session was persisted.
-  await recordWorkerEvent(env, "login", returnPath, { method: "google" });
-  const sep = dest.includes("?") ? "&" : "?";
-  if (dest.startsWith("/api/pay/checkout")) dest += `${sep}signed_in=1`;
+  // A single-use OAuth challenge can reach this point only after its session was persisted, so
+  // "login" is recorded here and nowhere else — a visitor who bounces back failed and records
+  // "signin_error" instead.
+  await recordWorkerEvent(env, "login", returnPath, {
+    method: "google",
+    browser_cookie: browserMismatch ? "mismatch" : "ok",
+  });
+  // Every destination says in its URL that the sign-in just finished — the pricing page as much as
+  // the checkout — so the page the visitor lands on can show the signed-in state instead of
+  // looking exactly as it did before they went to Google.
+  dest += `${dest.includes("?") ? "&" : "?"}signed_in=1`;
   return new Response(null, {
     status: 303,
     headers: {
@@ -350,7 +381,10 @@ async function stripeGet(env, path) {
   return { data: await res.json() };
 }
 
-function checkoutFailure(req, state, code, status) {
+async function checkoutFailure(req, state, code, status, env, props = {}) {
+  // Every checkout failure is recorded with its reason beside the visitor's own notice. Awaited:
+  // a floating write after the response is returned can be cut off before it lands.
+  if (env) await recordWorkerEvent(env, "checkout_error", "/pricing/", { state, code, ...props });
   return (req.headers.get("Accept") || "").includes("text/html")
     ? seeOther(`/pricing/?checkout=${state}`)
     : err(code, status);
@@ -375,6 +409,14 @@ async function handleCheckout(req, env, url) {
   if (env.ENVIRONMENT === "production" && env.SALES_ENABLED !== "1") return err("sales_disabled", 403);
 
   const user = await userFromSession(req, env);
+  // Every buy click is recorded before anything can bounce it — the sign-in detour, an error, or a
+  // tab the visitor closed — so the checkout path is measurable from the first click on.
+  await recordWorkerEvent(env, "checkout_requested", "/pricing/", {
+    tier,
+    interval: period,
+    trial,
+    signed_in: Boolean(user),
+  });
   if (!user) {
     if (!googleConnected(env)) {
       // Google sign-in is not configured yet: never hand a visitor raw JSON.
@@ -389,7 +431,7 @@ async function handleCheckout(req, env, url) {
   }
   // payment keys missing: send the buyer to a page that says so, never raw JSON
   if (!stripeKey(env)) return seeOther("/pricing/?checkout=checkoutUnavailable");
-  if (!(await rateLimit(env, "checkout", user.id, 10, 600))) return checkoutFailure(req, "checkoutBusy", "rate_limited", 429);
+  if (!(await rateLimit(env, "checkout", user.id, 10, 600))) return checkoutFailure(req, "checkoutBusy", "rate_limited", 429, env);
 
   // one open order per account; reuse an unexpired session for the same config
   const open = await env.DB.prepare(
@@ -413,7 +455,7 @@ async function handleCheckout(req, env, url) {
   params.set("client_reference_id", orderId);
   params.set("line_items[0][quantity]", "1");
   const priceId = env[`PRICE_${tier.toUpperCase()}_${period.toUpperCase()}`];
-  if (!priceId) return err("price_not_configured", 503);
+  if (!priceId) return checkoutFailure(req, "checkoutUnavailable", "price_not_configured", 503, env);
   params.set("line_items[0][price]", priceId);
   params.set("metadata[shipsite_project_id]", env.SHIPSITE_PROJECT_ID || "");
   params.set("subscription_data[metadata][shipsite_project_id]", env.SHIPSITE_PROJECT_ID || "");
@@ -423,7 +465,7 @@ async function handleCheckout(req, env, url) {
       .prepare("SELECT 1 FROM orders WHERE user_id=? AND status IN ('completed','paid') LIMIT 1")
       .bind(user.id)
       .first();
-    if (firstOrder) return checkoutFailure(req, "trialUsed", "trial_unavailable", 409);
+    if (firstOrder) return checkoutFailure(req, "trialUsed", "trial_unavailable", 409, env);
     params.set("subscription_data[trial_period_days]", "7");
   }
   const res = await stripe(env, "checkout/sessions", params);
@@ -431,9 +473,11 @@ async function handleCheckout(req, env, url) {
     // the payment provider refused or did not answer: keep the buyer-facing page,
     // but never swallow the cause — a configuration error must be visible in logs.
     console.error("checkout_session_failed", res.detail || "", res.message || "");
-    return seeOther("/pricing/?checkout=checkoutUnavailable");
+    return checkoutFailure(req, "checkoutUnavailable", "stripe_unavailable", 502, env, {
+      detail: String(res.detail || res.message || "").slice(0, 200),
+    });
   }
-  if (res.error) return checkoutFailure(req, "checkoutUnavailable", res.error, res.error === "stripe_not_connected" ? 503 : 502);
+  if (res.error) return checkoutFailure(req, "checkoutUnavailable", res.error, res.error === "stripe_not_connected" ? 503 : 502, env);
   const session = res.data;
   await env.DB.prepare(
     "INSERT INTO orders (id, user_id, tier, period, trial_requested, amount_cents, status, stripe_session, expires_at, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
@@ -777,7 +821,17 @@ async function handleContact(req, env) {
 // The site's own event record (owner-accounts.md, "Events"): one row per visit
 // and per key action, written by the browser's tracker and by this Worker.
 const EVENT_NAME_RE = /^[a-z][a-z0-9_]{1,39}$/;
-const RESERVED_EVENTS = ["login", "purchase", "refund", "checkout_started", "checkout_completed"];
+const RESERVED_EVENTS = [
+  "login",
+  "signin_started",
+  "signin_error",
+  "purchase",
+  "refund",
+  "checkout_requested",
+  "checkout_started",
+  "checkout_completed",
+  "checkout_error",
+];
 const hex16 = () => [...crypto.getRandomValues(new Uint8Array(8))].map((b) => b.toString(16).padStart(2, "0")).join("");
 
 function cleanProps(props) {
@@ -921,7 +975,7 @@ async function handleApi(req, env) {
     });
   }
   if (path === "/api/pay/checkout" && method === "GET") {
-    if (!(await rateLimit(env, "checkout-ip", ip(req), 10, 600))) return checkoutFailure(req, "checkoutBusy", "rate_limited", 429);
+    if (!(await rateLimit(env, "checkout-ip", ip(req), 10, 600))) return checkoutFailure(req, "checkoutBusy", "rate_limited", 429, env);
     return handleCheckout(req, env, url);
   }
   if (path === "/api/pay/return" && method === "GET") {
