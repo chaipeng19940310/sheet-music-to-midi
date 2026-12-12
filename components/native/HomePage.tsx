@@ -122,7 +122,7 @@ export default function HomePage() {
                   Studio $14.99/month · save $30.88 a year · <a href="/pricing/">compare all plans</a>
                 </p>
                 <p className="home-offer__free">
-                  <a className="ghost-btn" href="#converter">
+                  <a className="ghost-btn plan-buy-full" href="#converter">
                     {c.ctas?.[0]?.label ?? "Convert a page free"}
                   </a>
                 </p>

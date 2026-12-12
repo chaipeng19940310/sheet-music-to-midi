@@ -46,7 +46,7 @@
       { "cells": ["Pages per month", "No monthly limit", "60", "200"], "recordKey": "pages-per-month" },
       { "cells": ["Multi-page score in one MIDI file", "—", "Included", "Included"], "recordKey": "multi-page-score-in-one-midi-file" },
       { "cells": ["Separate practice files by part in one batch", "—", "—", "Included"], "recordKey": "separate-practice-files-by-part-in-one-batch" }
-    ], "lastCheckedAt": "2026-12-06T17:36:08.261Z" } },
+    ] } },
     { "id": "faq", "title": "Billing questions", "body": "Card payments are handled by Stripe." }
   ],
   "faq": [
@@ -56,13 +56,51 @@
     "answer": "Use the “Manage or cancel your subscription” button on this page, or “Manage subscription” in the site footer: either one signs you in with the account you bought your plan with and opens your billing portal, where you can stop the next renewal. Cancelling keeps your plan until the period you paid for ends, and the free converter stays available." },
     { "question": "Does cancelling give me a refund?", "answer": "Cancelling stops future renewals. See the [Refund Policy](/refund-policy/) for eligibility and how to request a refund." }
   ],
-  "schema": { "@context": "https://schema.org", "@graph": [
-    { "@type": "Product", "name": "Sheet Music to MIDI", "description": "Browser-based score conversion with multi-page subscription plans." },
-    { "@type": "FAQPage", "mainEntity": [
-      { "@type": "Question", "name": "What counts toward my page allowance?", "acceptedAnswer": { "@type": "Answer", "text": "Only successfully recognized pages count. Each selected PDF page or score image counts as one page when recognized successfully. Failed pages don’t count. Paid page allowances reset monthly, even with yearly billing." } },
-      { "@type": "Question", "name": "When will I be charged?", "acceptedAnswer": { "@type": "Answer", "text": "If you qualify for the trial, checkout shows the date of your first charge before you agree. Otherwise, your first payment is due at checkout. Subscriptions renew automatically on the chosen billing schedule under the Terms of Use." } },
-      { "@type": "Question", "name": "How do I cancel?", "acceptedAnswer": { "@type": "Answer", "text": "Use the Manage or cancel your subscription button on the pricing page, or the Manage subscription link in the site footer. Either one signs you in with the account you bought your plan with and opens your billing portal, where you can stop the next renewal. Cancelling keeps your plan until the period you paid for ends." } },
-      { "@type": "Question", "name": "Does cancelling give me a refund?", "acceptedAnswer": { "@type": "Answer", "text": "Cancelling stops future renewals. See the Refund Policy for eligibility and how to request a refund." } }
-    ] }
-  ] }
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Product",
+        "name": "Sheet Music to MIDI",
+        "description": "Browser-based score conversion with multi-page subscription plans."
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What counts toward my page allowance?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Only successfully recognized pages count. Each selected PDF page or score image counts as one page when recognized successfully. Failed pages don’t count. Paid page allowances reset monthly, even with yearly billing."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "When will I be charged?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "If you qualify for the trial, checkout shows the date of your first charge before you agree. Otherwise, your first payment is due at checkout. Subscriptions renew automatically on the chosen billing schedule under the Terms of Use."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I cancel?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Use the “Manage or cancel your subscription” button on this page, or “Manage subscription” in the site footer: either one signs you in with the account you bought your plan with and opens your billing portal, where you can stop the next renewal. Cancelling keeps your plan until the period you paid for ends, and the free converter stays available."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does cancelling give me a refund?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Cancelling stops future renewals. See the Refund Policy for eligibility and how to request a refund."
+            }
+          }
+        ]
+      }
+    ]
+  }
 }

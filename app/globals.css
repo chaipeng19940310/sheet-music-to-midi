@@ -62,14 +62,15 @@ a:hover { color: var(--accent-dark); }
 
 .skip-link {
   position: absolute;
-  left: -9999px;
+  left: 0;
   top: 0;
+  clip-path: inset(50%);
   background: var(--accent);
   color: #fff;
   padding: 10px 16px;
   z-index: 100;
 }
-.skip-link:focus { left: 12px; top: 12px; }
+.skip-link:focus { left: 12px; top: 12px; clip-path: none; }
 
 main { display: block; }
 
@@ -272,7 +273,7 @@ main { display: block; }
 }
 .btn-primary:hover, .primary-btn:hover { background: var(--accent-dark); color: #fff; }
 .btn-primary:active, .primary-btn:active { background: #082e27; }
-.btn-primary[aria-disabled="true"], .primary-btn[aria-disabled="true"] {
+.btn-primary[aria-disabled="true"] {
   background: #9dbdb1;
   border-color: #9dbdb1;
   color: #f2f7f4;
@@ -485,7 +486,7 @@ main { display: block; }
 /* ---------- Doc pages ---------- */
 .doc-head { padding: 48px 0 8px; }
 .doc-head p { max-width: min(76ch, 100%); text-wrap: balance; color: var(--muted); }
-.doc-body { display: grid; gap: 28px; padding-bottom: 24px; max-width: var(--reading-measure); }
+.doc-body { overflow-wrap: anywhere; display: grid; gap: 28px; padding-bottom: 24px; max-width: var(--reading-measure); }
 .doc-body h2 { font-size: var(--text-title); margin-bottom: 8px; }
 .doc-faq { max-width: var(--reading-measure); padding-bottom: 40px; }
 .doc-faq details {
