@@ -8,21 +8,19 @@ import siteConfig, { type SiteConfig } from "@/lib/site-config";
 type NavLink = { label: string; href: string };
 
 type Session =
-  | { status: "signed-out" }
+  | { status: "checking" | "signed-out" }
   | { status: "signed-in"; email: string };
 
-/* The header renders the signed-out state first and swaps to the visitor's
-   account once /api/auth/me answers, so a returning visitor never sees the
-   sign-in link while they are in fact signed in. A failed request leaves the
-   sign-in link in place and usable. */
 function useSession() {
-  const [session, setSession] = useState<Session>({ status: "signed-out" });
+  const [session, setSession] = useState<Session>({ status: "checking" });
   const [signingOut, setSigningOut] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
     let live = true;
+    let revision = 0;
     const readSession = () => {
+      const current = ++revision;
       fetch("/api/auth/me", {
         method: "GET",
         credentials: "include",
@@ -32,14 +30,14 @@ function useSession() {
       })
         .then((res) => (res.ok ? res.json() : null))
         .then((data: unknown) => {
-          if (!live) return;
+          if (!live || current !== revision) return;
           const user = (data as { user?: { email?: unknown } | null } | null)?.user;
           const email = typeof user?.email === "string" ? user.email : "";
           setSession(email ? { status: "signed-in", email } : { status: "signed-out" });
         })
         .catch(() => {
           /* A failed request leaves the signed-out state (and its working sign-in link). */
-          if (live) setSession({ status: "signed-out" });
+          if (live && current === revision) setSession({ status: "signed-out" });
         });
     };
     readSession();
@@ -47,7 +45,10 @@ function useSession() {
        on the way back from Google) must re-read the session too, or the header keeps the state it
        had before the visitor signed in. */
     const onPageShow = (event: PageTransitionEvent) => {
-      if (event.persisted) readSession();
+      if (event.persisted) {
+        setSession({ status: "checking" });
+        readSession();
+      }
     };
     window.addEventListener("pageshow", onPageShow);
     return () => {
@@ -94,7 +95,7 @@ function AccountControl({
         data-shipsite-account={session.email}
       >
         <span className="chrome-account" title={session.email}>
-          {session.email}
+          Signed in <span className="chrome-email">· {session.email}</span>
         </span>
         <button
           type="button"
@@ -112,9 +113,16 @@ function AccountControl({
       className={variant === "menu" ? "ghost-btn" : "ghost-btn chrome-login"}
       href="/api/auth/google/start"
       data-shipsite-google-login
-      onClick={onActivate}
+      onClick={(event) => {
+        if (session.status === "checking") {
+          event.preventDefault();
+          return;
+        }
+        onActivate?.();
+      }}
+      aria-disabled={session.status === "checking"}
     >
-      Sign in with Google
+      {session.status === "checking" ? "Checking sign-in…" : "Sign in with Google"}
     </a>
   );
 }

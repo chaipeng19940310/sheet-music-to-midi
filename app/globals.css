@@ -61,7 +61,7 @@ a:hover { color: var(--accent-dark); }
 :focus-visible { outline: 2px solid var(--accent-dark); outline-offset: 2px; }
 
 .skip-link {
-  position: absolute;
+  position: fixed;
   left: 0;
   top: 0;
   clip-path: inset(50%);
@@ -580,7 +580,7 @@ main { display: block; }
   /* The phone bar runs out of room first: tighten its gaps and cap the signed-in address so the
      brand still reads beside it and the email keeps a readable run instead of collapsing to "…". */
   .chrome-inner { gap: 10px; }
-  .chrome-account { max-width: 104px; }
+  .chrome-inner > .chrome-session .chrome-email { display: none; }
   .footer-groups { grid-template-columns: 1fr; gap: 20px; }
   h1 { font-size: 1.9rem; }
   .section { padding: 40px 0; }
