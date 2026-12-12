@@ -130,7 +130,7 @@ export default function PricingPage() {
       <SiteHeader config={config} />
       <main id="main">
         <Section id="plans" title={page.h1} lead={rich(page.heroText ?? "")} level={1}>
-            <CheckoutNotice signInOnly />
+            <CheckoutNotice />
             <PriceView where="pricing" />
             <BillingToggle monthly={monthlyGrid} yearly={yearlyGrid} />
             <BillingNotice />

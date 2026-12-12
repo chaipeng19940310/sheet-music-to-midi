@@ -350,6 +350,12 @@ async function stripeGet(env, path) {
   return { data: await res.json() };
 }
 
+function checkoutFailure(req, state, code, status) {
+  return (req.headers.get("Accept") || "").includes("text/html")
+    ? seeOther(`/pricing/?checkout=${state}`)
+    : err(code, status);
+}
+
 async function handleCheckout(req, env, url) {
   // accept both the contract query (tier/period/trial) and the page links (?plan=teacher-year)
   const q = url.searchParams;
@@ -382,8 +388,8 @@ async function handleCheckout(req, env, url) {
     return new Response(null, { status: 302, headers: { Location: `/api/auth/google/start?next=${encodeURIComponent(next)}`, "Cache-Control": "no-store" } });
   }
   // payment keys missing: send the buyer to a page that says so, never raw JSON
-  if (!stripeKey(env)) return seeOther("/pricing/?billing=unavailable");
-  if (!(await rateLimit(env, "checkout", user.id, 10, 600))) return err("rate_limited", 429);
+  if (!stripeKey(env)) return seeOther("/pricing/?checkout=checkoutUnavailable");
+  if (!(await rateLimit(env, "checkout", user.id, 10, 600))) return checkoutFailure(req, "checkoutBusy", "rate_limited", 429);
 
   // one open order per account; reuse an unexpired session for the same config
   const open = await env.DB.prepare(
@@ -392,7 +398,7 @@ async function handleCheckout(req, env, url) {
   if (open) {
     if (open.tier === tier && open.period === period && open.stripe_session && open.trial_requested === (trial ? 1 : 0)) {
       const existing = await stripeGet(env, `checkout/sessions/${open.stripe_session}`);
-      if (existing.error) return seeOther("/pricing/?billing=unavailable");
+      if (existing.error) return seeOther("/pricing/?checkout=checkoutUnavailable");
       if (existing.data.status === "complete") return seeOther(`/api/pay/return?session_id=${encodeURIComponent(open.stripe_session)}`);
       if (existing.data.status === "open" && existing.data.url) return seeOther(existing.data.url);
     }
@@ -417,7 +423,7 @@ async function handleCheckout(req, env, url) {
       .prepare("SELECT 1 FROM orders WHERE user_id=? AND status IN ('completed','paid') LIMIT 1")
       .bind(user.id)
       .first();
-    if (firstOrder) return err("trial_unavailable", 409);
+    if (firstOrder) return checkoutFailure(req, "trialUsed", "trial_unavailable", 409);
     params.set("subscription_data[trial_period_days]", "7");
   }
   const res = await stripe(env, "checkout/sessions", params);
@@ -425,9 +431,9 @@ async function handleCheckout(req, env, url) {
     // the payment provider refused or did not answer: keep the buyer-facing page,
     // but never swallow the cause — a configuration error must be visible in logs.
     console.error("checkout_session_failed", res.detail || "", res.message || "");
-    return seeOther("/pricing/?billing=unavailable");
+    return seeOther("/pricing/?checkout=checkoutUnavailable");
   }
-  if (res.error) return err(res.error, res.error === "stripe_not_connected" ? 503 : 502);
+  if (res.error) return checkoutFailure(req, "checkoutUnavailable", res.error, res.error === "stripe_not_connected" ? 503 : 502);
   const session = res.data;
   await env.DB.prepare(
     "INSERT INTO orders (id, user_id, tier, period, trial_requested, amount_cents, status, stripe_session, expires_at, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
@@ -915,7 +921,7 @@ async function handleApi(req, env) {
     });
   }
   if (path === "/api/pay/checkout" && method === "GET") {
-    if (!(await rateLimit(env, "checkout-ip", ip(req), 10, 600))) return err("rate_limited", 429);
+    if (!(await rateLimit(env, "checkout-ip", ip(req), 10, 600))) return checkoutFailure(req, "checkoutBusy", "rate_limited", 429);
     return handleCheckout(req, env, url);
   }
   if (path === "/api/pay/return" && method === "GET") {

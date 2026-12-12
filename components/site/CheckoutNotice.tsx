@@ -5,6 +5,9 @@ import { useEffect, useState } from "react";
 const NOTICES: Record<string, string> = {
   unavailable:
     "Signing in with Google isn't connected on this site yet, so checkout can't start. Please try again later or use the contact page to reach us.",
+  checkoutUnavailable: "Secure checkout could not open. Please try again or contact us if the problem continues.",
+  checkoutBusy: "Too many checkout attempts. Please wait a few minutes and try again.",
+  trialUsed: "This account has already started a Teacher trial. The free trial is only for new customers.",
   canceled:
     "Checkout was canceled — you have not been charged. You can pick a plan again any time.",
   error:
@@ -16,7 +19,9 @@ export default function CheckoutNotice({ signInOnly = false }: { signInOnly?: bo
 
   useEffect(() => {
     const param = new URLSearchParams(window.location.search);
-    const state = param.get("signin") ?? (!signInOnly && param.get("canceled") ? "canceled" : null);
+    const state = param.get("signin") ?? (!signInOnly
+      ? param.get("checkout") ?? (param.has("canceled") ? "canceled" : null)
+      : null);
     if (state && NOTICES[state]) setMessage(NOTICES[state]);
   }, [signInOnly]);
 

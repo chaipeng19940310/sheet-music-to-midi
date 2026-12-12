@@ -175,15 +175,47 @@ export async function parsePdfPages(buf: ArrayBuffer): Promise<RawPage[]> {
 
 // ---------- image raster path ----------
 
-async function parseImageHeads(file: Blob): Promise<{ width: number; height: number; heads: Head[]; segs: Seg[] }> {
-  const bmp = await createImageBitmap(file);
+async function decodeBitmap(file: Blob, signal?: AbortSignal): Promise<ImageBitmap> {
+  signal?.throwIfAborted();
+  const decoding = createImageBitmap(file);
+  let expired = false;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let abort: (() => void) | undefined;
+  try {
+    return await Promise.race([
+      decoding.then((bitmap) => {
+        if (expired) bitmap.close();
+        return bitmap;
+      }),
+      new Promise<never>((_, reject) => {
+        abort = () => { expired = true; reject(signal?.reason); };
+        signal?.addEventListener("abort", abort, { once: true });
+        timer = setTimeout(() => {
+          expired = true;
+          reject(new Error("This image took too long to open. Try a smaller PNG or JPEG."));
+        }, 8000);
+      }),
+    ]);
+  } finally {
+    clearTimeout(timer);
+    if (abort) signal?.removeEventListener("abort", abort);
+  }
+}
+
+async function parseImageHeads(file: Blob, signal?: AbortSignal): Promise<{ width: number; height: number; heads: Head[]; segs: Seg[] }> {
+  const bmp = await decodeBitmap(file, signal);
   const scale = Math.min(1, 1600 / bmp.width);
   const cw = Math.round(bmp.width * scale);
   const ch = Math.round(bmp.height * scale);
   const canvas = document.createElement("canvas");
   canvas.width = cw; canvas.height = ch;
   const ctx = canvas.getContext("2d")!;
-  ctx.drawImage(bmp, 0, 0, cw, ch);
+  try {
+    signal?.throwIfAborted();
+    ctx.drawImage(bmp, 0, 0, cw, ch);
+  } finally {
+    bmp.close();
+  }
   const data = ctx.getImageData(0, 0, cw, ch).data;
   const dark = new Uint8Array(cw * ch);
   let darkCount = 0;
@@ -353,7 +385,7 @@ export type RecognizeResult = { pages: PageScore[]; notice?: string };
 
 export async function recognizeScore(
   file: File,
-  opts: { pages: string; parts: number; clefs: string; beats: number; onStage?: (s: number, t: string) => void },
+  opts: { pages: string; parts: number; clefs: string; beats: number; onStage?: (s: number, t: string) => void; signal?: AbortSignal },
 ): Promise<RecognizeResult> {
   const clefs = opts.clefs.split(/[,+]/).map((s) => s.trim().toLowerCase()).filter(Boolean);
   const wantedPages = opts.pages.split(/[,-]/).flatMap((s) => {
@@ -403,7 +435,7 @@ export async function recognizeScore(
       });
     });
   } else {
-    const img = await parseImageHeads(file);
+    const img = await parseImageHeads(file, opts.signal);
     const stavesRaw = img.segs.map((s) => ({ yTop: s.y1, yBottom: s.y1, x0: s.x1, x1: s.x2 }));
     // group rows into staves of 5 from top (image y down)
     const rows = img.segs.map((s) => s.y1).sort((a, b) => a - b);
