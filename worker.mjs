@@ -199,19 +199,19 @@ async function handleGoogleCallback(req, env, url) {
   // The visitor gets here by navigating back from Google, so a failure has to land on a page of
   // the site with a readable message, never raw JSON in the browser tab.
   const wantsHtml = (req.headers.get("Accept") || "").includes("text/html");
+  let returnPath = "/pricing/";
   const fail = (code, status) =>
     wantsHtml
       ? new Response(null, {
           status: 303,
-          headers: { Location: "/checkout/?signin=error", "Cache-Control": "no-store" },
+          headers: { Location: `${returnPath}?signin=error`, "Cache-Control": "no-store" },
         })
       : err(code, status);
-  if (!googleConnected(env)) return err("google_auth_not_configured", 409);
+  if (!googleConnected(env)) return fail("google_auth_not_configured", 409);
   const state = url.searchParams.get("state");
   const code = url.searchParams.get("code");
   const providerError = url.searchParams.get("error");
-  if (providerError) return fail("login_denied", 403);
-  if (!state || !code) return fail("invalid_state", 400);
+  if (!state || (!code && !providerError)) return fail("invalid_state", 400);
   const stateHash = await sha256Hex(state);
   const challenge = await env.DB.prepare("SELECT * FROM auth_challenges WHERE state_hash=?").bind(stateHash).first();
   if (!challenge || challenge.expires_at < nowSec()) return fail("invalid_state", 400);
@@ -221,6 +221,8 @@ async function handleGoogleCallback(req, env, url) {
   if (browserCookie && challenge.browser_hash !== (await sha256Hex(browserCookie))) return fail("invalid_state", 403);
   const del = await env.DB.prepare("DELETE FROM auth_challenges WHERE state_hash=?").bind(stateHash).run();
   if (!del.meta.changes) return fail("invalid_state", 400);
+  if (challenge.next?.startsWith("/api/pay/checkout")) returnPath = "/checkout/";
+  if (providerError) return fail("login_denied", 403);
   let tokenRes;
   try {
     tokenRes = await fetch("https://oauth2.googleapis.com/token", {
@@ -274,6 +276,8 @@ async function handleGoogleCallback(req, env, url) {
     .bind(await sha256Hex(token), userId, "login", nowSec() + 2592000)
     .run();
   let dest = challenge.next || "/pricing/";
+  // A single-use OAuth challenge can reach this point only after its session was persisted.
+  await recordWorkerEvent(env, "login", returnPath, { method: "google" });
   const sep = dest.includes("?") ? "&" : "?";
   if (dest.startsWith("/api/pay/checkout")) dest += `${sep}signed_in=1`;
   return new Response(null, {
@@ -767,7 +771,7 @@ async function handleContact(req, env) {
 // The site's own event record (owner-accounts.md, "Events"): one row per visit
 // and per key action, written by the browser's tracker and by this Worker.
 const EVENT_NAME_RE = /^[a-z][a-z0-9_]{1,39}$/;
-const RESERVED_EVENTS = ["purchase", "refund", "checkout_started", "checkout_completed"];
+const RESERVED_EVENTS = ["login", "purchase", "refund", "checkout_started", "checkout_completed"];
 const hex16 = () => [...crypto.getRandomValues(new Uint8Array(8))].map((b) => b.toString(16).padStart(2, "0")).join("");
 
 function cleanProps(props) {
@@ -796,9 +800,8 @@ async function insertEvent(env, prefix, name, path, props) {
   return id;
 }
 
-// The Worker's own code writes the events a browser may not claim (purchase,
-// refund, checkout_started, checkout_completed); a failure there never breaks
-// the payment path it is attached to.
+// Verified auth and payment events are server-owned; an analytics failure
+// must not interrupt the underlying sign-in or payment.
 async function recordWorkerEvent(env, name, path, props) {
   try {
     await insertEvent(env, "evs_", name, path, props);

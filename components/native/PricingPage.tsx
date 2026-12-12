@@ -1,6 +1,7 @@
 import { Container, Section } from "@/components/Layout";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import BillingToggle from "@/components/site/BillingToggle";
+import CheckoutNotice from "@/components/site/CheckoutNotice";
 import BillingNotice from "@/components/site/BillingNotice";
 import OfferTerms from "@/components/site/OfferTerms";
 import RealResults from "@/components/site/RealResults";
@@ -129,6 +130,7 @@ export default function PricingPage() {
       <SiteHeader config={config} />
       <main id="main">
         <Section id="plans" title={page.h1} lead={rich(page.heroText ?? "")} level={1}>
+            <CheckoutNotice signInOnly />
             <PriceView where="pricing" />
             <BillingToggle monthly={monthlyGrid} yearly={yearlyGrid} />
             <BillingNotice />

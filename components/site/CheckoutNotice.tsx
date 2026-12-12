@@ -11,14 +11,14 @@ const NOTICES: Record<string, string> = {
     "Signing in with Google did not finish. Please try again — if it keeps failing, reach us on the contact page.",
 };
 
-export default function CheckoutNotice() {
+export default function CheckoutNotice({ signInOnly = false }: { signInOnly?: boolean }) {
   const [message, setMessage] = useState<string | null>(null);
 
   useEffect(() => {
     const param = new URLSearchParams(window.location.search);
-    const state = param.get("signin") ?? (param.get("canceled") ? "canceled" : null);
+    const state = param.get("signin") ?? (!signInOnly && param.get("canceled") ? "canceled" : null);
     if (state && NOTICES[state]) setMessage(NOTICES[state]);
-  }, []);
+  }, [signInOnly]);
 
   if (!message) return null;
   return (
