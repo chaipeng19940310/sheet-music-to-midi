@@ -304,16 +304,18 @@ export default function ScoreTool({ reason }: { reason?: string }) {
           </div>
         </details>
 
-        <button
-          type="button"
-          className="primary-btn"
-          data-testid="tool-primary"
-          data-jtbd-action="recognize-score"
-          aria-disabled={!ready}
-          onClick={() => { if (ready) void start(); else fileRef.current?.click(); }}
-        >
-          {ready ? readyLabel : notReadyLabel}
-        </button>
+        <div className="ss-action">
+          <button
+            type="button"
+            className="primary-btn"
+            data-testid="tool-primary"
+            data-jtbd-action="recognize-score"
+            aria-disabled={!ready}
+            onClick={() => { if (ready) void start(); else fileRef.current?.click(); }}
+          >
+            {ready ? readyLabel : notReadyLabel}
+          </button>
+        </div>
       </div>
 
       {phase === "working" && (

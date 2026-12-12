@@ -56,7 +56,7 @@ export default function DocPage({
                   <Inline text={s.body} />
                 </p>
                 {s.table && (
-                  <div className="compare-wrap">
+                  <div className="compare-wrap ss-scroll">
                     <table className="compare-table">
                       <thead>
                         <tr>

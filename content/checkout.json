@@ -46,7 +46,32 @@
   ],
   "schema": {
     "@context": "https://schema.org",
-    "@type": "WebPage",
-    "name": "Checkout"
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "name": "Checkout"
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Where do I manage my subscription after checkout?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Use the “Manage or cancel your subscription” button on the pricing page — it opens your billing portal, where you can review your subscription and cancel."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I ask for a refund?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "See the Refund Policy for the details to include when asking for a review of a charge."
+            }
+          }
+        ]
+      }
+    ]
   }
 }
