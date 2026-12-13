@@ -29,7 +29,7 @@ export default function ContactPage() {
                 {s.items.map((it) => (
                   <div key={it.title} className="card">
                     <h3>{it.title}</h3>
-                    <p>{it.body}</p>
+                    <p>{rich(it.body)}</p>
                   </div>
                 ))}
               </Cards>

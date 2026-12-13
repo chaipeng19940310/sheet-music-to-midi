@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from "react";
 import { content } from "@/lib/content";
-import { rich } from "@/components/site/Inline";
 
 type Option = { id: string; title: string; terms: string };
 
@@ -13,7 +12,7 @@ const OPTIONS: Option[] = [
   { id: "studio-year", title: "Studio (yearly)", terms: "$149 a year." },
 ];
 
-export default function CheckoutReview({ beforeBody }: { beforeBody: string }) {
+export default function CheckoutReview() {
   const [selected, setSelected] = useState("teacher");
   const chosen = useMemo(() => OPTIONS.find((o) => o.id === selected)!, [selected]);
 
@@ -39,7 +38,6 @@ export default function CheckoutReview({ beforeBody }: { beforeBody: string }) {
           ))}
         </fieldset>
         <span className="btn btn-disabled" aria-disabled="true">Checkout opens soon — {chosen.title} selected</span>
-        <p style={{ maxWidth: "68ch" }}>{rich(beforeBody)}</p>
       </div>
     </>
   );
