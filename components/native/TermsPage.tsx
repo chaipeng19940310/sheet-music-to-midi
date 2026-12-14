@@ -13,6 +13,7 @@ export default function TermsPage() {
       h1={c.h1}
       heroText={c.heroText}
       sections={c.sections}
+      tabulateFrom="subscription-billing-and-cancellation"
       faq={c.faq}
       closing={{ text: "Use scores you have permission to convert, then check the notes by ear.", href: "/#converter", label: "Convert a page" }}
     />
