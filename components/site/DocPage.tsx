@@ -26,15 +26,20 @@ export default function DocPage({
   sections,
   faq,
   closing,
+  tabulateFrom,
   children,
 }: {
   h1: string;
   heroText: string;
   sections: SectionT[];
   faq?: Faq[];
-  closing?: { text: string; href: string; label: string };
+  tabulateFrom?: string;
+  closing?: { flush?: boolean; text: string; href: string; label: string };
   children?: ReactNode;
 }) {
+  const firstTable = tabulateFrom ? sections.findIndex(s => s.id === tabulateFrom) : -1;
+  const prose = firstTable < 0 ? sections : sections.slice(0, firstTable);
+  const billing = sections[firstTable];
   return (
     <>
       <SiteHeader config={siteConfig} />
@@ -48,7 +53,7 @@ export default function DocPage({
           </div>
         </Container>
 
-        {sections.map((s) => (
+        {prose.map((s) => (
           <Fragment key={s.id}>
             <Section id={s.id} title={s.title}>
               <p>
@@ -96,6 +101,17 @@ export default function DocPage({
             )}
           </Fragment>
         ))}
+        {billing && (
+          <>
+            <Section id={billing.id} title={billing.title}>
+              <p><Inline text={billing.body} /></p>
+              <PolicyTable rows={billing.items ?? []} label={billing.title} />
+            </Section>
+            <Section>
+              <PolicyTable rows={sections.slice(firstTable + 1)} label={h1} />
+            </Section>
+          </>
+        )}
         {children && <Container>{children}</Container>}
         {faq && faq.length > 0 && (
           <Container>
@@ -105,9 +121,9 @@ export default function DocPage({
         )}
         {closing && (
           <Section band>
-            <div className="closing">
+            <div className={closing.flush ? "ss-stack" : "closing"}>
               <p>{closing.text}</p>
-              <a className="btn btn-primary" href={closing.href || "#"}>
+              <a className="btn btn-primary" style={closing.flush ? { alignSelf: "start" } : undefined} href={closing.href || "#"}>
                 {closing.label}
               </a>
             </div>
@@ -120,3 +136,20 @@ export default function DocPage({
 }
 
 export { rich };
+
+function PolicyTable({ rows, label }: { rows: { id?: string; title: string; body: string }[]; label: string }) {
+  return (
+    <div className="compare-wrap ss-scroll">
+      <table className="compare-table" aria-label={label}>
+        <tbody>
+          {rows.map(row => (
+            <tr id={row.id} key={row.title}>
+              <th scope="row">{row.title}</th>
+              <td><Inline text={row.body} /></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
