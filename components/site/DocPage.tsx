@@ -1,6 +1,6 @@
 import { siteConfig } from "@/lib/site-config";
-import type { ReactNode } from "react";
-import { Container, Section } from "@/components/Layout";
+import { Fragment, type ReactNode } from "react";
+import { Faq, Container, Section } from "@/components/Layout";
 import { SiteHeader, SiteFooter } from "./SiteChrome";
 import { Inline, rich } from "./Inline";
 
@@ -47,15 +47,24 @@ export default function DocPage({
             </p>
           </div>
         </Container>
-        <Container>
-          <div className="doc-body">
-            {sections.map((s) => (
-              <section key={s.id} id={s.id}>
-                <h2>{s.title}</h2>
-                <p>
-                  <Inline text={s.body} />
-                </p>
-                {s.table && (
+
+        {sections.map((s) => (
+          <Fragment key={s.id}>
+            <Section id={s.id} title={s.title}>
+              <p>
+                <Inline text={s.body} />
+              </p>
+              {(s.items ?? s.steps)?.map((it) => (
+                <div key={it.title} className="card" style={{ marginBottom: 12 }}>
+                  <h3>{it.title}</h3>
+                  <p>
+                    <Inline text={it.body} />
+                  </p>
+                </div>
+              ))}
+            </Section>
+            {s.table && (
+              <Section>
                   <div className="compare-wrap ss-scroll">
                     <table className="compare-table">
                       <thead>
@@ -83,33 +92,15 @@ export default function DocPage({
                       </p>
                     )}
                   </div>
-                )}
-                {(s.items ?? s.steps)?.map((it) => (
-                  <div key={it.title} className="card" style={{ marginBottom: 12 }}>
-                    <h3>{it.title}</h3>
-                    <p>
-                      <Inline text={it.body} />
-                    </p>
-                  </div>
-                ))}
-              </section>
-            ))}
-            {children}
-          </div>
-        </Container>
+              </Section>
+            )}
+          </Fragment>
+        ))}
+        {children && <Container>{children}</Container>}
         {faq && faq.length > 0 && (
           <Container>
-            <div className="doc-faq">
-              <h2>Questions</h2>
-              {faq.map((f) => (
-                <details key={f.question}>
-                  <summary>{f.question}</summary>
-                  <p>
-                    <Inline text={f.answer} />
-                  </p>
-                </details>
-              ))}
-            </div>
+            <h2>Questions</h2>
+            <Faq items={faq.map((f) => ({ question: f.question, answer: <Inline text={f.answer} /> }))} />
           </Container>
         )}
         {closing && (
