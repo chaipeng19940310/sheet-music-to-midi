@@ -1,6 +1,6 @@
 import { planCta } from "@/lib/plans";
 import { siteConfig } from "@/lib/site-config";
-import { Section, Cards, Closing } from "@/components/Layout";
+import { Container, Faq, Section, Cards, Closing } from "@/components/Layout";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import ScoreTool from "./ScoreTool";
 import PaidUse from "@/components/site/PaidUse";
@@ -59,6 +59,20 @@ const studioSavings = (12 * amount(studioMonthly) - amount(planCta("studio-year"
 
 function SectionBlock({ s, children }: { s: HomeSection; children?: ReactNode }) {
   const figure = FIGURES[s.id];
+  if (["photo-check", "photo-comparison", "photo-crop", "prepare", "verification", "limits", "export"].includes(s.id)) {
+    return (
+      <Container>
+      <details id={s.id} className="ss-faq-item">
+        <summary>{s.title}</summary>
+        <div className="ss-faq-answer">
+          <p>{rich(s.body)}</p>
+          {s.items && <SectionCards items={s.items} />}
+          {s.steps && <SectionCards items={s.steps} />}
+        </div>
+      </details>
+      </Container>
+    );
+  }
   return (
     <Section id={s.id} title={s.title} band>
       <div className={figure ? "section-split" : undefined}>
@@ -67,14 +81,7 @@ function SectionBlock({ s, children }: { s: HomeSection; children?: ReactNode })
           {s.items && <SectionCards items={s.items} />}
           {s.steps && <SectionCards items={s.steps} />}
           {s.faq && (
-            <div className="doc-faq">
-              {s.faq.map((qa) => (
-                <details key={qa.question}>
-                  <summary>{qa.question}</summary>
-                  <p>{rich(qa.answer)}</p>
-                </details>
-              ))}
-            </div>
+            <Faq items={s.faq.map((f) => ({ question: f.question, answer: rich(f.answer) }))} />
           )}
         </div>
         {figure && <SectionFigure figure={figure} />}
@@ -95,10 +102,8 @@ export default function HomePage() {
       <SiteHeader config={siteConfig} />
       <main id="main">
         <Section id="converter" title={c.h1} lead={c.heroText} level={1}>
-          <div className="tool-row">
-            <ScoreTool />
-            <LimitNotice />
-          </div>
+          <ScoreTool />
+          <LimitNotice />
           <PaidUse />
         </Section>
         {sections

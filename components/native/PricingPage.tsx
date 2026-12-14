@@ -1,4 +1,4 @@
-import { Container, Section } from "@/components/Layout";
+import { Faq, Container, Section } from "@/components/Layout";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import BillingToggle from "@/components/site/BillingToggle";
 import CheckoutNotice from "@/components/site/CheckoutNotice";
@@ -191,14 +191,7 @@ export default function PricingPage() {
         {faqSection ? (
           <Section id="faq" title={faqSection.title}>
               <p>{rich(faqSection.body)}</p>
-              <div className="doc-faq">
-                {(page.faq ?? []).map((f) => (
-                  <details key={f.question}>
-                    <summary>{f.question}</summary>
-                    <p>{rich(f.answer)}</p>
-                  </details>
-                ))}
-              </div>
+              <Faq items={(page.faq ?? []).map((f) => ({ question: f.question, answer: rich(f.answer) }))} />
           </Section>
         ) : null}
       </main>

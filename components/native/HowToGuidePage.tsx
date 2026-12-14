@@ -1,4 +1,4 @@
-import { Section, Cards } from "@/components/Layout";
+import { Faq, Section, Cards } from "@/components/Layout";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import { siteConfig } from "@/lib/site-config";
 import { content } from "@/lib/content";
@@ -61,14 +61,7 @@ export default function HowToGuidePage() {
         ))}
         {faq.length ? (
           <Section id="faq" title="Questions">
-            <div className="doc-faq">
-              {faq.map((f) => (
-                <details key={f.question}>
-                  <summary>{f.question}</summary>
-                  <p>{rich(f.answer)}</p>
-                </details>
-              ))}
-            </div>
+            <Faq items={faq.map((f) => ({ question: f.question, answer: rich(f.answer) }))} />
           </Section>
         ) : null}
         <Section id="next" title="Where to go next">

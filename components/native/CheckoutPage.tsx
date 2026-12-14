@@ -1,5 +1,5 @@
 import { siteConfig } from "@/lib/site-config";
-import { Section } from "@/components/Layout";
+import { Faq, Section } from "@/components/Layout";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import CheckoutReview from "@/components/site/CheckoutReview";
 import CheckoutNotice from "@/components/site/CheckoutNotice";
@@ -32,14 +32,7 @@ export default function CheckoutPage() {
           )}
         </Section>
         <Section id="faq" title="Questions" band>
-          <div className="doc-faq">
-            {c.faq.map((f) => (
-              <details key={f.question}>
-                <summary>{f.question}</summary>
-                <p>{rich(f.answer)}</p>
-              </details>
-            ))}
-          </div>
+          <Faq items={c.faq.map((f) => ({ question: f.question, answer: rich(f.answer) }))} />
         </Section>
       </main>
       <SiteFooter config={siteConfig} />
