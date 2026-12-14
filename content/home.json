@@ -19,7 +19,7 @@
     {
       "id": "examples",
       "title": "The sample page, read for real",
-      "body": "See what you get when you convert sheet music to MIDI. The original page and its captured recognition output are shown together, so you can check each measure before listening. This example uses the same image as “Try the sample score.” To convert PDF sheet music to MIDI, choose a printed PDF in the converter above; JPEG and PNG work there too. Here’s a worked example of what a piano teacher would check when turning a printed exercise into a rehearsal file."
+      "body": "When you convert sheet music to MIDI, the converter reads the printed notation to extract each note’s pitch and duration. On this page it found eight notes across two measures. The result below is unedited. Follow the printed score as you listen, then run the sample in the converter to check the music measure by measure."
     },
     {
       "id": "photo-check",
