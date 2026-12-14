@@ -1,3 +1,4 @@
+import { planCta } from "@/lib/plans";
 import { siteConfig } from "@/lib/site-config";
 import { Section, Cards, Closing } from "@/components/Layout";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
@@ -52,12 +53,16 @@ function SectionFigure({ figure }: { figure: Figure }) {
   );
 }
 
+const studioMonthly = planCta("studio").label;
+const amount = (label: string) => Number(label.match(/\$([\d.]+)/)?.[1]);
+const studioSavings = (12 * amount(studioMonthly) - amount(planCta("studio-year").label)).toFixed(2);
+
 function SectionBlock({ s, children }: { s: HomeSection; children?: ReactNode }) {
   const figure = FIGURES[s.id];
   return (
     <Section id={s.id} title={s.title} band>
       <div className={figure ? "section-split" : undefined}>
-        <div className="section-copy">
+        <div className="section-copy ss-flow">
           <p>{rich(s.body)}</p>
           {s.items && <SectionCards items={s.items} />}
           {s.steps && <SectionCards items={s.steps} />}
@@ -111,15 +116,15 @@ export default function HomePage() {
             action={
               <div className="home-offer">
                 <PlanBuy
-                  label="Start Teacher free for 7 days, then $7.99/month"
-                  href="/api/pay/checkout?plan=teacher&trial=1"
+                  label={planCta("teacher").label}
+                  href={planCta("teacher").href}
                   product="teacher"
                   primary
                   moment="home"
                   where="home"
                 />
                 <p className="home-offer__compare">
-                  Studio $14.99/month · save $30.88 a year · <a href="/pricing/">compare all plans</a>
+                  {studioMonthly} · save ${studioSavings} a year · <a href="/pricing/">compare all plans</a>
                 </p>
                 <p className="home-offer__free">
                   <a className="ghost-btn plan-buy-full" href="#converter">
