@@ -22,6 +22,31 @@
       "body": "See what you get when you convert sheet music to MIDI. The original page and its captured recognition output are shown together, so you can check each measure before listening. This example uses the same image as “Try the sample score.” To convert PDF sheet music to MIDI, choose a printed PDF in the converter above; JPEG and PNG work there too. Here’s a worked example of what a piano teacher would check when turning a printed exercise into a rehearsal file."
     },
     {
+      "id": "photo-check",
+      "title": "Can you use this photo?",
+      "body": "Before converting an image to MIDI, zoom in on the smallest notes in your JPEG or PNG. Check the corners as well as the center. Can you trace all five staff lines, see the gaps between adjacent noteheads and tell a sharp from a natural? If so, try the photo. Keep the clef and both ends of every staff in view."
+    },
+    {
+      "id": "photo-comparison",
+      "title": "The same two measures, photographed twice",
+      "body": "Try this with your own printed score. Pick two measures with a rest or a change in pitch. Take one photo from your reading position and another directly above the flat page in even light. Keep the same music in both frames.",
+      "items": [
+        {
+          "title": "Measure 1 · Pitch",
+          "body": "Convert each photo separately. Compare the first and last pitches with the print. Listen for the direction of the melody, then check each note against its line or space."
+        },
+        {
+          "title": "Measure 2 · Rhythm",
+          "body": "Count the beats as you listen. Does the next note start on the right beat after a rest or a held note? Write down any corrections each photo needs before switching files."
+        }
+      ]
+    },
+    {
+      "id": "photo-crop",
+      "title": "Crop the original or retake the shot?",
+      "body": "Crop if the music is sharp but the desk or a facing page fills the frame. Leave a little white space around the outermost marks. Retake if glare hides a note, the staff bends into the binding or a barline is cut off. Cropping can’t restore missing detail. To convert your [sheet music photo to MIDI](#converter), choose the JPEG or PNG above and select Convert to MIDI. Recognition runs in your browser. Listen, check each measure against the print, review the pitches and download the MIDI file."
+    },
+    {
       "id": "prepare",
       "title": "Prepare a readable page",
       "body": "PDF previews help you identify the right page before recognition. The underlying [PDF rendering documentation](https://mozilla.github.io/pdf.js/) explains how a PDF page can be drawn in a browser (read December 6, 2026).",

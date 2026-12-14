@@ -1,5 +1,6 @@
 "use client";
 
+import { planCta } from "@/lib/plans";
 import { useEffect, useRef } from "react";
 import { track } from "@/lib/site-events";
 import OfferTerms from "./OfferTerms";
@@ -32,8 +33,8 @@ export default function ResultOffer() {
         The trial is for new customers only.
       </p>
       <PlanBuy
-        label="Start Teacher free for 7 days, then $7.99/month"
-        href="/api/pay/checkout?plan=teacher&trial=1"
+        label={planCta("teacher").label}
+        href={planCta("teacher").href}
         product="teacher"
         primary
         fullWidth
