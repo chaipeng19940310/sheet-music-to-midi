@@ -451,7 +451,22 @@ async function handleCheckout(req, env, url) {
   const params = new URLSearchParams();
   params.set("mode", "subscription");
   params.set("success_url", `${url.origin}/api/pay/return?session_id={CHECKOUT_SESSION_ID}`);
-  params.set("cancel_url", `${url.origin}/checkout/?canceled=1`);
+  // A buyer who abandons checkout goes back to the page they pressed buy on, with their
+  // plan still selected and the page's try-again line (ShipsitePlanAction reads plan=).
+  const ref = req.headers.get("referer");
+  let cancelPath = "/pricing/";
+  if (ref) {
+    try {
+      const r = new URL(ref);
+      if (r.origin === url.origin && r.pathname.startsWith("/") && !r.pathname.startsWith("//")) cancelPath = r.pathname;
+    } catch {}
+  }
+  const planId = plan || `${tier}-${period === "year" ? "year" : "month"}`;
+  params.set("cancel_url", `${url.origin}${cancelPath}?checkout=canceled&plan=${encodeURIComponent(planId)}`);
+  // Let Stripe recover an expired session itself, and keep Apple Pay / Google Pay / Link
+  // available: never pin payment_method_types. consent_collection.promotions is refused
+  // for this account ("not available in your country"), so it is never sent.
+  params.set("after_expiration[recovery][enabled]", "true");
   params.set("client_reference_id", orderId);
   params.set("line_items[0][quantity]", "1");
   const priceId = env[`PRICE_${tier.toUpperCase()}_${period.toUpperCase()}`];
@@ -508,7 +523,12 @@ async function handleReturn(req, env, url) {
   if (order.user_id !== owner) return err("order_not_found", 404);
   if (session.client_reference_id !== order.id) return err("order_not_found", 404);
   if (session.status !== "complete") {
-    return new Response(null, { status: 303, headers: { Location: "/checkout/?canceled=1" } });
+    // Back to the plans, with the plan the order was for still selected by the retry hint.
+    const backPlan = `${order.tier}-${order.period === "year" ? "year" : "month"}`;
+    return new Response(null, {
+      status: 303,
+      headers: { Location: `/pricing/?checkout=canceled&plan=${encodeURIComponent(backPlan)}`, "Cache-Control": "no-store" },
+    });
   }
   if (order.status === "open") {
     await env.DB
