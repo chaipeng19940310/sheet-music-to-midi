@@ -492,6 +492,40 @@ async function handleCheckout(req, env, url) {
   return new Response(null, { status: 303, headers: { Location: session.url, "Cache-Control": "no-store" } });
 }
 
+// The verified return and the signed webhook can arrive in either order.
+// Claim a session once and commit its grant with the receipt, or retry all three.
+async function completeCheckout(env, order, session, eventId) {
+  if (order.status !== "open" || !session.customer || !session.subscription ||
+      !["paid", "no_payment_required"].includes(session.payment_status)) return;
+  const key = `checkout:${session.id}`;
+  const t0 = nowSec();
+  const period = order.trial_requested ? 604800 : order.period === "year" ? 31536000 : 2592000;
+  const receipt = id => env.DB.prepare("INSERT INTO pay_event_receipts (event_id, applied_at) VALUES (?,?)").bind(id, t0);
+  try {
+    await env.DB.batch([
+      receipt(key),
+      ...(eventId ? [receipt(eventId)] : []),
+      env.DB.prepare("UPDATE orders SET status='completed', stripe_customer=?, stripe_subscription=? WHERE id=?")
+        .bind(session.customer, session.subscription, order.id),
+      env.DB.prepare(`INSERT INTO plans (user_id, stripe_customer, stripe_subscription, tier, period, status, anchor_at, valid_from, valid_until, cancel_at_end, version)
+               VALUES (?,?,?,?,?,?,?,?,?,?,1)
+               ON CONFLICT(user_id) DO UPDATE SET stripe_customer=excluded.stripe_customer, stripe_subscription=excluded.stripe_subscription,
+                 tier=excluded.tier, period=excluded.period, status=excluded.status, anchor_at=excluded.anchor_at,
+                 valid_from=excluded.valid_from, valid_until=excluded.valid_until, cancel_at_end=0, version=plans.version+1`)
+        .bind(order.user_id, session.customer, session.subscription, order.tier, order.period,
+          order.trial_requested ? "trialing" : "active", t0, t0, t0 + period, 0),
+    ]);
+  } catch (error) {
+    if (await env.DB.prepare("SELECT 1 FROM pay_event_receipts WHERE event_id=?").bind(key).first()) return;
+    throw error;
+  }
+  await recordWorkerEvent(env, "purchase", "/checkout/", {
+    plan: `${order.tier}-${order.period}`, tier: order.tier, interval: order.period,
+    amount_usd: Number(session.amount_total ?? order.amount_cents ?? 0) / 100,
+    location: "checkout_return",
+  });
+}
+
 async function handleReturn(req, env, url) {
   const sessionId = url.searchParams.get("session_id") || "";
   if (!/^cs_(test|live)_[A-Za-z0-9]+$/.test(sessionId)) return err("invalid_session", 400);
@@ -510,12 +544,7 @@ async function handleReturn(req, env, url) {
   if (session.status !== "complete") {
     return new Response(null, { status: 303, headers: { Location: "/checkout/?canceled=1" } });
   }
-  if (order.status === "open") {
-    await env.DB
-      .prepare("UPDATE orders SET status='completed', stripe_customer=?, stripe_subscription=? WHERE id=?")
-      .bind(session.customer, session.subscription, order.id)
-      .run();
-  }
+  await completeCheckout(env, order, session);
   const buyerToken = randToken(32);
   await env.DB.prepare("INSERT INTO sessions (token_hash, user_id, kind, expires_at) VALUES (?,?,?,?)")
     .bind(await sha256Hex(buyerToken), order.user_id, "buyer", nowSec() + 2592000)
@@ -561,35 +590,9 @@ async function handleWebhook(req, env) {
     await fn();
   };
   try {
-    if (event.type === "checkout.session.completed" && obj.status === "complete") {
+    if (["checkout.session.completed", "checkout.session.async_payment_succeeded"].includes(event.type) && obj.status === "complete") {
       const order = await env.DB.prepare("SELECT * FROM orders WHERE stripe_session=?").bind(obj.id).first();
-      if (order && order.status === "open") {
-        await apply(async () => {
-          await env.DB.prepare("UPDATE orders SET status='completed', stripe_customer=?, stripe_subscription=? WHERE id=?")
-            .bind(customerId, subscriptionId, order.id).run();
-          const t0 = nowSec();
-          const period = order.period === "year" ? 31536000 : 2592000;
-          await env.DB
-            .prepare(
-              `INSERT INTO plans (user_id, stripe_customer, stripe_subscription, tier, period, status, anchor_at, valid_from, valid_until, cancel_at_end, version)
-               VALUES (?,?,?,?,?,?,?,?,?,?,1)
-               ON CONFLICT(user_id) DO UPDATE SET stripe_customer=excluded.stripe_customer, stripe_subscription=excluded.stripe_subscription,
-                 tier=excluded.tier, period=excluded.period, status=excluded.status, anchor_at=excluded.anchor_at,
-                 valid_from=excluded.valid_from, valid_until=excluded.valid_until, cancel_at_end=0, version=plans.version+1`,
-            )
-            .bind(order.user_id, customerId, subscriptionId, order.tier, order.period,
-              order.trial_requested ? "trialing" : "active", t0, t0, t0 + period, 0);
-          // The trial is limited to a first purchase by the orders lookup, so no extra column is
-          // written here: the live users table has no trial_used_at and that UPDATE threw.
-          await recordWorkerEvent(env, "purchase", "/checkout/", {
-            plan: `${order.tier}-${order.period === "year" ? "year" : "month"}`,
-            tier: order.tier,
-            interval: order.period,
-            amount_usd: Number(obj.amount_total ?? order.amount_cents ?? 0) / 100,
-            location: "checkout_return",
-          });
-        });
-      }
+      if (order) await completeCheckout(env, order, obj, event.id);
     } else if (event.type === "charge.refunded") {
       await apply(() =>
         env.DB.prepare("UPDATE plans SET status='canceled', cancel_at_end=1, version=version+1 WHERE stripe_customer=?").bind(customerId).run(),
