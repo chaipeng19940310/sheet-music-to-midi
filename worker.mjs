@@ -384,7 +384,17 @@ async function stripeGet(env, path) {
 async function checkoutFailure(req, state, code, status, env, props = {}) {
   // Every checkout failure is recorded with its reason beside the visitor's own notice. Awaited:
   // a floating write after the response is returned can be cut off before it lands.
-  if (env) await recordWorkerEvent(env, "checkout_error", "/pricing/", { state, code, ...props });
+  // The signed-in buyer's identity rides along when there is one (empty when not),
+  // so "who abandoned payment" is verifiable on the error path too.
+  let user = null;
+  if (env && env.DB) {
+    try { user = await userFromSession(req, env); } catch { user = null; }
+  }
+  if (env) await recordWorkerEvent(env, "checkout_error", "/pricing/", {
+    state, code, ...props,
+    buyer_email: user?.email || "",
+    buyer_id: user?.id || "",
+  });
   return (req.headers.get("Accept") || "").includes("text/html")
     ? seeOther(`/pricing/?checkout=${state}`)
     : err(code, status);
@@ -416,6 +426,10 @@ async function handleCheckout(req, env, url) {
     interval: period,
     trial,
     signed_in: Boolean(user),
+    // the signed-in buyer's identity, so a click can later be tied to a person;
+    // empty (never a guess) when the visitor is not signed in
+    buyer_email: user?.email || "",
+    buyer_id: user?.id || "",
   });
   if (!user) {
     if (!googleConnected(env)) {
@@ -480,14 +494,16 @@ async function handleCheckout(req, env, url) {
   if (res.error) return checkoutFailure(req, "checkoutUnavailable", res.error, res.error === "stripe_not_connected" ? 503 : 502, env);
   const session = res.data;
   await env.DB.prepare(
-    "INSERT INTO orders (id, user_id, tier, period, trial_requested, amount_cents, status, stripe_session, expires_at, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
-  ).bind(orderId, user.id, tier, period, trial ? 1 : 0, amount, "open", session.id, nowSec() + 86400, nowSec()).run();
+    "INSERT INTO orders (id, user_id, tier, period, trial_requested, amount_cents, status, stripe_session, expires_at, created_at, buyer_email) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+  ).bind(orderId, user.id, tier, period, trial ? 1 : 0, amount, "open", session.id, nowSec() + 86400, nowSec(), user.email).run();
   await recordWorkerEvent(env, "checkout_started", "/checkout/", {
     plan: plan || `${tier}-${period === "year" ? "year" : "month"}`,
     tier,
     interval: period,
     amount_usd: amount / 100,
     location: env.ENVIRONMENT === "production" ? "live" : "test",
+    buyer_email: user.email,
+    buyer_id: user.id,
   });
   return new Response(null, { status: 303, headers: { Location: session.url, "Cache-Control": "no-store" } });
 }
@@ -523,6 +539,8 @@ async function completeCheckout(env, order, session, eventId) {
     plan: `${order.tier}-${order.period}`, tier: order.tier, interval: order.period,
     amount_usd: Number(session.amount_total ?? order.amount_cents ?? 0) / 100,
     location: "checkout_return",
+    buyer_email: order.buyer_email || "",
+    buyer_id: order.user_id,
   });
 }
 
@@ -939,6 +957,71 @@ async function handleResults(env) {
   });
 }
 
+// ---------- Win-back reminder: one gated path, nothing beside it ----------
+// The owner's rule: a win-back reminder may be sent AT MOST ONCE, and only for one
+// specific checkout record that has (1) a real expiry that has actually passed,
+// (2) a verified buyer — the identity came from a signed-in session and matches the
+// record's own buyer_email — and (3) that buyer's explicit consent. No scheduled
+// job and no aggregate count ("3 checkout clicks") ever contacts anyone: every
+// send must come through winbackGate(), which names the reason it refuses.
+async function winbackGate(env, order, user) {
+  if (!user) return "sign_in_required";
+  if (!order) return "order_not_found";
+  if (order.user_id !== user.id) return "not_buyer";
+  if (!order.buyer_email || order.buyer_email !== user.email) return "buyer_unverified";
+  if (!order.expires_at || ["completed", "refunded"].includes(order.status)) return "no_real_expiry";
+  if (order.expires_at > nowSec()) return "checkout_still_open";
+  if (!order.winback_consent) return "no_buyer_consent";
+  if (order.winback_reminded_at) return "already_reminded";
+  if (!winbackDeliveryChannel(env)) return "no_delivery_channel";
+  return null;
+}
+
+// The site has no email channel today, so the gate always refuses with
+// no_delivery_channel and nothing reaches a buyer. When the owner adds one,
+// return a truthy descriptor here — the dispatch below is the only send point,
+// never a path around the gate.
+function winbackDeliveryChannel() {
+  return null;
+}
+
+async function handleWinbackConsent(req, env) {
+  const user = await userFromSession(req, env);
+  if (!user) return err("sign_in_required", 401);
+  const body = await req.json().catch(() => ({}));
+  const consent = body.consent === true;
+  await env.DB.prepare(
+    "UPDATE orders SET winback_consent=? WHERE user_id=? AND buyer_email=? AND status IN ('open','abandoned')",
+  ).bind(consent ? 1 : 0, user.id, user.email).run();
+  await recordWorkerEvent(env, consent ? "winback_consent" : "winback_consent_withdrawn", "/pricing/", {
+    buyer_email: user.email, buyer_id: user.id,
+  });
+  return json({ ok: true, consent });
+}
+
+async function handleWinbackRemind(req, env) {
+  const user = await userFromSession(req, env);
+  if (!user) return err("sign_in_required", 401);
+  const body = await req.json().catch(() => ({}));
+  const orderId = String(body.order_id || "");
+  const order = orderId
+    ? await env.DB.prepare("SELECT * FROM orders WHERE id=?").bind(orderId).first()
+    : null;
+  const blocked = await winbackGate(env, order, user);
+  if (blocked) {
+    await recordWorkerEvent(env, "winback_blocked", "/pricing/", { code: blocked, buyer_email: user.email });
+    return err(blocked, blocked === "no_delivery_channel" ? 503 : 403);
+  }
+  // Single dispatch point, reached only when every gate above passed.
+  // The stamp claims the one send; the claim and the event record it together.
+  await env.DB.prepare("UPDATE orders SET winback_reminded_at=? WHERE id=? AND winback_reminded_at IS NULL")
+    .bind(nowSec(), order.id).run();
+  await recordWorkerEvent(env, "winback_reminder", "/pricing/", {
+    order_id: order.id, buyer_email: order.buyer_email, buyer_id: order.user_id,
+  });
+  return json({ ok: true, sent: true, once: true });
+}
+
 // ---------- API router ----------
 async function handleApi(req, env) {
   const url = new URL(req.url);
@@ -989,6 +1072,16 @@ async function handleApi(req, env) {
   }
   if (path === "/api/pay/plan" && method === "GET") {
     return handlePlan(req, env);
+  }
+  if (path === "/api/pay/winback/consent" && method === "POST") {
+    if (!sameOrigin(req)) return err("invalid_origin", 403);
+    if (!(await rateLimit(env, "wconsent", ip(req), 10, 600))) return err("rate_limited", 429);
+    return handleWinbackConsent(req, env);
+  }
+  if (path === "/api/pay/winback/remind" && method === "POST") {
+    if (!sameOrigin(req)) return err("invalid_origin", 403);
+    if (!(await rateLimit(env, "wremind", ip(req), 10, 600))) return err("rate_limited", 429);
+    return handleWinbackRemind(req, env);
   }
   if (path === "/api/pay/portal" && method === "GET") {
     return handlePortal(req, env, url);
