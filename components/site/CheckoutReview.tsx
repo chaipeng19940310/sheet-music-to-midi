@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { content } from "@/lib/content";
+import PlanBuy from "@/components/site/PlanBuy";
 
 type Option = { id: string; title: string; terms: string };
 
@@ -37,7 +38,13 @@ export default function CheckoutReview() {
             </label>
           ))}
         </fieldset>
-        <span className="btn btn-disabled" aria-disabled="true">Checkout opens soon — {chosen.title} selected</span>
+        <PlanBuy
+          label={`Continue to checkout — ${chosen.title}`}
+          product={selected}
+          moment="checkout"
+          where="checkout"
+          fullWidth
+        />
       </div>
     </>
   );

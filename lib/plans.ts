@@ -26,12 +26,9 @@ export function planCell(recordKey: string, column: string): string {
 }
 
 export function planCta(product: string): Cta {
-  return (
-    ctas.find((c) => c.product === product) ?? {
-      label: "",
-      href: `/api/pay/checkout?plan=${product}`,
-    }
-  );
+  const cta = ctas.find(c => c.product === product && c.action === "checkout");
+  if (!cta) throw new Error(`Unknown checkout product: ${product}`);
+  return cta;
 }
 
 /** "1" → "1 page", "10" → "10 pages"; anything that is not a count stays empty. */
