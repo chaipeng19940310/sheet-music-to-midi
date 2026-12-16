@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { content } from "@/lib/content";
 import PlanBuy from "@/components/site/PlanBuy";
+import { planCta } from "@/lib/plans";
 
 type Option = { id: string; title: string; terms: string };
 
@@ -39,6 +40,7 @@ export default function CheckoutReview() {
           ))}
         </fieldset>
         <PlanBuy
+          href={planCta(selected).href}
           label={`Continue to checkout — ${chosen.title}`}
           product={selected}
           moment="checkout"
