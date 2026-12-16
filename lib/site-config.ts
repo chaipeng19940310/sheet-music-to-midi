@@ -17,7 +17,7 @@ export const siteRoutes: Route[] = [
   { path: "/pricing/", key: "pricing" },
   { path: "/privacy/", key: "privacy" },
   { path: "/terms/", key: "terms" },
-  { path: "/refund-policy/", key: "refund_policy" },
+  ...configJson.routes.filter(r => r.contentKey === "refund_policy").map(r => ({ path: r.path, key: r.contentKey })),
   { path: "/contact/", key: "contact" },
   { path: "/checkout/", key: "checkout" },
   {
