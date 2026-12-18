@@ -43,7 +43,7 @@ export default function DocPage({
   return (
     <>
       <SiteHeader config={siteConfig} />
-      <main id="main">
+      <main id="main" className="prose-page">
         <Container>
           <div className="doc-head">
             <h1>{h1}</h1>
