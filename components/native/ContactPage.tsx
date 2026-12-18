@@ -1,5 +1,5 @@
 import { siteConfig } from "@/lib/site-config";
-import { Section, Cards } from "@/components/Layout";
+import { Section } from "@/components/Layout";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import ContactForm from "@/components/site/ContactForm";
 import { content } from "@/lib/content";
@@ -17,7 +17,7 @@ export default function ContactPage() {
   return (
     <>
       <SiteHeader config={siteConfig} />
-      <main id="main">
+      <main id="main" className="prose-page">
         <Section id="recognition" title={c.h1} lead={rich(c.heroText)} level={1}>
           <ContactForm />
         </Section>
@@ -25,14 +25,16 @@ export default function ContactPage() {
           <Section key={s.id} id={s.id} title={s.title} band>
             <p>{rich(s.body)}</p>
             {s.items && (
-              <Cards>
-                {s.items.map((it) => (
-                  <div key={it.title} className="card">
-                    <h3>{it.title}</h3>
-                    <p>{rich(it.body)}</p>
-                  </div>
-                ))}
-              </Cards>
+              <div className="ss-set">
+                <div className="ss-cards" data-columns="1">
+                  {s.items.map((it) => (
+                    <div key={it.title} className="card">
+                      <h3>{it.title}</h3>
+                      <p>{rich(it.body)}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
             )}
           </Section>
         ))}
