@@ -1,6 +1,6 @@
 import { planCta } from "@/lib/plans";
 import { siteConfig } from "@/lib/site-config";
-import { Container, Faq, Section, Cards, Closing } from "@/components/Layout";
+import { Faq, Section, Closing } from "@/components/Layout";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import ScoreTool from "./ScoreTool";
 import PaidUse from "@/components/site/PaidUse";
@@ -33,14 +33,14 @@ const FIGURES: Record<string, Figure> = {
 
 function SectionCards({ items }: { items: { title: string; body: string }[] }) {
   return (
-    <Cards>
+    <div className="ss-stack">
       {items.map((it) => (
-        <div key={it.title} className="card">
+        <div key={it.title} className="card ss-flow">
           <h3>{it.title}</h3>
           <p>{rich(it.body)}</p>
         </div>
       ))}
-    </Cards>
+    </div>
   );
 }
 
@@ -59,22 +59,8 @@ const studioSavings = (12 * amount(studioMonthly) - amount(planCta("studio-year"
 
 function SectionBlock({ s, children }: { s: HomeSection; children?: ReactNode }) {
   const figure = FIGURES[s.id];
-  if (["photo-check", "photo-comparison", "photo-crop", "prepare", "verification", "limits", "export"].includes(s.id)) {
-    return (
-      <Container>
-      <details id={s.id} className="ss-faq-item">
-        <summary>{s.title}</summary>
-        <div className="ss-faq-answer">
-          <p>{rich(s.body)}</p>
-          {s.items && <SectionCards items={s.items} />}
-          {s.steps && <SectionCards items={s.steps} />}
-        </div>
-      </details>
-      </Container>
-    );
-  }
   return (
-    <Section id={s.id} title={s.title} band>
+    <Section id={s.id} title={s.title}>
       <div className={figure ? "section-split" : undefined}>
         <div className="section-copy ss-flow">
           <p>{rich(s.body)}</p>
@@ -95,6 +81,7 @@ export default function HomePage() {
   const c = content();
   const sections = c.sections as HomeSection[];
   const byId = (id: string) => sections.find((s) => s.id === id);
+  const checks = ["photo-check", "photo-comparison", "photo-crop", "prepare", "verification", "limits", "export"];
   const returnSection = byId("return");
 
   return (
@@ -108,7 +95,22 @@ export default function HomePage() {
         </Section>
         {sections
           .filter((s) => s.id !== "return")
-          .map((s) => (
+          .map((s) => checks.includes(s.id) ? (s.id === checks[0] && (
+            <Section key={s.id}>
+              <div>
+                {sections.filter((item) => checks.includes(item.id)).map((item) => (
+                  <details key={item.id} id={item.id} className="ss-faq-item">
+                    <summary>{item.title}</summary>
+                    <div className="ss-faq-answer">
+                      <p>{rich(item.body)}</p>
+                      {item.items && <SectionCards items={item.items} />}
+                      {item.steps && <SectionCards items={item.steps} />}
+                    </div>
+                  </details>
+                ))}
+              </div>
+            </Section>
+          )) : (
             <SectionBlock key={s.id} s={s}>
               {s.id === "examples" ? <SampleRun /> : undefined}
             </SectionBlock>

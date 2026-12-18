@@ -6,6 +6,9 @@ import SampleRunButton from "./SampleRunButton";
 export default function SampleRun() {
   const notes = recognition.measures.reduce((total, measure) => total + measure.notes.length, 0);
 
+  const repeated = recognition.measures.every(({ notes }) =>
+    JSON.stringify(notes) === JSON.stringify(recognition.measures[0].notes));
+
   return (
     <div className="sample-run ss-stack">
       <div className="ss-switcher sample-comparison">
@@ -17,9 +20,9 @@ export default function SampleRun() {
         <div className="ss-stack">
           <h3>Recognition output</h3>
           <p className="sample-status">{notes} notes in {recognition.measures.length} measures, captured before any edits.</p>
-          {recognition.measures.map((measure) => (
+          {(repeated ? recognition.measures.slice(0, 1) : recognition.measures).map((measure) => (
             <div className="sample-measure" key={measure.number}>
-              <h4 className="sample-measure__title">Measure {measure.number}</h4>
+              <h4 className="sample-measure__title">{repeated ? `Measures ${recognition.measures.map(m => m.number).join(" and ")}` : `Measure ${measure.number}`}</h4>
               <p className="sample-measure__notes">
                 {measure.notes.map((note, index) => (
                   <span className="sample-note" key={index}>

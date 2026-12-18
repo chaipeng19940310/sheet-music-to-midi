@@ -64,13 +64,13 @@ a:hover { color: var(--accent-dark); }
   position: fixed;
   left: 0;
   top: 0;
-  clip-path: inset(50%);
+  transform: translateY(-150%);
   background: var(--accent);
   color: #fff;
   padding: 10px 16px;
   z-index: 100;
 }
-.skip-link:focus { left: 12px; top: 12px; clip-path: none; }
+.skip-link:focus { left: 12px; top: 12px; transform: none; }
 
 main { display: block; }
 
@@ -545,7 +545,7 @@ main { display: block; }
   text-align: left;
   font-size: 0.95rem;
 }
-.compare-table thead th { background: var(--secondary); }
+.compare-table thead th { white-space: nowrap; background: var(--secondary); }
 .billing-toggle { display: inline-flex; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; margin-bottom: 22px; }
 .billing-toggle button {
   border: none;

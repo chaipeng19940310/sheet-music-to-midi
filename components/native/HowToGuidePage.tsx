@@ -1,3 +1,4 @@
+import FaqSchema from "@/components/site/FaqSchema";
 import { Faq, Section, Cards } from "@/components/Layout";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import { siteConfig } from "@/lib/site-config";
@@ -45,7 +46,7 @@ export default function HowToGuidePage() {
           ) : null}
         </Section>
         {sections.map((s) => (
-          <Section key={s.id} id={s.id} title={s.title} band={Boolean(s.items?.length)}>
+          <Section key={s.id} id={s.id} title={s.title}>
             <p>{rich(s.body)}</p>
             {s.items?.length ? (
               <Cards>
@@ -61,7 +62,8 @@ export default function HowToGuidePage() {
         ))}
         {faq.length ? (
           <Section id="faq" title="Questions">
-            <Faq items={faq.map((f) => ({ question: f.question, answer: rich(f.answer) }))} />
+            <FaqSchema items={faq} />
+              <Faq items={faq.map((f) => ({ question: f.question, answer: rich(f.answer) }))} />
           </Section>
         ) : null}
         <Section id="next" title="Where to go next">
