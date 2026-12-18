@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { recognizeScore, scoreToMidi, beatsToLabel, pitchName } from "@/lib/score-engine";
 import type { PageScore, NoteEvent } from "@/lib/score-engine";
 import { ui } from "@/lib/ui-strings";
+import { freeAllowance } from "@/lib/plans";
 import { track } from "@/lib/site-events";
 import { cropModel, groupMeasures } from "@/lib/score-view";
 import { SAMPLE_RUN_EVENT, SAMPLE_SRC } from "@/lib/sample";
@@ -263,6 +264,7 @@ export default function ScoreTool({ reason }: { reason?: string }) {
           <span aria-hidden="true" className="drop-glyph">♪</span>
           <span className="drop-text">{hasFile ? fileName : ui.dropLabel}</span>
           <span className="drop-hint">{ui.dropHint}</span>
+          <span className="drop-hint">{freeAllowance.perProject} free per project</span>
           <input
             ref={fileRef}
             type="file"
