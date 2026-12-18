@@ -44,10 +44,6 @@ export default function LimitNotice() {
 
   // Both lines below are the plan contract's own numbers (content/pricing.json
   // through lib/plans.ts): nothing here is typed by hand.
-  const offer = teacherAllowance.price
-    ? `${teacherAllowance.trialDays ? `${teacherAllowance.trialDays} days free for new customers, then ` : ""}${teacherAllowance.price}`
-    : "";
-
   return (
     <aside className="limit-notice" ref={ref} data-testid="limit-notice" data-paywall="limit">
       <p className="limit-notice__title">What it costs</p>
@@ -61,9 +57,8 @@ export default function LimitNotice() {
       </p>
       <p>
         <strong>Teacher: {teacherAllowance.pagesLine}.</strong>{" "}
-        {offer
-          ? `${offer} — a multi-page score stays in one MIDI file.`
-          : "A multi-page score stays in one MIDI file; the plans page has the current price."}
+        {teacherAllowance.trialDays ? `${teacherAllowance.trialDays} days free for new customers — ` : null}
+        a multi-page score stays in one MIDI file.
       </p>
       <p className="limit-notice__link">
         <a href="/pricing/">Compare the plans and allowances</a>

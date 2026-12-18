@@ -135,6 +135,21 @@
       ]
     },
     {
+      "id": "project",
+      "title": "Keep a score together",
+      "body": "Preparing a longer assignment? Sheet Music to MIDI keeps the music together across page turns on [multi-page plans](/pricing/). New to the workflow? [Follow the five-step guide](/how-to-convert-sheet-music-to-midi/) from a clean page to a file you can play.",
+      "items": [
+        {
+          "title": "Private rehearsal material",
+          "body": "For details about score files and subscription data, read [how your files are handled](/privacy/)."
+        },
+        {
+          "title": "Permission to convert",
+          "body": "Use a score you have the right to convert. See the [Terms of Use](/terms/) before preparing or sharing a practice file from someone else’s edition."
+        }
+      ]
+    },
+    {
       "id": "faq",
       "title": "Questions before you convert",
       "body": "The short answers to what people ask before they hand a page over: what the converter can read, what to do when a note comes out wrong, and what the downloaded file contains.",
@@ -162,21 +177,6 @@
         {
           "question": "What exactly do I download?",
           "answer": "A standard MIDI file (.mid) that you import into notation software or a DAW — MuseScore, Sibelius, Logic or GarageBand, for example. It holds the notes you just heard, not a recording, so assign an instrument in your software if the imported track is silent."
-        }
-      ]
-    },
-    {
-      "id": "project",
-      "title": "Keep a score together",
-      "body": "Preparing a longer assignment? Sheet Music to MIDI keeps the music together across page turns on [multi-page plans](/pricing/). New to the workflow? [Follow the five-step guide](/how-to-convert-sheet-music-to-midi/) from a clean page to a file you can play.",
-      "items": [
-        {
-          "title": "Private rehearsal material",
-          "body": "For details about score files and subscription data, read [how your files are handled](/privacy/)."
-        },
-        {
-          "title": "Permission to convert",
-          "body": "Use a score you have the right to convert. See the [Terms of Use](/terms/) before preparing or sharing a practice file from someone else’s edition."
         }
       ]
     },

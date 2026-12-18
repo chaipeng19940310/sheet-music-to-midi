@@ -28,9 +28,16 @@ type GuidePage = {
  * The how-to guide: the approved walkthrough, one Section per step in the site's own components.
  * Its working steps read in the 80ch column with the page's index beside them; the step's points are the site's cards.
  */
+const guideFigures: Record<string, [string, string]> = {
+  "prepare-the-page": ["/images/flat-score.jpg", "A flat score with straight staff lines"],
+  "check-before-export": ["/sample-score.png", "Original two-bar score for checking the pitches before export"],
+  "where-reading-fails": ["/images/bound-score.jpg", "Bound sheet music with notation near the fold"],
+};
+
 export default function HowToGuidePage() {
   const page = content("how-to-convert-sheet-music-to-midi") as unknown as GuidePage;
   const sections = page.sections ?? [];
+  const example = sections.find(s => s.id === "what-you-actually-get")?.items?.[2];
   const primary = (page.ctas ?? []).find((cta) => cta.primary) ?? page.ctas?.[0];
   const faq = page.faq ?? [];
 
@@ -47,10 +54,17 @@ export default function HowToGuidePage() {
         </Section>
         {sections.map((s) => (
           <Section key={s.id} id={s.id} title={s.title}>
-            <p>{rich(s.body)}</p>
+            {guideFigures[s.id] ? (
+              <div className="section-split">
+                <div className="ss-flow"><div className="doc-faq"><p>{rich(s.body)}</p></div></div>
+                <figure className="section-figure">
+                  <img src={guideFigures[s.id][0]} alt={guideFigures[s.id][1]} loading="lazy" />
+                </figure>
+              </div>
+            ) : <div className="doc-faq"><p>{rich(s.body)}</p></div>}
             {s.items?.length ? (
               <Cards>
-                {s.items.map((item) => (
+                {s.items.filter(item => item !== example).map((item) => (
                   <div key={item.title} className="card">
                     <h3>{item.title}</h3>
                     <p>{rich(item.body)}</p>
@@ -58,6 +72,17 @@ export default function HowToGuidePage() {
                 ))}
               </Cards>
             ) : null}
+            {s.id === "what-you-actually-get" && example && (
+              <div className="section-split">
+                <div className="ss-flow">
+                  <h3>{example.title}</h3>
+                  <ol>{example.body.split(/ (?=Before editing|Bar 1:|Choose Download MIDI)/).map(step => <li key={step}>{rich(step)}</li>)}</ol>
+                </div>
+                <figure className="section-figure">
+                  <img src="/sample-roll.svg" alt="Piano roll with two identical descending groups of four one-beat notes" />
+                </figure>
+              </div>
+            )}
           </Section>
         ))}
         {faq.length ? (
