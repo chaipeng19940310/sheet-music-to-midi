@@ -1,5 +1,5 @@
 import { siteConfig } from "@/lib/site-config";
-import { Fragment, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { Faq, Container, Section } from "@/components/Layout";
 import { SiteHeader, SiteFooter } from "./SiteChrome";
 import { Inline, rich } from "./Inline";
@@ -54,8 +54,7 @@ export default function DocPage({
         </Container>
 
         {prose.map((s) => (
-          <Fragment key={s.id}>
-            <Section id={s.id} title={s.title}>
+          <Section key={s.id} id={s.id} title={s.title}>
               <p>
                 <Inline text={s.body} />
               </p>
@@ -67,9 +66,7 @@ export default function DocPage({
                   </p>
                 </div>
               ))}
-            </Section>
             {s.table && (
-              <Section>
                   <div className="compare-wrap ss-scroll">
                     <table className="compare-table">
                       <thead>
@@ -97,17 +94,14 @@ export default function DocPage({
                       </p>
                     )}
                   </div>
-              </Section>
             )}
-          </Fragment>
+          </Section>
         ))}
         {billing && (
           <>
             <Section id={billing.id} title={billing.title}>
               <p><Inline text={billing.body} /></p>
               <PolicyTable rows={billing.items ?? []} label={billing.title} />
-            </Section>
-            <Section>
               <PolicyTable rows={sections.slice(firstTable + 1)} label={h1} />
             </Section>
           </>
@@ -120,7 +114,7 @@ export default function DocPage({
           </Container>
         )}
         {closing && (
-          <Section band>
+          <Section>
             <div className={closing.flush ? "ss-stack" : "closing"}>
               <p>{closing.text}</p>
               <a className="btn btn-primary" style={closing.flush ? { alignSelf: "start" } : undefined} href={closing.href || "#"}>

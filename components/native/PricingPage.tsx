@@ -1,3 +1,4 @@
+import FaqSchema from "@/components/site/FaqSchema";
 import { Faq, Container, Section } from "@/components/Layout";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import BillingToggle from "@/components/site/BillingToggle";
@@ -191,6 +192,7 @@ export default function PricingPage() {
         {faqSection ? (
           <Section id="faq" title={faqSection.title}>
               <p>{rich(faqSection.body)}</p>
+              <FaqSchema items={page.faq ?? []} />
               <Faq items={(page.faq ?? []).map((f) => ({ question: f.question, answer: rich(f.answer) }))} />
           </Section>
         ) : null}
