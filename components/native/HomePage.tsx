@@ -63,7 +63,7 @@ function SectionBlock({ s, children }: { s: HomeSection; children?: ReactNode })
     <Section id={s.id} title={s.title}>
       <div className={figure ? "section-split" : undefined}>
         <div className="section-copy ss-flow">
-          <p>{rich(s.body)}</p>
+          <div className="doc-faq"><p>{rich(s.body)}</p></div>
           {s.items && <SectionCards items={s.items} />}
           {s.steps && <SectionCards items={s.steps} />}
           {s.faq && (
@@ -97,6 +97,7 @@ export default function HomePage() {
           .filter((s) => s.id !== "return")
           .map((s) => checks.includes(s.id) ? (s.id === checks[0] && (
             <Section key={s.id}>
+              <div className="section-split">
               <div>
                 {sections.filter((item) => checks.includes(item.id)).map((item) => (
                   <details key={item.id} id={item.id} className="ss-faq-item">
@@ -108,6 +109,10 @@ export default function HomePage() {
                     </div>
                   </details>
                 ))}
+              </div>
+              <figure className="section-figure">
+                <img src="/images/flat-score.jpg" alt="A flat score ready for a straight-on photo" loading="lazy" />
+              </figure>
               </div>
             </Section>
           )) : (

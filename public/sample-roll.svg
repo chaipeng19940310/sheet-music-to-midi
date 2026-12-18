@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 428 164">
+ <rect width="428" height="164" rx="10" fill="#f3f6f4"/>
+ <path stroke="#cddad6" d="M44 10V154M90 10V154M136 10V154M182 10V154M274 10V154M320 10V154M366 10V154M412 10V154M44 31H412M44 75H412M44 119H412"/>
+ <path stroke="#526760" d="M228 10V154"/>
+ <g font-family="sans-serif" font-size="14" fill="#21453e"><text x="12" y="25">B5</text><text x="12" y="69">A5</text><text x="12" y="113">G5</text><text x="12" y="157">F5</text></g>
+ <g fill="#12675d"><g id="bar"><rect x="45" y="12" width="44" height="17" rx="3"/><rect x="91" y="56" width="44" height="17" rx="3"/><rect x="137" y="100" width="44" height="17" rx="3"/><rect x="183" y="144" width="44" height="17" rx="3"/></g><use href="#bar" x="184"/></g>
+</svg>
