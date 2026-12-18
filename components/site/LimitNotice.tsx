@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { requestSampleRun } from "@/lib/sample";
 import { freeAllowance, teacherAllowance } from "@/lib/plans";
 import { track } from "@/lib/site-events";
 
@@ -51,7 +52,12 @@ export default function LimitNotice() {
     <aside className="limit-notice" ref={ref} data-testid="limit-notice" data-paywall="limit">
       <p className="limit-notice__title">What it costs</p>
       <p>
-        <strong>Free: {freeAllowance.pagesLine}.</strong> Hear it, correct it and download the MIDI with no account.
+        The free plan includes {freeAllowance.pagesLine}. Hear it, correct it and download the MIDI with no account.
+      </p>
+      <p>
+        <button type="button" className="primary-btn" onClick={requestSampleRun}>
+          Try the sample sheet free
+        </button>
       </p>
       <p>
         <strong>Teacher: {teacherAllowance.pagesLine}.</strong>{" "}
