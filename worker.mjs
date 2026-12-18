@@ -355,7 +355,7 @@ async function buyerFromCookie(req, env) {
 // ---------- Stripe ----------
 const stripeKey = (env) => {
   if (env.ENVIRONMENT === "production") return env.PAYMENT_SECRET_KEY || null;
-  return env.PAYMENT_TEST_SECRET_KEY || env.PAYMENT_SECRET_KEY || null;
+  return env.PAYMENT_TEST_SECRET_KEY || null;
 };
 async function stripe(env, path, params) {
   const key = stripeKey(env);
@@ -825,6 +825,9 @@ async function handleContact(req, env) {
 // and per key action, written by the browser's tracker and by this Worker.
 const EVENT_NAME_RE = /^[a-z][a-z0-9_]{1,39}$/;
 const RESERVED_EVENTS = [
+  // Recognition and MIDI export are local. Neither browser completion events
+  // nor client-reported page counts prove delivery or a job's reserved access.
+  "trial_task",
   "login",
   "signin_started",
   "signin_error",
