@@ -355,7 +355,7 @@ async function buyerFromCookie(req, env) {
 // ---------- Stripe ----------
 const stripeKey = (env) => {
   if (env.ENVIRONMENT === "production") return env.PAYMENT_SECRET_KEY || null;
-  return env.PAYMENT_TEST_SECRET_KEY || env.PAYMENT_SECRET_KEY || null;
+  return env.PAYMENT_TEST_SECRET_KEY || null;
 };
 async function stripe(env, path, params) {
   const key = stripeKey(env);
