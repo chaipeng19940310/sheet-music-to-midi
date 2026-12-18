@@ -1,3 +1,5 @@
+import analyticsConfig from "./lib/site-config.json" with { type: "json" };
+const checkoutAnalytics = analyticsConfig.runtimePrivacy?.analytics !== "none";
 // Sheet Music to MIDI — site Worker: static pages + /api routes (auth, pay, usage, contact).
 
 const IS_DEV_HOST = (h) => {
@@ -117,7 +119,7 @@ async function handleGoogleStart(req, env, url) {
   }
   // Every sign-in request is recorded here, where it really starts (owner: record every sign-in
   // request): a visitor who never comes back leaves the request itself, not just a bounce.
-  await recordWorkerEvent(env, "signin_started", next, {
+  await recordWorkerEvent(env, "signin_started", backPath, {
     method: "google",
     from: next.startsWith("/api/pay/checkout") ? "checkout" : "page",
   });
@@ -381,13 +383,20 @@ async function stripeGet(env, path) {
   return { data: await res.json() };
 }
 
-async function checkoutFailure(req, state, code, status, env, props = {}) {
+async function checkoutFailure(req, state, code, status, env) {
   // Every checkout failure is recorded with its reason beside the visitor's own notice. Awaited:
   // a floating write after the response is returned can be cut off before it lands.
-  if (env) await recordWorkerEvent(env, "checkout_error", "/pricing/", { state, code, ...props });
+  if (env) await recordWorkerEvent(env, "checkout_error", "/pricing/", { reason: code === "stripe_unavailable" ? "timeout_or_network" : "other", ...checkoutFlags(req, env) });
   return (req.headers.get("Accept") || "").includes("text/html")
     ? seeOther(`/pricing/?checkout=${state}`)
     : err(code, status);
+}
+
+function checkoutFlags(req, env) {
+  return {
+    ...(req.headers.has("x-shipsite-probe") ? { probe: 1 } : {}),
+    ...(env.ENVIRONMENT !== "production" ? { test: true } : {}),
+  };
 }
 
 async function handleCheckout(req, env, url) {
@@ -404,20 +413,44 @@ async function handleCheckout(req, env, url) {
       period = m[2] ? "year" : "month";
     }
   }
-  if (!TIER_PRICE[tier] || (period !== "month" && period !== "year")) return err("invalid_offer", 400);
-  if (trial && !(tier === "teacher" && period === "month")) return err("invalid_offer", 400);
+  if (!Object.hasOwn(TIER_PRICE, tier) || (period !== "month" && period !== "year")) {
+    await recordWorkerEvent(env, "checkout_error", "/pricing/", { reason: "invalid_plan", ...checkoutFlags(req, env) });
+    return err("invalid_offer", 400);
+  }
+  if (trial && !(tier === "teacher" && period === "month")) {
+    await recordWorkerEvent(env, "checkout_error", "/pricing/", { reason: "invalid_plan", ...checkoutFlags(req, env) });
+    return err("invalid_offer", 400);
+  }
   if (env.ENVIRONMENT === "production" && env.SALES_ENABLED !== "1") return err("sales_disabled", 403);
 
   const user = await userFromSession(req, env);
+  const planId = period === "year" ? `${tier}-year` : tier;
+  const tags = new URLSearchParams();
+  if (checkoutAnalytics) {
+    for (const key of ["offer", "variant", "moment", "sfr"]) {
+      const value = q.get(key);
+      if (!value || !/^[a-z0-9][a-z0-9_.-]{0,39}$/.test(value)) continue;
+      if (key === "moment" && !["wait", "limit", "result", "export", "return", "page"].includes(value)) continue;
+      if (key === "sfr" && !/^[a-f0-9]{16}$/.test(value)) continue;
+      tags.set(key, value);
+    }
+  }
+  const attribution = {
+    plan_id: planId, offer_id: tags.get("offer") || planId,
+    variant: tags.get("variant") ?? undefined, moment: tags.get("moment") ?? undefined,
+    ref: tags.get("sfr") ?? undefined, page_ref: tags.get("sfr") ?? undefined,
+    ...checkoutFlags(req, env),
+  };
   // Every buy click is recorded before anything can bounce it — the sign-in detour, an error, or a
   // tab the visitor closed — so the checkout path is measurable from the first click on.
   await recordWorkerEvent(env, "checkout_requested", "/pricing/", {
     tier,
     interval: period,
     trial,
-    signed_in: Boolean(user),
+    ...attribution,
   });
   if (!user) {
+    await recordWorkerEvent(env, "checkout_login_required", "/pricing/", attribution);
     if (!googleConnected(env)) {
       // Google sign-in is not configured yet: never hand a visitor raw JSON.
       // Send them to the checkout page, which explains the state in plain words.
@@ -426,7 +459,7 @@ async function handleCheckout(req, env, url) {
         headers: { Location: "/checkout/?signin=unavailable", "Cache-Control": "no-store" },
       });
     }
-    const next = `/api/pay/checkout?tier=${tier}&period=${period}${trial ? "&trial=1" : ""}`;
+    const next = `/api/pay/checkout?tier=${tier}&period=${period}${trial ? "&trial=1" : ""}${tags.size ? `&${tags}` : ""}`;
     return new Response(null, { status: 302, headers: { Location: `/api/auth/google/start?next=${encodeURIComponent(next)}`, "Cache-Control": "no-store" } });
   }
   // payment keys missing: send the buyer to a page that says so, never raw JSON
@@ -468,26 +501,31 @@ async function handleCheckout(req, env, url) {
     if (firstOrder) return checkoutFailure(req, "trialUsed", "trial_unavailable", 409, env);
     params.set("subscription_data[trial_period_days]", "7");
   }
+  if (checkoutAnalytics) {
+    for (const [key, value] of Object.entries({ plan: planId, offer: attribution.offer_id, variant: attribution.variant, moment: attribution.moment, ref: attribution.ref })) {
+      if (value) params.set(`metadata[shipsite_${key}]`, value);
+    }
+  }
   const res = await stripe(env, "checkout/sessions", params);
   if (res.error === "stripe_unavailable") {
-    // the payment provider refused or did not answer: keep the buyer-facing page,
-    // but never swallow the cause — a configuration error must be visible in logs.
-    console.error("checkout_session_failed", res.detail || "", res.message || "");
-    return checkoutFailure(req, "checkoutUnavailable", "stripe_unavailable", 502, env, {
-      detail: String(res.detail || res.message || "").slice(0, 200),
-    });
+    return checkoutFailure(req, "checkoutUnavailable", "stripe_unavailable", 502, env);
   }
   if (res.error) return checkoutFailure(req, "checkoutUnavailable", res.error, res.error === "stripe_not_connected" ? 503 : 502, env);
   const session = res.data;
+  if (!session?.id || typeof session.url !== "string" || !URL.canParse(session.url) || new URL(session.url).protocol !== "https:") {
+    return checkoutFailure(req, "checkoutUnavailable", "invalid_checkout", 502, env);
+  }
   await env.DB.prepare(
     "INSERT INTO orders (id, user_id, tier, period, trial_requested, amount_cents, status, stripe_session, expires_at, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
   ).bind(orderId, user.id, tier, period, trial ? 1 : 0, amount, "open", session.id, nowSec() + 86400, nowSec()).run();
   await recordWorkerEvent(env, "checkout_started", "/checkout/", {
-    plan: plan || `${tier}-${period === "year" ? "year" : "month"}`,
+    ...attribution,
+    order_id: session.id,
+    provider: "stripe",
     tier,
     interval: period,
     amount_usd: amount / 100,
-    location: env.ENVIRONMENT === "production" ? "live" : "test",
+    ...checkoutFlags(req, env),
   });
   return new Response(null, { status: 303, headers: { Location: session.url, "Cache-Control": "no-store" } });
 }
@@ -834,6 +872,7 @@ const RESERVED_EVENTS = [
   "purchase",
   "refund",
   "checkout_requested",
+  "checkout_login_required",
   "checkout_started",
   "checkout_completed",
   "checkout_error",
@@ -853,8 +892,9 @@ function cleanProps(props) {
 }
 
 async function insertEvent(env, prefix, name, path, props) {
-  const id = prefix + hex16();
-  await env.DB.prepare("INSERT INTO shipsite_events (id, name, path, props, occurred_at) VALUES (?,?,?,?,?)")
+  // The existing primary key makes a repeated start for one order an atomic no-op.
+  const id = prefix + (name === "checkout_started" ? (await sha256Hex(`checkout_started:${props.order_id}`)).slice(0,16) : hex16());
+  await env.DB.prepare("INSERT OR IGNORE INTO shipsite_events (id, name, path, props, occurred_at) VALUES (?,?,?,?,?)")
     .bind(
       id,
       name,
@@ -869,7 +909,12 @@ async function insertEvent(env, prefix, name, path, props) {
 // Verified auth and payment events are server-owned; an analytics failure
 // must not interrupt the underlying sign-in or payment.
 async function recordWorkerEvent(env, name, path, props) {
+  if (!checkoutAnalytics && name.startsWith("checkout_")) return;
   try {
+    if (name === "checkout_started") {
+      const digest = await crypto.subtle.digest("SHA-256", enc.encode(props.order_id));
+      props = { ...props, order_id: b64url(digest) };
+    }
     await insertEvent(env, "evs_", name, path, props);
   } catch {
     /* best effort */
