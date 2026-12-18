@@ -14,10 +14,10 @@
   --max-width: 1160px;
   --radius: 10px;
   /* One reading measure and one type scale for the whole site: titles read as
-     titles and body text keeps a 45-90 character line. */
+     titles and body text keeps a 45-75 character line. */
   --text-display: clamp(2.6rem, 1.95rem + 2.6vw, 3.5rem);
   --text-title: clamp(1.85rem, 1.55rem + 1.05vw, 2.3rem);
-  --reading-measure: 66ch;
+  --reading-measure: 56ch;
 }
 
 * { box-sizing: border-box; }
