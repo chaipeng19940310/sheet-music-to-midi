@@ -17,7 +17,7 @@
      titles and body text keeps a 45-75 character line. */
   --text-display: clamp(2.6rem, 1.95rem + 2.6vw, 3.5rem);
   --text-title: clamp(1.85rem, 1.55rem + 1.05vw, 2.3rem);
-  --reading-measure: 56ch;
+  --reading-measure: 54ch;
 }
 
 * { box-sizing: border-box; }
@@ -546,6 +546,10 @@ main { display: block; }
   font-size: 0.95rem;
 }
 .compare-table thead th { white-space: nowrap; background: var(--secondary); }
+/* Doc-page policy tables carry prose: keep body cells to the shared reading measure */
+.prose-page .compare-table { width: auto; max-inline-size: 100%; }
+.prose-page .compare-table td { width: 54ch; }
+@media (max-width: 760px) { .prose-page .compare-table td { width: auto; } }
 .billing-toggle { display: inline-flex; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; margin-bottom: 22px; }
 .billing-toggle button {
   border: none;
