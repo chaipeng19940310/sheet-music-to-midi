@@ -333,6 +333,13 @@ main { display: block; }
 }
 .plan-cta-soon:hover { background: transparent; border-color: var(--line); }
 
+/* ---------- FAQ hairlines off (post-launch design-tell: the faq rows separate with
+   space, not rules; lines stay only for real tables and form fields). The kit's
+   :where() defaults in app/frame.css lose to any rule of the site's own. */
+.ss-faq.ss-faq { border-block-start: none; gap: var(--space-xs-s); }
+.ss-faq-item { border-block-end: none; }
+main details:not([class], .ss-tool details) { border-block-end: none; border-block-start: none; }
+
 /* ---------- Tool ---------- */
 .tool-card {
   background: var(--surface);

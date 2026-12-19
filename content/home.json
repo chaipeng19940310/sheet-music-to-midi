@@ -2,7 +2,7 @@
   "title": "Sheet Music to MIDI: Free PDF and Photo Converter",
   "description": "Use Sheet Music to MIDI to turn a printed PDF page or score photo into a free MIDI file. Hear and correct the notes before downloading.",
   "h1": "Sheet Music to MIDI",
-  "heroText": "Turn a printed score — PDF, JPEG or PNG — into a MIDI file in your browser. One page converts free, no account and no upload.",
+  "heroText": "Turn a printed score, PDF, JPEG or PNG, into a MIDI file in your browser. One page converts free, no account and no upload.",
   "ctas": [
     {
       "label": "Convert my score",
@@ -156,18 +156,18 @@
       "faq": [
         {
           "question": "What can the converter read?",
-          "answer": "Clear printed staff notation: a PDF page or a photo of a printed score, with the clefs, key signature and time signatures in frame. Handwriting, tablature and recordings are not supported — a handwritten or tabbed page has no printed staff for the converter to read, and an audio recording has no page at all."
+          "answer": "Clear printed staff notation: a PDF page or a photo of a printed score, with the clefs, key signature and time signatures in frame. Handwriting, tablature and recordings are not supported: a handwritten or tabbed page has no printed staff for the converter to read, and an audio recording has no page at all."
         },
         {
-          "question": "A note is read wrong — what do I do?",
+          "question": "A note is read wrong: what do I do?",
           "answer": "Find it by measure and part in the result, correct that note there, and export again. The playback and the MIDI download are built from the same notes, so one correction changes both, and you can listen across a barline before you keep the file."
         },
         {
           "question": "What does the MIDI leave out?",
-          "answer": "Engraving and layout stay on the printed page: page breaks, system spacing, fingering, lyrics and rehearsal marks are not carried into the file. A MIDI file holds the notes, their timing and their durations — keep the score beside it for everything that is not a note."
+          "answer": "Engraving and layout stay on the printed page: page breaks, system spacing, fingering, lyrics and rehearsal marks are not carried into the file. A MIDI file holds the notes, their timing and their durations, so keep the score beside it for everything that is not a note."
         },
         {
-          "question": "The page is inside a book — how should I photograph it?",
+          "question": "The page is inside a book: how should I photograph it?",
           "answer": "Retake it flat. Lay the page as flat as the binding allows, hold the camera parallel to it, and keep the clefs and key signature in the frame. A cropped clef leaves the rest of the line to guesswork."
         },
         {
@@ -176,7 +176,7 @@
         },
         {
           "question": "What exactly do I download?",
-          "answer": "A standard MIDI file (.mid) that you import into notation software or a DAW — MuseScore, Sibelius, Logic or GarageBand, for example. It holds the notes you just heard, not a recording, so assign an instrument in your software if the imported track is silent."
+          "answer": "A standard MIDI file (.mid) that you import into notation software or a DAW, for example MuseScore, Sibelius, Logic or GarageBand, for example. It holds the notes you just heard, not a recording, so assign an instrument in your software if the imported track is silent."
         }
       ]
     },

@@ -57,7 +57,7 @@ export default function LimitNotice() {
       </p>
       <p>
         <strong>Teacher: {teacherAllowance.pagesLine}.</strong>{" "}
-        {teacherAllowance.trialDays ? `${teacherAllowance.trialDays} days free for new customers — ` : null}
+        {teacherAllowance.trialDays ? `${teacherAllowance.trialDays} days free for new customers, ` : null}
         a multi-page score stays in one MIDI file.
       </p>
       <p className="limit-notice__link">

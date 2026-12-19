@@ -14,7 +14,7 @@ export default function RefundPolicyPage() {
       heroText={c.heroText}
       sections={c.sections}
       faq={c.faq}
-      closing={{ flush: true, text: "The free converter needs no subscription — try it before choosing a plan.", href: "/#converter", label: "Try the free converter" }}
+      closing={{ flush: true, text: "The free converter needs no subscription, so try it before choosing a plan.", href: "/#converter", label: "Try the free converter" }}
     />
   );
 }

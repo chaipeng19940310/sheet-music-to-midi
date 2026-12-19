@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 
 const NOTICES: Record<string, string> = {
   signin:
-    "To manage or cancel your subscription, sign in with the account you bought it with — the button below then opens your billing portal.",
+    "To manage or cancel your subscription, sign in with the account you bought it with: the button below then opens your billing portal.",
   notfound:
     "We couldn't find a subscription on your account yet. If you subscribed just now, try again in a moment, or reach us on the contact page.",
   unavailable:

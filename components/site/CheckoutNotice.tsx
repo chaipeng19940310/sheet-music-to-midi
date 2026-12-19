@@ -27,12 +27,12 @@ const NOTICES: Record<string, Notice> = {
   },
   canceled: {
     tone: "warn",
-    message: "Checkout was canceled — you have not been charged. You can pick a plan again any time.",
+    message: "Checkout was canceled: you have not been charged. You can pick a plan again any time.",
   },
   error: {
     tone: "warn",
     message:
-      "Signing in with Google did not finish, so you are not signed in yet — nothing was charged. Tap “Sign in with Google” again; if it keeps failing, reach us on the contact page.",
+      "Signing in with Google did not finish, so you are not signed in yet, and nothing was charged. Tap “Sign in with Google” again; if it keeps failing, reach us on the contact page.",
   },
 };
 
@@ -77,7 +77,7 @@ export default function CheckoutNotice({ signInOnly = false }: { signInOnly?: bo
         setNotice({
           tone: "ok",
           message: returning
-            ? `You're signed in as ${email} — nothing else to do before you buy. Pick a plan below and its button opens the payment page straight away.`
+            ? `You're signed in as ${email}. Nothing else to do before you buy. Pick a plan below and its button opens the payment page straight away.`
             : `You're signed in as ${email}. Pick a plan below and its button opens the payment page straight away.`,
         });
       } else if (returning) {
