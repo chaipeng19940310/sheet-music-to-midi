@@ -14,7 +14,7 @@ export default function PrivacyPage() {
       heroText={c.heroText}
       sections={c.sections}
       faq={c.faq}
-      closing={{ text: "Read a page before you convert it — the converter runs in your browser.", href: "/#converter", label: "Open the converter" }}
+      closing={{ text: "Read a page before you convert it: the converter runs in your browser.", href: "/#converter", label: "Open the converter" }}
     />
   );
 }

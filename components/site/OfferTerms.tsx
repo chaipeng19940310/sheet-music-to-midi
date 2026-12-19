@@ -7,7 +7,7 @@ export default function OfferTerms({ className }: { className?: string }) {
   return (
     <p className={className ? `offer-terms ${className}` : "offer-terms"}>
       Cancel any time from your account; what you paid for stays until the end of the period you paid
-      for. Within 14 days of a charge you have not used, ask for a full refund —{" "}
+      for. Within 14 days of a charge you have not used, ask for a full refund:{" "}
       <a href="/refund-policy/">Refund Policy</a>.
     </p>
   );

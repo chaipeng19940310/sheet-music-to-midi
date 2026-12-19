@@ -37,7 +37,7 @@
   "faq": [
     {
       "question": "Where do I manage my subscription after checkout?",
-      "answer": "Use the “Manage or cancel your subscription” button on the [pricing page](/pricing/) — it opens your billing portal, where you can review your subscription and cancel."
+      "answer": "Use the “Manage or cancel your subscription” button on the [pricing page](/pricing/): it opens your billing portal, where you can review your subscription and cancel."
     },
     {
       "question": "How do I ask for a refund?",
@@ -59,7 +59,7 @@
             "name": "Where do I manage my subscription after checkout?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Use the “Manage or cancel your subscription” button on the pricing page — it opens your billing portal, where you can review your subscription and cancel."
+              "text": "Use the “Manage or cancel your subscription” button on the pricing page: it opens your billing portal, where you can review your subscription and cancel."
             }
           },
           {

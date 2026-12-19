@@ -18,7 +18,7 @@
       "items": [
         {
           "title": "Can a piano sheet photo become MIDI?",
-          "body": "Yes. A piano sheet to MIDI read works from a photo when the page lies flat, sits straight in the frame and is well lit, and when the music is printed — not handwritten. The notes come across; the page layout is not preserved."
+          "body": "Yes. A piano sheet to MIDI read works from a photo when the page lies flat, sits straight in the frame and is well lit, and when the music is printed, not handwritten. The notes come across; the page layout is not preserved."
         },
         {
           "title": "Works from PDFs and photos alike",
@@ -47,8 +47,8 @@
     },
     {
       "id": "prepare-the-page",
-      "title": "Step 1 — Start from a clean scan or photo",
-      "body": "The reading can only be as good as what it is given. Use clear printed sheet music — PDF pages of the score, or a photo taken flat from above — and spend a minute on the file before anything is read. The [PDF rendering documentation](https://mozilla.github.io/pdf.js/) explains how a PDF page is drawn at full size in a browser (read December 6, 2026).",
+      "title": "Step 1: Start from a clean scan or photo",
+      "body": "The reading can only be as good as what it is given. Use clear printed sheet music, PDF pages of the score or a photo taken flat from above, and spend a minute on the file before anything is read. The [PDF rendering documentation](https://mozilla.github.io/pdf.js/) explains how a PDF page is drawn at full size in a browser (read December 6, 2026).",
       "items": [
         {
           "title": "Straighten and crop",
@@ -66,22 +66,22 @@
     },
     {
       "id": "read-the-page",
-      "title": "Step 2 — Let the tool read the page",
-      "body": "Staves, clefs, key and time signature are detected first, then measures are laid out and each hand becomes its own MIDI track. The reading runs in your browser on your own device, so the score is not uploaded anywhere — the file you chose stays where it is. When you are ready to try it, [open the converter](/#converter) and bring the page with you."
+      "title": "Step 2: Let the tool read the page",
+      "body": "Staves, clefs, key and time signature are detected first, then measures are laid out and each hand becomes its own MIDI track. The reading runs in your browser on your own device, so the score is not uploaded anywhere: the file you chose stays where it is. When you are ready to try it, [open the converter](/#converter) and bring the page with you."
     },
     {
       "id": "check-before-export",
-      "title": "Step 3 — Check before you export",
-      "body": "This is the step that decides whether the file is usable. Listen to the result, then jump to a measure that sounds off and compare it with the same measure on the original page. Fix misread notes, rests and ties there and then, while the part is still open — a wrong tie or a missing rest is exactly what a student will practise wrong."
+      "title": "Step 3: Check before you export",
+      "body": "This is the step that decides whether the file is usable. Listen to the result, then jump to a measure that sounds off and compare it with the same measure on the original page. Fix misread notes, rests and ties there and then, while the part is still open, since a wrong tie or a missing rest is exactly what a student will practise wrong."
     },
     {
       "id": "export-the-mid",
-      "title": "Step 4 — Export the .mid",
-      "body": "Set the tempo, choose how tightly the timing is quantized and pick the instrument, then export the .mid file. Name the tracks so each hand is recognisable the moment the file is opened somewhere else — your own naming is the only label the file will carry."
+      "title": "Step 4: Export the .mid",
+      "body": "Set the tempo, choose how tightly the timing is quantized and pick the instrument, then export the .mid file. Name the tracks so each hand is recognisable the moment the file is opened somewhere else: your own naming is the only label the file will carry."
     },
     {
       "id": "open-in-your-app",
-      "title": "Step 5 — Open it in a DAW or notation app",
+      "title": "Step 5: Open it in a DAW or notation app",
       "body": "Import the file into the software you actually work in and play it through with the score in front of you. Go bar by bar through measures, pitches and rests before you practise from it or hand it to a student; the import is the last place a misread note can be caught cheaply."
     },
     {
@@ -91,7 +91,7 @@
       "items": [
         {
           "title": "Low-resolution photos",
-          "body": "Soft or dim images lose beams and accidentals — retake the photo flat, straight and sharper."
+          "body": "Soft or dim images lose beams and accidentals, so retake the photo flat, straight and sharper."
         },
         {
           "title": "Dense chords",
@@ -99,14 +99,14 @@
         },
         {
           "title": "Repeats and lyrics",
-          "body": "Repeat signs and text under the staff are the least reliable parts of a page — choose cleaner pages where you can, and fix the affected bars by ear rather than trusting them."
+          "body": "Repeat signs and text under the staff are the least reliable parts of a page: choose cleaner pages where you can, and fix the affected bars by ear rather than trusting them."
         }
       ]
     },
     {
       "id": "what-midi-does-not-restore",
       "title": "What the export leaves behind",
-      "body": "An exported MIDI file does not restore the printed layout, the page turns or the printed text. Opening it in a notation app gives you editable notes to lay out again — not the original engraving — so plan on setting the page up once more if you need a printed part from it."
+      "body": "An exported MIDI file does not restore the printed layout, the page turns or the printed text. Opening it in a notation app gives you editable notes to lay out again, not the original engraving, so plan on setting the page up once more if you need a printed part from it."
     }
   ],
   "faq": [

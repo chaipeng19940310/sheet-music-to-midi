@@ -242,7 +242,6 @@ export default function ScoreTool({ reason }: { reason?: string }) {
 
   return (
     <section
-      id="converter"
       className="tool-card"
       data-capability="score-to-midi"
       data-operation="tool-spec"

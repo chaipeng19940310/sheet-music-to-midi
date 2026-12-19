@@ -41,7 +41,7 @@ export default function CheckoutReview() {
         </fieldset>
         <PlanBuy
           href={planCta(selected).href}
-          label={`Continue to checkout — ${chosen.title}`}
+          label={`Continue to checkout: ${chosen.title}`}
           product={selected}
           moment="checkout"
           where="checkout"

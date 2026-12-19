@@ -422,7 +422,7 @@ export async function recognizeScore(
     pick.forEach((pg, i) => {
       opts.onStage?.(1, `Reading page ${i + 1} of ${pick.length}`);
       const { staves, spacing } = groupStaves(pg.segs, pg.height, Math.max(1, opts.parts));
-      if (!staves.length) { warnings.push(`Page ${i + 1}: no printed staff lines are on this page — it is a text document rather than printed music. A PDF exported from notation software, or a clear photo of the page, recognizes here.`); return; }
+      if (!staves.length) { warnings.push(`Page ${i + 1}: no printed staff lines are on this page: it is a text document rather than printed music. A PDF exported from notation software, or a clear photo of the page, recognizes here.`); return; }
       const assigned = assignHeads(pg.heads, staves, spacing, Math.max(1, opts.parts), clefs.length ? clefs : ["treble"], opts.beats);
       const pageWarnings = [...assigned.warnings];
       if (!pg.heads.length) pageWarnings.push("No noteheads were found on this page; the staff may be empty or scanned.");
