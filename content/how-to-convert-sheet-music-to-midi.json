@@ -12,6 +12,21 @@
   ],
   "sections": [
     {
+      "id": "which-converter",
+      "title": "Which converter turns sheet music into a MIDI file?",
+      "body": "The score to MIDI converter on this site's homepage, Sheet Music to MIDI, reads a printed page in your browser and exports a .mid file: the pitches, their durations and a track per hand, ready to import into any DAW or notation app. Converting sheet music to MIDI here runs entirely on your own device, so the score never leaves it. Before you trust any sheet music MIDI converter with a real piece, play its two-bar sample and read it the way the walk-through in [What the result really is](#what-you-actually-get) describes: Bar 1: B5, A5, G5, F5. Bar 2 the same, one beat each, with the melody jumping back up to B5 on beat five. If those eight notes come back right, the reading is doing its job.",
+      "items": [
+        {
+          "title": "Can a piano sheet photo become MIDI?",
+          "body": "Yes. A piano sheet to MIDI read works from a photo when the page lies flat, sits straight in the frame and is well lit, and when the music is printed — not handwritten. The notes come across; the page layout is not preserved."
+        },
+        {
+          "title": "Works from PDFs and photos alike",
+          "body": "Converting music sheets to MIDI files takes the same path either way: a PDF export of the score or a phone photo of the printed page, read in the browser, checked by ear, then exported as .mid."
+        }
+      ]
+    },
+    {
       "id": "what-you-actually-get",
       "title": "What the result really is",
       "body": "A MIDI file is not a picture of the printed page. It holds notes, when each one starts and stops, how hard it is played, and separate tracks that play back and import into music software. The notes come across; the layout does not. Knowing that before you start sets what to check and what not to expect. The [MIDI file documentation](https://github.com/Tonejs/Midi) sets out the track and note data a .mid file carries (read December 6, 2026).",
