@@ -350,9 +350,7 @@ main details:not([class], .ss-tool details) { border-block-end: none; border-blo
 }
 .capability-inputs { display: grid; gap: 14px; }
 .drop-zone {
-  border: 2px dashed var(--line);
-  border-radius: var(--radius);
-  background: var(--secondary);
+  border-bottom: 2px dashed var(--line);
   padding: 28px 20px;
   display: grid;
   justify-items: center;

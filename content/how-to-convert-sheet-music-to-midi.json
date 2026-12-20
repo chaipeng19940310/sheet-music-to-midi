@@ -1,6 +1,6 @@
 {
   "title": "How to Convert Sheet Music to MIDI: Step-by-Step Guide",
-  "description": "How to convert sheet music to MIDI in your browser: pick a PDF, JPEG or PNG of the printed score, recognize it, listen and correct against the page, then export the .mid file.",
+  "description": "How to convert sheet music to MIDI in your browser: upload a PDF, JPEG or PNG, listen to the preview, correct notes and export a .mid file.",
   "h1": "How to convert sheet music to MIDI",
   "heroText": "To convert sheet music to MIDI, open the converter on the homepage, pick a PDF, JPEG or PNG of the printed score from your own device and run Recognize score. Listen against the page, correct any misread notes, then download the .mid file.",
   "ctas": [
