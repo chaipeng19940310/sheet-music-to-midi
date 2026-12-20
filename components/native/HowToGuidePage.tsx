@@ -5,7 +5,7 @@ import { siteConfig } from "@/lib/site-config";
 import { content } from "@/lib/content";
 import { rich } from "@/components/site/Inline";
 
-type GuideItem = { title: string; body: string };
+type GuideItem = { title: string; body: string; rows?: string[][] };
 
 type GuideSection = {
   id: string;
@@ -27,17 +27,29 @@ type GuidePage = {
 /**
  * The how-to guide: the approved walkthrough, one Section per step in the site's own components.
  * Its working steps read in the 80ch column with the page's index beside them; the step's points are the site's cards.
+ * Figures carry their intrinsic width and height and ship as WebP, so the page never jumps as they load.
  */
-const guideFigures: Record<string, [string, string]> = {
-  "prepare-the-page": ["/images/flat-score.jpg", "A flat score with straight staff lines"],
-  "check-before-export": ["/sample-score.png", "Original two-bar score for checking the pitches before export"],
-  "where-reading-fails": ["/images/bound-score.jpg", "Bound sheet music with notation near the fold"],
+const guideFigures: Record<string, [string, string, number, number]> = {
+  "prepare-the-page": ["/images/flat-score.webp", "A flat score with straight staff lines", 1200, 750],
+  "check-before-export": ["/sample-score.png", "Original two-bar score for checking the pitches before export", 1200, 300],
+  "where-reading-fails": ["/images/bound-score.webp", "Bound sheet music with notation near the fold", 1200, 750],
 };
+
+/** A body may carry more than one paragraph; each \n\n break becomes its own <p>. */
+function DocBody({ body }: { body: string }) {
+  return (
+    <div className="doc-faq">
+      {body.split(/\n\n+/).map((para, i) => (
+        <p key={i}>{rich(para)}</p>
+      ))}
+    </div>
+  );
+}
 
 export default function HowToGuidePage() {
   const page = content("how-to-convert-sheet-music-to-midi") as unknown as GuidePage;
   const sections = page.sections ?? [];
-  const example = sections.find(s => s.id === "what-you-actually-get")?.items?.[2];
+  const example = sections.flatMap((s) => s.items ?? []).find((item) => item.rows?.length);
   const primary = (page.ctas ?? []).find((cta) => cta.primary) ?? page.ctas?.[0];
   const faq = page.faq ?? [];
 
@@ -52,39 +64,69 @@ export default function HowToGuidePage() {
             </a>
           ) : null}
         </Section>
-        {sections.map((s) => (
-          <Section key={s.id} id={s.id} title={s.title}>
-            {guideFigures[s.id] ? (
-              <div className="section-split">
-                <div className="ss-flow"><div className="doc-faq"><p>{rich(s.body)}</p></div></div>
-                <figure className="section-figure">
-                  <img src={guideFigures[s.id][0]} alt={guideFigures[s.id][1]} loading="lazy" />
-                </figure>
-              </div>
-            ) : <div className="doc-faq"><p>{rich(s.body)}</p></div>}
-            {s.items?.length ? (
-              <Cards>
-                {s.items.filter(item => item !== example).map((item) => (
-                  <div key={item.title} className="card">
-                    <h3>{item.title}</h3>
-                    <p>{rich(item.body)}</p>
+        {sections.map((s) => {
+          const fig = guideFigures[s.id];
+          const hasExample = example !== undefined && (s.items ?? []).includes(example);
+          return (
+            <Section key={s.id} id={s.id} title={s.title}>
+              {fig ? (
+                <div className="section-split">
+                  <div className="ss-flow">
+                    <DocBody body={s.body} />
                   </div>
-                ))}
-              </Cards>
-            ) : null}
-            {s.id === "what-you-actually-get" && example && (
-              <div className="section-split">
-                <div className="ss-flow">
-                  <h3>{example.title}</h3>
-                  <ol>{example.body.split(/ (?=Before editing|Bar 1:|Choose Download MIDI)/).map(step => <li key={step}>{rich(step)}</li>)}</ol>
+                  <figure className="section-figure">
+                    <img src={fig[0]} alt={fig[1]} width={fig[2]} height={fig[3]} loading="lazy" />
+                  </figure>
                 </div>
-                <figure className="section-figure">
-                  <img src="/sample-roll.svg" alt="Piano roll with two identical descending groups of four one-beat notes" />
-                </figure>
-              </div>
-            )}
-          </Section>
-        ))}
+              ) : (
+                <DocBody body={s.body} />
+              )}
+              {s.items?.length ? (
+                <Cards>
+                  {s.items.filter((item) => item !== example).map((item) => (
+                    <div key={item.title} className="card">
+                      <h3>{item.title}</h3>
+                      <p>{rich(item.body)}</p>
+                    </div>
+                  ))}
+                </Cards>
+              ) : null}
+              {hasExample && example && (
+                <>
+                  <div className="section-split">
+                    <div className="ss-flow">
+                      <h3>{example.title}</h3>
+                      <DocBody body={example.body} />
+                    </div>
+                    <figure className="section-figure">
+                      <img src="/sample-roll.svg" alt="Piano roll with two identical descending groups of four one-beat notes" width={428} height={164} loading="lazy" />
+                    </figure>
+                  </div>
+                  <div className="ss-scroll">
+                    <table>
+                      <thead>
+                        <tr>
+                          {example.rows![0].map((h) => (
+                            <th key={h} scope="col">{h}</th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {example.rows!.slice(1).map((row, i) => (
+                          <tr key={i}>
+                            {row.map((cell, j) => (
+                              <td key={j}>{cell}</td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
+              )}
+            </Section>
+          );
+        })}
         {faq.length ? (
           <Section id="faq" title="Questions">
             <FaqSchema items={faq} />

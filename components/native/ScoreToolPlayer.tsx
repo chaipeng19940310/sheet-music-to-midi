@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/site-events";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { scoreToMidi } from "@/lib/score-engine";
 import type { PageScore } from "@/lib/score-engine";
@@ -71,6 +72,7 @@ export function MidiPlayer({ pages, tempo, beats, label, showButtonLabel = false
       osc.stop(start + 0.45);
     }
     setPlaying(true);
+    track("preview_play", {});
     posRef.current = 0;
     setPos(0);
     const timer = window.setInterval(() => {

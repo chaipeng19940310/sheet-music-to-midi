@@ -99,6 +99,7 @@ export default function ScoreTool({ reason }: { reason?: string }) {
   useEffect(() => () => jobRef.current?.abort(), []);
 
   const start = useCallback(async (file: File, entry: "sample" | "picker" | "drop", job = begin(ui.stagePrep)) => {
+    if (entry === "sample") track("example_run", { entry });
     track("task_start", { pages, parts });
     try {
       setStage(1);
@@ -140,6 +141,7 @@ export default function ScoreTool({ reason }: { reason?: string }) {
       if (job.signal.aborted) return;
       setPhase("error");
       setError(e instanceof Error ? e.message : ui.errGeneric);
+      track("convert_fail", { where: "recognize", entry });
       track("task_failure", { where: "recognize", reason: e instanceof Error ? e.message.slice(0, 100) : "unknown" });
     } finally {
       if (jobRef.current === job) jobRef.current = null;

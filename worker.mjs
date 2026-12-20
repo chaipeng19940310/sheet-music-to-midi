@@ -1123,7 +1123,13 @@ export default {
       });
     }
 
-    let res = await env.ASSETS.fetch(new Request(url.toString(), request));
+    const assetRequest = new Request(url.toString(), request);
+    // A bodyless 304 would replace the cached page's CSP with an empty hash list.
+    if (url.pathname.endsWith("/") || url.pathname.endsWith(".html")) {
+      assetRequest.headers.delete("If-None-Match");
+      assetRequest.headers.delete("If-Modified-Since");
+    }
+    let res = await env.ASSETS.fetch(assetRequest);
     const ct = res.headers.get("Content-Type") || "";
     const isHtml = ct.includes("text/html");
     const status = res.status;
@@ -1146,11 +1152,24 @@ export default {
     } else {
       headers.set("X-Robots-Tag", "noindex, nofollow");
     }
-    if (isHtml) {
+    if (isHtml || headers.get("Content-Type")?.includes("text/html")) {
+      // Authorize only the inline scripts in this static export (including Next hydration).
+      const hashes = new Set();
+      if (body) {
+        const html = await new Response(body).text();
+        body = html;
+        headers.delete("Content-Encoding");
+        headers.delete("Content-Length");
+        for (const [, code] of html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)) {
+          if (!code) continue;
+          const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(code.replace(/\r\n?/g, "\n")));
+          hashes.add(`'sha256-${btoa(String.fromCharCode(...new Uint8Array(digest)))}'`);
+        }
+      }
       headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
       headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
       headers.set("Content-Security-Policy",
-        "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://static.clarity.ms https://www.clarity.ms https://scripts.clarity.ms https://plausible.shipsolo.io https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https://www.googletagmanager.com https://www.google-analytics.com https://www.clarity.ms https://*.clarity.ms https://c.clarity.ms https://c.bing.com https://plausible.shipsolo.io; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://region1.google-analytics.com https://plausible.shipsolo.io https://www.clarity.ms https://*.clarity.ms https://static.cloudflareinsights.com https://cloudflareinsights.com; worker-src 'self' blob:; frame-src https://www.googletagmanager.com; frame-ancestors 'none'");
+        "default-src 'self'; script-src 'self' " + [...hashes].join(" ") + " https://www.googletagmanager.com https://static.clarity.ms https://www.clarity.ms https://scripts.clarity.ms https://plausible.shipsolo.io https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https://www.googletagmanager.com https://www.google-analytics.com https://www.clarity.ms https://*.clarity.ms https://c.clarity.ms https://c.bing.com https://plausible.shipsolo.io; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://region1.google-analytics.com https://plausible.shipsolo.io https://www.clarity.ms https://*.clarity.ms https://static.cloudflareinsights.com https://cloudflareinsights.com; worker-src 'self' blob:; frame-src https://www.googletagmanager.com; frame-ancestors 'none'");
     }
     return new Response(body, { status, headers });
   },
