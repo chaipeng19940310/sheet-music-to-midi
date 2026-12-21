@@ -81,7 +81,7 @@ export default function HomePage() {
   const c = content();
   const sections = c.sections as HomeSection[];
   const byId = (id: string) => sections.find((s) => s.id === id);
-  const checks = ["photo-check", "photo-comparison", "photo-crop", "prepare", "verification", "limits", "export"];
+  const checks = ["prepare", "photo-check", "photo-comparison", "photo-crop", "verification", "limits", "export"];
   const returnSection = byId("return");
 
   return (
