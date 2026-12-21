@@ -397,7 +397,7 @@ main details:not([class], .ss-tool details) { border-block-end: none; border-blo
   color: var(--text);
 }
 .options-grid select:hover, .options-grid input:hover, .tempo-pick input:hover { border-color: var(--accent); }
-.tool-fineprint { color: var(--muted); font-size: 0.85rem; margin: 0; }
+.tool-fineprint { text-align: center; color: var(--muted); font-size: 0.85rem; margin: 0; }
 .capability-moment, .capability-result {
   border: 1px solid var(--line);
   border-radius: var(--radius);

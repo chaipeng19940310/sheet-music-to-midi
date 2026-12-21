@@ -1093,6 +1093,12 @@ export default {
         headers: { Location: https.toString() },
       });
     }
+    // Only the duplicate public homepage, never checkout, auth or API paths.
+    if (isProduction && productionHost === "sheet-musictomidi.com" && host === `www.${productionHost}` &&
+        url.pathname === "/" && (request.method === "GET" || request.method === "HEAD")) {
+      url.hostname = productionHost;
+      return Response.redirect(url.href, 301);
+    }
     // production: workers.dev host → the site's own domain
     if (isProduction && productionHost && host !== productionHost && !IS_DEV_HOST(host) && host.endsWith(".workers.dev")) {
       const target = new URL(url.toString());

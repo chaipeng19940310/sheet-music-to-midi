@@ -2,7 +2,7 @@
   "title": "Sheet Music to MIDI: Free PDF and Photo Converter",
   "description": "Use Sheet Music to MIDI to turn a printed PDF page or score photo into a free MIDI file. Hear and correct the notes before downloading.",
   "h1": "Sheet Music to MIDI",
-  "heroText": "Turn a printed score, PDF, JPEG or PNG, into a MIDI file in your browser. One page converts free, no account and no upload.",
+  "heroText": "Scan sheet music to MIDI, then listen and download without signing in.",
   "ctas": [
     {
       "label": "Convert my score",
@@ -20,6 +20,44 @@
       "id": "examples",
       "title": "The sample page, read for real",
       "body": "When you convert sheet music to MIDI, the converter reads the printed notation to extract each note’s pitch and duration. On this page it found eight notes across two measures. The result below is unedited. Follow the printed score as you listen, then run the sample in the converter to check the music measure by measure."
+    },
+    {
+      "id": "project",
+      "title": "Keep a score together",
+      "body": "Preparing a longer assignment? Sheet Music to MIDI keeps the music together across page turns on [multi-page plans](/pricing/). New to the workflow? [Follow the five-step guide](/how-to-convert-sheet-music-to-midi/) from a clean page to a file you can play.",
+      "items": [
+        {
+          "title": "Private rehearsal material",
+          "body": "For details about score files and subscription data, read [how your files are handled](/privacy/)."
+        },
+        {
+          "title": "Permission to convert",
+          "body": "Use a score you have the right to convert. See the [Terms of Use](/terms/) before preparing or sharing a practice file from someone else’s edition."
+        }
+      ]
+    },
+    {
+      "id": "prepare",
+      "title": "Prepare a readable scan or photo",
+      "body": "PDF previews help you identify the right page before recognition. The underlying [PDF rendering documentation](https://mozilla.github.io/pdf.js/) explains how a PDF page can be drawn in a browser (read December 6, 2026).",
+      "items": [
+        {
+          "title": "Look for lost ink",
+          "body": "Zoom in on a dotted quarter note. Glare or a high contrast setting can erase the tiny dot to its right. A dotted quarter lasts a beat and a half in 4/4. If playback cuts it short, compare that measure with the paper before editing. Rescan in grayscale if the dot is missing, then [choose the new scan](#score-picker)."
+        },
+        {
+          "title": "Check the printed number",
+          "body": "The number printed on the score may differ from its position in the file. A cover and a contents page can push the music labeled page 1 several pages into the PDF."
+        },
+        {
+          "title": "Keep the left edge",
+          "body": "When taking sheet music photos, include the clefs, key signature and time signatures. Cropping those off may leave every notehead visible but remove the context that tells you how to read it."
+        },
+        {
+          "title": "Photograph straight on",
+          "body": "Lay the page flat and hold the camera parallel to it. Near a tight binding, curved staff lines can put a note closer to the wrong line. Retake the photo rather than guessing."
+        }
+      ]
     },
     {
       "id": "photo-check",
@@ -45,29 +83,6 @@
       "id": "photo-crop",
       "title": "Crop the original or retake the shot?",
       "body": "Crop if the music is sharp but the desk or a facing page fills the frame. Leave a little white space around the outermost marks. Retake if glare hides a note, the staff bends into the binding or a barline is cut off. Cropping can’t restore missing detail. To convert your [sheet music photo to MIDI](#converter), choose the JPEG or PNG above and select Convert to MIDI. Recognition runs in your browser. Listen, check each measure against the print, review the pitches and download the MIDI file."
-    },
-    {
-      "id": "prepare",
-      "title": "Prepare a readable page",
-      "body": "PDF previews help you identify the right page before recognition. The underlying [PDF rendering documentation](https://mozilla.github.io/pdf.js/) explains how a PDF page can be drawn in a browser (read December 6, 2026).",
-      "items": [
-        {
-          "title": "Check the printed number",
-          "body": "The number printed on the score may differ from its position in the file. A cover and a contents page can push the music labeled page 1 several pages into the PDF."
-        },
-        {
-          "title": "Keep the left edge",
-          "body": "When taking sheet music photos, include the clefs, key signature and time signatures. Cropping those off may leave every notehead visible but remove the context that tells you how to read it."
-        },
-        {
-          "title": "Photograph straight on",
-          "body": "Lay the page flat and hold the camera parallel to it. Near a tight binding, curved staff lines can put a note closer to the wrong line. Retake the photo rather than guessing."
-        },
-        {
-          "title": "Look for lost ink",
-          "body": "Zoom in on the picture before using it. Shine from a lamp can erase a flag or a dot even when the page looks legible from a distance."
-        }
-      ]
     },
     {
       "id": "verification",
@@ -131,21 +146,6 @@
         {
           "title": "Keep the source close",
           "body": "Give the exported file a name that identifies the edition and page. If two students have different editions, matching page numbers alone may not identify the same passage."
-        }
-      ]
-    },
-    {
-      "id": "project",
-      "title": "Keep a score together",
-      "body": "Preparing a longer assignment? Sheet Music to MIDI keeps the music together across page turns on [multi-page plans](/pricing/). New to the workflow? [Follow the five-step guide](/how-to-convert-sheet-music-to-midi/) from a clean page to a file you can play.",
-      "items": [
-        {
-          "title": "Private rehearsal material",
-          "body": "For details about score files and subscription data, read [how your files are handled](/privacy/)."
-        },
-        {
-          "title": "Permission to convert",
-          "body": "Use a score you have the right to convert. See the [Terms of Use](/terms/) before preparing or sharing a practice file from someone else’s edition."
         }
       ]
     },

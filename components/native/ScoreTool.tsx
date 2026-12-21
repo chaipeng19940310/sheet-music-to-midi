@@ -280,7 +280,7 @@ export default function ScoreTool({ reason }: { reason?: string }) {
               e.target.value = "";
             }}
           />
-          <button type="button" className="ghost-btn" onClick={() => fileRef.current?.click()}>
+          <button id="score-picker" type="button" className="ghost-btn" onClick={() => fileRef.current?.click()}>
           {ui.chooseFile}
         </button>
         <button
