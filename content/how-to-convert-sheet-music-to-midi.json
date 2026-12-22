@@ -10,7 +10,7 @@
     {
       "id": "which-converter",
       "title": "Which converter turns sheet music into a MIDI file?",
-      "body": "The score to MIDI converter on this site's homepage, Sheet Music to MIDI, reads a printed page in your browser and exports a .mid file, entirely on your own device: the score never leaves it. Converting sheet music to MIDI here keeps the pitches, their durations and a track per hand, ready to import into any DAW or notation app. Before you trust any sheet music MIDI converter with a real piece, play its two-bar sample and read [What the result really is](#what-you-actually-get) first: if those eight notes come back right, the reading is doing its job.",
+      "body": "The score to MIDI converter on this site's homepage, Sheet Music to MIDI, reads a printed page in your browser and exports a .mid file, entirely on your own device: the score never leaves it. Converting sheet music to MIDI here keeps the pitches, their durations and the track layout of the actual export, ready to import into any DAW or notation app. Before you trust any sheet music MIDI converter with a real piece, play its two-bar sample and read [What the result really is](#what-you-actually-get) first: if those eight notes come back right, the reading is doing its job.",
       "items": [
         {
           "title": "From a sheet music photo to MIDI",
@@ -28,8 +28,12 @@
       "body": "A MIDI file is not a picture of the printed page. It holds notes, when each one starts and stops, how hard it is played, and separate tracks that play back and import into music software. The notes come across; the layout does not. Knowing that before you start sets what to check and what not to expect. The [MIDI file documentation](https://github.com/Tonejs/Midi) sets out the track and note data a .mid file carries (read December 6, 2026).",
       "items": [
         {
+          "title": "Two staves are not two hands",
+          "body": "For piano music this is the point people get wrong: an upper and a lower staff on the page do not automatically mean a right-hand track and a left-hand track in the exported file. Whether the two hands can be listened to separately depends on the tracks actually present in the .mid — open the exported file and look, do not assume. The walkthrough below shows how to check this on a real two-staff piano score."
+        },
+        {
           "title": "Comes across",
-          "body": "Pitches, rhythm and timing, velocity, and a track per hand that any music app can import and play."
+          "body": "Pitches, rhythm and timing, velocity, and whatever tracks the actual file carries, which any music app can import and play."
         },
         {
           "title": "Stays behind",
@@ -74,7 +78,7 @@
     {
       "id": "read-the-page",
       "title": "Step 2: Let the tool read the page",
-      "body": "Staves, clefs, key and time signature are detected first, then measures are laid out and each hand becomes its own MIDI track. The reading runs in your browser on your own device, so the score is not uploaded anywhere: the file you chose stays where it is. When you are ready to try it, [open the converter](/#converter) and bring the page with you."
+      "body": "Staves, clefs, key and time signature are detected first, then measures are laid out and the staves are read and the exported file's tracks are built from what was detected. The reading runs in your browser on your own device, so the score is not uploaded anywhere: the file you chose stays where it is. When you are ready to try it, [open the converter](/#converter) and bring the page with you."
     },
     {
       "id": "check-before-export",
@@ -84,7 +88,7 @@
     {
       "id": "export-the-mid",
       "title": "Step 4: Export the .mid",
-      "body": "Set the tempo, choose how tightly the timing is quantized and pick the instrument, then export the .mid file. Name the tracks so each hand is recognisable the moment the file is opened somewhere else: your own naming is the only label the file will carry."
+      "body": "Set the tempo, choose how tightly the timing is quantized and pick the instrument, then export the .mid file. Rename the tracks to match what the file actually contains, so each part is recognisable the moment the file is opened somewhere else: your own naming is the only label the file will carry."
     },
     {
       "id": "open-in-your-app",
@@ -108,6 +112,10 @@
         {
           "title": "Notes land on the wrong beats",
           "body": "First re-run the bar-line check above: a note that enters early or late usually shows at the join between bars. If the join is right, go back to [Step 4: export the .mid](#export-the-mid) and adjust the quantize setting before you export again. If the reading itself put the note on the wrong beat, the scan was too soft to read the rhythm — back to Step 1 for a cleaner page."
+        },
+        {
+          "title": "The two hands play together and cannot be muted separately",
+          "body": "Muting one hand works only if the file actually carries them on separate tracks. Open the exported .mid in your DAW and look at the track list first: if both hands sit on one track, no mixer setting will separate them — go back to the homepage converter, re-run the recognitions on a cleaner crop of the page, and check the track count of the fresh export before editing anything else. If a hand has missing notes, check the clef and crop margins first, then re-run from the homepage."
         }
       ]
     },
