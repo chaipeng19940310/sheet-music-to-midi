@@ -20,11 +20,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <head>
         <meta name="shipsite-version" content={process.env.NEXT_PUBLIC_SHIPSITE_VERSION_ID} />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        {/* Fonts are self-hosted (@font-face in globals.css, files in public/fonts/):
+            the first paint never waits on an external stylesheet. */}
         <link
-          href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=DM+Serif+Display&display=swap"
-          rel="stylesheet"
+          rel="preload"
+          href="/fonts/public-sans-latin.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
         />
       </head>
       <body>
