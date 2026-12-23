@@ -1,23 +1,25 @@
 {
-  "title": "Cookie Policy | Sheet Music to MIDI",
-  "description": "How aggregate page and click counts work and which browser privacy signals exclude your visits.",
+  "title": "Cookie Policy — Sheet Music to MIDI",
+  "description": "Cookie Policy for Sheet Music to MIDI: data practices, commitments, and how to reach the operator.",
   "h1": "Cookie Policy",
-  "heroText": "The site counts page views and clicks without setting analytics cookies, storing analytics data on your device or assigning a visitor or session ID.",
+  "heroText": "This page states the cookie policy for Sheet Music to MIDI. Practices change only after this page is updated.",
   "ctas": [],
   "sections": [
     {
-      "id": "signals",
-      "title": "Browser privacy signals",
-      "body": "Visits are excluded from these counts when your browser sends Do Not Track or Global Privacy Control. Individual events aren’t linked into a browsing history."
+      "id": "cookies",
+      "title": "Cookies",
+      "body": "This site uses no non-essential cookies, so no consent banner is required. If analytics or advertising cookies are ever introduced, this policy will be updated first and consent collected as described. To learn which pages help visitors, the live site counts page views and clicks in aggregate. These counts use no cookies, no visitor or session identifier and no storage on your device; individual counts are not linked to each other or to you, and browsers that send Do Not Track or Global Privacy Control are not counted."
     },
     {
-      "id": "controls",
-      "title": "Review stored data",
-      "body": "Use your browser’s site settings to inspect or clear local cookies for this domain. For records held separately from your browser, see the [privacy policy](/privacy/)."
+      "id": "non-affiliation",
+      "title": "Non-Affiliation",
+      "body": "This site is an independent, unofficial reference and is not affiliated with, sponsored by, or endorsed by any product or trademark holder it describes. All trademarks belong to their respective owners."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
-    "@type": "WebPage"
+    "@type": "WebPage",
+    "name": "Cookie Policy",
+    "dateModified": "2026-12-23"
   }
 }

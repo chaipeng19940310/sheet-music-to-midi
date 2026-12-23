@@ -1,34 +1,45 @@
 {
-  "title": "Privacy Policy | Sheet Music to MIDI",
-  "description": "See where recognition runs, what account and usage data the site keeps and how to request deletion.",
+  "title": "Privacy Policy — Sheet Music to MIDI",
+  "description": "Privacy Policy for Sheet Music to MIDI: data practices, commitments, and how to reach the operator.",
   "h1": "Privacy Policy",
-  "heroText": "The free converter processes your score in your browser without uploading it. Anonymous job summaries may include format, length and success, never the filename or content.",
+  "heroText": "This page states the privacy policy for Sheet Music to MIDI. Practices change only after this page is updated.",
   "ctas": [],
   "sections": [
     {
-      "id": "accounts",
-      "title": "Account and payment records",
-      "body": "For paid accounts, the site uses your email for sign-in, subscription management and support until account deletion. These records help fulfil your contract.",
-      "items": [
-        {
-          "title": "Payment details",
-          "body": "A hosted payment provider handles card details. The site keeps a payment reference to verify access for the subscription term plus the accounting period."
-        }
-      ]
+      "id": "data-categories",
+      "title": "Data Categories",
+      "body": "This site processes the following categories of data: What a visitor gives the tool (files, text, settings) (source: the visitor; purpose: to do the job the visitor asked for; retention: only for the request; not kept after it unless the visitor saves it; processor: the visitor's own browser; legal basis: contract); Account email (source: the visitor, at sign-in; purpose: sign-in, purchases and the receipts and notices that go with them; retention: while the account is open, then deleted on request; processor: the site's sign-in provider; legal basis: contract); Payment details (source: the visitor, at checkout; purpose: to take payment; retention: held by the payment provider, never by this site; processor: the hosted payment provider; legal basis: contract). No personal data beyond what is listed here is collected. To learn which pages help visitors, the live site counts page views and clicks in aggregate. These counts use no cookies, no visitor or session identifier and no storage on your device; individual counts are not linked to each other or to you, and browsers that send Do Not Track or Global Privacy Control are not counted."
     },
     {
-      "id": "logs",
-      "title": "Usage and retention",
-      "body": "The site has a legitimate interest in understanding usage. It keeps aggregate counts indefinitely and server logs without request bodies for 30 days; see [cookie preferences](/cookies/)."
+      "id": "processors",
+      "title": "Processors",
+      "body": "Who processes this data: the visitor's own browser handles What a visitor gives the tool (files, text, settings); the site's sign-in provider handles Account email; the hosted payment provider handles Payment details. No other party receives it."
     },
     {
-      "id": "rights",
-      "title": "Your data rights",
-      "body": "[Contact the owner](/contact/) to request access, correction or deletion of personal information. The owner responds within a reasonable time."
+      "id": "retention",
+      "title": "Retention",
+      "body": "How long each kind of data is kept: What a visitor gives the tool (files, text, settings): only for the request; not kept after it unless the visitor saves it; Account email: while the account is open, then deleted on request; Payment details: held by the payment provider, never by this site. When that period ends, the data is deleted."
+    },
+    {
+      "id": "rights-contact",
+      "title": "Rights/Contact",
+      "body": "You may ask what data relates to you, request corrections, or request deletion. Use the contact options available on this site; the operator responds within a reasonable time."
+    },
+    {
+      "id": "non-affiliation",
+      "title": "Non-Affiliation",
+      "body": "This site is an independent, unofficial reference and is not affiliated with, sponsored by, or endorsed by any product or trademark holder it describes. All trademarks belong to their respective owners."
+    },
+    {
+      "id": "your-files",
+      "title": "Your Files",
+      "body": "Processing that runs on your device uploads no file. The site records only an anonymous summary of each job (such as its length, format and whether it succeeded), never a file's content or name."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
-    "@type": "WebPage"
+    "@type": "WebPage",
+    "name": "Privacy Policy",
+    "dateModified": "2026-12-23"
   }
 }
