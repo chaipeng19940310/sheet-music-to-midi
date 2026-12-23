@@ -18,66 +18,66 @@
   "sections": [
     {
       "id": "converter",
-      "title": "Choose a practice page",
-      "body": "Start with a PDF, a PNG scan or a JPEG photo. If the PDF includes a cover, count from the first sheet in the file to find the music you want."
-    },
-    {
-      "id": "sample",
-      "title": "Hear the sample score",
-      "body": "Use the two printed measures to check what happens between browser playback and your music app. Keep the original page in view as you listen.",
+      "title": "Prepare one clear staff",
+      "body": "Choose a PDF, PNG or JPG with a simple printed melody. Start with one line of music, keeping all five staff lines, the clef and the ends of the measures in view.",
       "steps": [
         {
-          "title": "Listen by measure",
-          "body": "Run the sample in the converter. Play the first measure alone and follow the direction of the melody with your finger. Does each change in pitch go the way you expect?"
+          "title": "Frame the music",
+          "body": "Photograph the page from directly above. Keep shadows from the binding off the notes."
         },
         {
-          "title": "Check the join",
-          "body": "Listen to both measures together. Tap a steady beat across the bar line and notice when the second measure starts. Write down any gap or extra note you hear."
+          "title": "Match the staff",
+          "body": "Check the clef and meter in the options before you press Recognize score. A bass line read in treble clef will sound too high."
         },
         {
-          "title": "Replay your own download",
-          "body": "Before making corrections, save the standard MIDI file from this run. Import it into a blank project in your music app. Play the passage again and note separately whether you hear sound and whether the note timing matches the print."
+          "title": "Adjust for print quality",
+          "body": "If faint notes disappear, increase detection sensitivity. If specks turn into extra notes, reduce it and run recognition again."
         }
       ]
     },
     {
+      "id": "sample",
+      "title": "Listen to the two-bar study",
+      "body": "Try the sample score and follow the first four notes down from B5 to A5, G5 and F5. Compare the pitches in the editor with the printed notes above the staff. Change one pitch, play the passage again and listen for the difference before you download it."
+    },
+    {
       "id": "workflow",
-      "title": "Choose your practice file",
-      "body": "The best file to keep depends on what you want to do after conversion. For help preparing the page, follow the [step-by-step conversion guide](/how-to-convert-sheet-music-to-midi/).",
+      "title": "Practice with the MIDI file",
+      "body": "The download contains note events rather than a recording. Your player supplies the instrument sound. For a short test you can repeat with your own music, follow the [two-bar conversion guide](/how-to-convert-sheet-music-to-midi/).",
       "items": [
         {
-          "title": "Play along",
-          "body": "Choose MIDI to rehearse with a backing part. In a player that supports tempo changes, slow the passage until you can come in on the right beat after a rest."
+          "title": "Set a rehearsal tempo",
+          "body": "At 60 beats per minute, each quarter note takes one second. Start there if you need time to check each attack against the page."
         },
         {
-          "title": "Work on the notation",
-          "body": "Open the MusicXML score in a notation editor when you want to read the music on a staff, add fingerings or print a marked practice copy."
+          "title": "Check a difficult entrance",
+          "body": "Drag the playback position back to the previous measure. Count through the last beat before you play along with the next phrase."
         },
         {
-          "title": "Practice across page turns",
-          "body": "If a phrase starts at the bottom of one page and ends on the next, [compare multi-page plans](/pricing/) to keep it together in one file."
+          "title": "Keep your edits",
+          "body": "Download the .mid file after correcting pitches. Open it in a sequencer and check the first measure before working through a longer score."
         }
       ]
     },
     {
       "id": "limits",
-      "title": "Check small marks",
-      "body": "A readable melody can still contain a wrong note or a shortened beat. Look closely at the printed symbols near the first place where the music sounds different.",
+      "title": "What to check by ear",
+      "body": "Recognition works best with a single printed line. Treat the result as a draft, especially when notes overlap or several voices share a staff.",
       "items": [
         {
           "title": "A note ends early",
-          "body": "Check for a dot just to the right of the note. In 4/4, that dot changes a quarter note’s duration from one beat to one and a half. Glare can hide it."
+          "body": "A dot after a quarter note adds half a beat. Compare the spacing in your sequencer with the printed rhythm and adjust the note length if the dot was missed."
         },
         {
-          "title": "One note sounds too high",
-          "body": "Look for a flat just before the note or at the start of the line. If the photo cuts off the left margin, retake it with the whole staff visible."
+          "title": "A pitch sounds wrong",
+          "body": "Check the key signature and any accidental earlier in the measure. A flat can still apply even when it isn’t printed beside the second occurrence of a note."
         }
       ]
     },
     {
       "id": "return",
       "title": "Ready for your score?",
-      "body": "[Convert my sheet music](/#converter)"
+      "body": "Start with a passage you know well enough to sing."
     }
   ],
   "schema": {
