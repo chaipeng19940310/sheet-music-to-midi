@@ -1,0 +1,16 @@
+{
+  "name": "Sheet Music to MIDI",
+  "short_name": "Sheet Music to MIDI",
+  "description": "Convert printed sheet music to MIDI and listen by measure before downloading your file.",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#86dce9",
+  "theme_color": "#86dce9",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any"
+    }
+  ]
+}

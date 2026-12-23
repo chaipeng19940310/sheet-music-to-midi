@@ -1,8 +1,8 @@
 {
-  "title": "Sheet Music to MIDI: Free PDF and Photo Converter",
-  "description": "Use Sheet Music to MIDI to turn a printed PDF page or score photo into a free MIDI file. Hear and correct the notes before downloading.",
+  "title": "Sheet Music to MIDI: Free PDF, Scan and Photo Converter",
+  "description": "Convert printed sheet music to MIDI free, one page per project. Listen by measure in your browser and download a standard MIDI file or MusicXML score.",
   "h1": "Sheet Music to MIDI",
-  "heroText": "Scan sheet music to MIDI, then listen and download without signing in.",
+  "heroText": "Convert printed sheet music to MIDI free, one page per project. Your browser reads the notes on your device without uploading the score. No sign-in required.",
   "ctas": [
     {
       "label": "Convert my score",
@@ -10,226 +10,87 @@
       "primary": true
     },
     {
-      "label": "See a score example",
-      "href": "/#examples",
+      "label": "Try the sample score",
+      "href": "/#sample",
       "primary": false
     }
   ],
   "sections": [
     {
-      "id": "examples",
-      "title": "The sample page, read for real",
-      "body": "When you convert sheet music to MIDI, the converter reads the printed notation to extract each note’s pitch and duration. On this page it found eight notes across two measures. The result below is unedited. Follow the printed score as you listen, then run the sample in the converter to check the music measure by measure."
+      "id": "converter",
+      "title": "Choose a practice page",
+      "body": "Start with a PDF, a PNG scan or a JPEG photo. If the PDF includes a cover, count from the first sheet in the file to find the music you want."
     },
     {
-      "id": "project",
-      "title": "Keep a score together",
-      "body": "Preparing a longer assignment? Sheet Music to MIDI keeps the music together across page turns on [multi-page plans](/pricing/). New to the workflow? [Follow the five-step guide](/how-to-convert-sheet-music-to-midi/) from a clean page to a file you can play.",
-      "items": [
+      "id": "sample",
+      "title": "Hear the sample score",
+      "body": "Use the two printed measures to check what happens between browser playback and your music app. Keep the original page in view as you listen.",
+      "steps": [
         {
-          "title": "Private rehearsal material",
-          "body": "For details about score files and subscription data, read [how your files are handled](/privacy/)."
+          "title": "Listen by measure",
+          "body": "Run the sample in the converter. Play the first measure alone and follow the direction of the melody with your finger. Does each change in pitch go the way you expect?"
         },
         {
-          "title": "Permission to convert",
-          "body": "Use a score you have the right to convert. See the [Terms of Use](/terms/) before preparing or sharing a practice file from someone else’s edition."
+          "title": "Check the join",
+          "body": "Listen to both measures together. Tap a steady beat across the bar line and notice when the second measure starts. Write down any gap or extra note you hear."
+        },
+        {
+          "title": "Replay your own download",
+          "body": "Before making corrections, save the standard MIDI file from this run. Import it into a blank project in your music app. Play the passage again and note separately whether you hear sound and whether the note timing matches the print."
         }
       ]
     },
     {
-      "id": "prepare",
-      "title": "Prepare a readable scan or photo",
-      "body": "PDF previews help you identify the right page before recognition. The underlying [PDF rendering documentation](https://mozilla.github.io/pdf.js/) explains how a PDF page can be drawn in a browser (read December 6, 2026).",
+      "id": "workflow",
+      "title": "Choose your practice file",
+      "body": "The best file to keep depends on what you want to do after conversion. For help preparing the page, follow the [step-by-step conversion guide](/how-to-convert-sheet-music-to-midi/).",
       "items": [
         {
-          "title": "Look for lost ink",
-          "body": "Zoom in on a dotted quarter note. Glare or a high contrast setting can erase the tiny dot to its right. A dotted quarter lasts a beat and a half in 4/4. If playback cuts it short, compare that measure with the paper before editing. Rescan in grayscale if the dot is missing, then [choose the new scan](#score-picker)."
+          "title": "Play along",
+          "body": "Choose MIDI to rehearse with a backing part. In a player that supports tempo changes, slow the passage until you can come in on the right beat after a rest."
         },
         {
-          "title": "Check the printed number",
-          "body": "The number printed on the score may differ from its position in the file. A cover and a contents page can push the music labeled page 1 several pages into the PDF."
+          "title": "Work on the notation",
+          "body": "Open the MusicXML score in a notation editor when you want to read the music on a staff, add fingerings or print a marked practice copy."
         },
         {
-          "title": "Keep the left edge",
-          "body": "When taking sheet music photos, include the clefs, key signature and time signatures. Cropping those off may leave every notehead visible but remove the context that tells you how to read it."
-        },
-        {
-          "title": "Photograph straight on",
-          "body": "Lay the page flat and hold the camera parallel to it. Near a tight binding, curved staff lines can put a note closer to the wrong line. Retake the photo rather than guessing."
-        }
-      ]
-    },
-    {
-      "id": "photo-check",
-      "title": "Can you use this photo?",
-      "body": "Before converting an image to MIDI, zoom in on the smallest notes in your JPEG or PNG. Check the corners as well as the center. Can you trace all five staff lines, see the gaps between adjacent noteheads and tell a sharp from a natural? If so, try the photo. Keep the clef and both ends of every staff in view."
-    },
-    {
-      "id": "photo-comparison",
-      "title": "The same two measures, photographed twice",
-      "body": "Try this with your own printed score. Pick two measures with a rest or a change in pitch. Take one photo from your reading position and another directly above the flat page in even light. Keep the same music in both frames.",
-      "items": [
-        {
-          "title": "Measure 1 · Pitch",
-          "body": "Convert each photo separately. Compare the first and last pitches with the print. Listen for the direction of the melody, then check each note against its line or space."
-        },
-        {
-          "title": "Measure 2 · Rhythm",
-          "body": "Count the beats as you listen. Does the next note start on the right beat after a rest or a held note? Write down any corrections each photo needs before switching files."
-        }
-      ]
-    },
-    {
-      "id": "photo-crop",
-      "title": "Crop the original or retake the shot?",
-      "body": "Crop if the music is sharp but the desk or a facing page fills the frame. Leave a little white space around the outermost marks. Retake if glare hides a note, the staff bends into the binding or a barline is cut off. Cropping can’t restore missing detail. To convert your [sheet music photo to MIDI](#converter), choose the JPEG or PNG above and select Convert to MIDI. Recognition runs in your browser. Listen, check each measure against the print, review the pitches and download the MIDI file."
-    },
-    {
-      "id": "verification",
-      "title": "Check the measures",
-      "body": "Use playback to find the spot that sounds wrong, then compare that measure and part with the print before you correct it.",
-      "items": [
-        {
-          "title": "Compare the pitch",
-          "body": "A note on a line can be mistaken for one in the adjacent space. Check its vertical position on the staff and look for a sharp, flat or natural before changing the note."
-        },
-        {
-          "title": "Check the first beat",
-          "body": "If a part comes in early, count from the start of the bar. A missing rest can make an otherwise correct sequence sound displaced against another part."
-        },
-        {
-          "title": "Listen across a barline",
-          "body": "A tied note should keep sounding into the next bar without striking again. Listen to both sides of the join; checking only one bar can hide the extra attack."
-        },
-        {
-          "title": "Hear the part in context",
-          "body": "An isolated line makes a stray note easier to hear. After a correction, listen with the other parts to check where the lines meet, especially when the two hands have different rhythms."
+          "title": "Practice across page turns",
+          "body": "If a phrase starts at the bottom of one page and ends on the next, [compare multi-page plans](/pricing/) to keep it together in one file."
         }
       ]
     },
     {
       "id": "limits",
-      "title": "Know what won’t read",
-      "body": "The converter reads clear printed staff notation. Handwritten scores, tablature and recordings aren’t supported.",
+      "title": "Check small marks",
+      "body": "A readable melody can still contain a wrong note or a shortened beat. Look closely at the printed symbols near the first place where the music sounds different.",
       "items": [
         {
-          "title": "Smudged and crowded notation",
-          "body": "On a dense page, beams and stems can run together in the image. Use a cleaner copy if the symbols themselves are hard to distinguish, even before recognition."
+          "title": "A note ends early",
+          "body": "Check for a dot just to the right of the note. In 4/4, that dot changes a quarter note’s duration from one beat to one and a half. Glare can hide it."
         },
         {
-          "title": "Readable but uncertain",
-          "body": "If a page is readable but the result is uncertain, you can continue and review the notes. Compare against the actual score rather than assuming that a plausible phrase is the written one."
-        },
-        {
-          "title": "Start from the source if you can",
-          "body": "If you already have the editable score in your notation program, export directly from that program. Reading a picture would introduce a recognition step you don’t need."
-        },
-        {
-          "title": "Know what MIDI leaves out",
-          "body": "A rehearsal file carries note events, not the printed layout. Keep the score for fingering, lyrics and rehearsal marks rather than expecting them in the export."
-        }
-      ]
-    },
-    {
-      "id": "export",
-      "title": "Check the downloaded file",
-      "body": "The MIDI download uses the same corrected note events you heard in the browser. The [MIDI file documentation](https://github.com/Tonejs/Midi) describes the format’s track and note data (read December 6, 2026).",
-      "steps": [
-        {
-          "title": "Open it in your music software",
-          "body": "Import the file into a digital audio workstation or a MIDI player. In a workstation, assign an instrument if the imported notes are visible but there’s no sound. The file itself isn’t a recording."
-        },
-        {
-          "title": "Find the passage you checked",
-          "body": "Locate the correction you made and play through it. With a score on a grand staff, compare the MIDI tracks with the intended upper and lower parts before sending the file to a student."
-        },
-        {
-          "title": "Keep the source close",
-          "body": "Give the exported file a name that identifies the edition and page. If two students have different editions, matching page numbers alone may not identify the same passage."
-        }
-      ]
-    },
-    {
-      "id": "faq",
-      "title": "Questions before you convert",
-      "body": "The short answers to what people ask before they hand a page over: what the converter can read, what to do when a note comes out wrong, and what the downloaded file contains.",
-      "faq": [
-        {
-          "question": "What can the converter read?",
-          "answer": "Clear printed staff notation: a PDF page or a photo of a printed score, with the clefs, key signature and time signatures in frame. Handwriting, tablature and recordings are not supported: a handwritten or tabbed page has no printed staff for the converter to read, and an audio recording has no page at all."
-        },
-        {
-          "question": "A note is read wrong: what do I do?",
-          "answer": "Find it by measure and part in the result, correct that note there, and export again. The playback and the MIDI download are built from the same notes, so one correction changes both, and you can listen across a barline before you keep the file."
-        },
-        {
-          "question": "What does the MIDI leave out?",
-          "answer": "Engraving and layout stay on the printed page: page breaks, system spacing, fingering, lyrics and rehearsal marks are not carried into the file. A MIDI file holds the notes, their timing and their durations, so keep the score beside it for everything that is not a note."
-        },
-        {
-          "question": "The page is inside a book: how should I photograph it?",
-          "answer": "Retake it flat. Lay the page as flat as the binding allows, hold the camera parallel to it, and keep the clefs and key signature in the frame. A cropped clef leaves the rest of the line to guesswork."
-        },
-        {
-          "question": "Does it work on a phone?",
-          "answer": "Yes. The converter runs in the browser on a phone, tablet or computer, and the page is read on your device rather than uploaded. A clear photo or a PDF page is all it needs, so a phone photo taken straight on works as well as a scan."
-        },
-        {
-          "question": "What exactly do I download?",
-          "answer": "A standard MIDI file (.mid) that you import into notation software or a DAW, for example MuseScore, Sibelius, Logic or GarageBand, for example. It holds the notes you just heard, not a recording, so assign an instrument in your software if the imported track is silent."
+          "title": "One note sounds too high",
+          "body": "Look for a flat just before the note or at the start of the line. If the photo cuts off the left margin, retake it with the whole staff visible."
         }
       ]
     },
     {
       "id": "return",
-      "title": "Try your own score",
-      "body": "Sheet Music to MIDI starts with the page you need for your next rehearsal: bring the print, check the notes the tool read, and download the file."
+      "title": "Ready for your score?",
+      "body": "[Convert my sheet music](/#converter)"
     }
   ],
   "schema": {
     "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "SoftwareApplication",
-        "name": "Sheet Music to MIDI",
-        "url": "https://sheet-musictomidi.com/",
-        "applicationCategory": "MultimediaApplication",
-        "operatingSystem": "Web browser",
-        "offers": {
-          "@type": "Offer",
-          "price": 0,
-          "priceCurrency": "USD"
-        }
-      },
-      {
-        "@type": "FAQPage",
-        "mainEntity": [
-          {
-            "@type": "Question",
-            "name": "What can the converter read?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Clear printed staff notation: a PDF page or a photo of a printed score, with the clefs, key signature and time signatures in frame. Handwriting, tablature and recordings are not supported."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "What does the MIDI leave out?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Engraving and layout stay on the printed page: page breaks, system spacing, fingering, lyrics and rehearsal marks are not carried into the file. A MIDI file holds the notes, their timing and their durations."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "What exactly do I download?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "A standard MIDI file (.mid) that you import into notation software or a DAW. It holds the notes you heard, not a recording."
-            }
-          }
-        ]
-      }
-    ]
+    "@type": "SoftwareApplication",
+    "name": "Sheet Music to MIDI",
+    "url": "https://sheet-musictomidi.com/",
+    "applicationCategory": "MultimediaApplication",
+    "operatingSystem": "Web browser",
+    "offers": {
+      "@type": "Offer",
+      "price": 0,
+      "priceCurrency": "USD"
+    }
   }
 }

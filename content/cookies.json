@@ -1,0 +1,23 @@
+{
+  "title": "Cookie Policy | Sheet Music to MIDI",
+  "description": "How aggregate page and click counts work and which browser privacy signals exclude your visits.",
+  "h1": "Cookie Policy",
+  "heroText": "The site counts page views and clicks without setting analytics cookies, storing analytics data on your device or assigning a visitor or session ID.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "signals",
+      "title": "Browser privacy signals",
+      "body": "Visits are excluded from these counts when your browser sends Do Not Track or Global Privacy Control. Individual events aren’t linked into a browsing history."
+    },
+    {
+      "id": "controls",
+      "title": "Review stored data",
+      "body": "Use your browser’s site settings to inspect or clear local cookies for this domain. For records held separately from your browser, see the [privacy policy](/privacy/)."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage"
+  }
+}

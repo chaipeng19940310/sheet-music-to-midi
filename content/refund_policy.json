@@ -1,58 +1,28 @@
 {
-  "title": "Refund Policy: Sheet Music to MIDI",
-  "description": "Refund Policy for Sheet Music to MIDI: data practices, commitments, and how to reach the operator.",
+  "title": "Refund Policy | Sheet Music to MIDI",
+  "description": "Check the refund window, unused allowance rule and cancellation date for your subscription.",
   "h1": "Refund Policy",
-  "heroText": "This page states the refund policy for Sheet Music to MIDI. Practices change only after this page is updated.",
+  "heroText": "Cancel to stop renewals. To ask for money back on a charge, send a separate request through [Contact](/contact/).",
   "ctas": [],
   "sections": [
     {
-      "id": "refund-window-for-monthly-plans",
-      "title": "Refund Window For Monthly Plans",
-      "body": "Payments are taken by a hosted payment provider; this site never sees or stores your card details. Prices and any tax that applies are shown at checkout.",
-      "items": [
-        {
-          "title": "14 days from a charge",
-          "body": "Within 14 days of a charge, if you have not used the paid allowance that charge covers, ask through the site's contact options for a full refund."
-        },
-        {
-          "title": "Used periods",
-          "body": "A period or allowance already used is not refunded, except where the law requires it."
-        },
-        {
-          "title": "If a paid feature fails",
-          "body": "If a fault of ours keeps a paid feature from working, ask for a refund in proportion."
-        },
-        {
-          "title": "Your consumer rights",
-          "body": "Nothing here limits the rights you have under the consumer law of where you live."
-        }
-      ]
+      "id": "window",
+      "title": "Monthly plans: unused allowances",
+      "body": "Within 14 days of a charge, you can request a full refund if you haven’t used the paid allowance it covers. Used periods or allowances are not refundable except where required by law."
     },
     {
-      "id": "cancellation-effective-date",
-      "title": "Cancellation Effective Date",
-      "body": "A subscription is billed in advance for the period you choose and renews until you cancel. You can cancel at any time from your billing portal: the “Manage or cancel your subscription” button on the [pricing page](/pricing/), or “Manage subscription” in the site footer, opens it.",
-      "items": [
-        {
-          "title": "No further charge",
-          "body": "Once you cancel, no further charge is made on that subscription."
-        },
-        {
-          "title": "What stays available",
-          "body": "What you paid for stays available until the end of the period already paid, and then the plan ends."
-        }
-      ]
+      "id": "fault",
+      "title": "If a paid feature fails",
+      "body": "If our fault prevents you from using a paid feature, ask for a proportional refund. Your local consumer rights remain unchanged."
     },
     {
-      "id": "non-affiliation",
-      "title": "Non-Affiliation",
-      "body": "This site is an independent, unofficial reference and is not affiliated with, sponsored by, or endorsed by any product or trademark holder it describes. All trademarks belong to their respective owners."
+      "id": "cancel",
+      "title": "When cancellation takes effect",
+      "body": "You can cancel anytime through the billing portal on the [pricing page](/pricing/). No further charges apply to that subscription, and access continues until the end of the paid period."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
-    "@type": "WebPage",
-    "name": "Refund Policy",
-    "dateModified": "2026-12-06"
+    "@type": "WebPage"
   }
 }

@@ -1,0 +1,140 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-06T20:19:49.101Z",
+  "assets": {
+    "/images/bound-score.jpg": {
+      "path": "/images/bound-score.jpg",
+      "width": 1880,
+      "height": 1220,
+      "orientation": "landscape",
+      "dominantColors": [
+        "#bbbbbb",
+        "#c7c7c7",
+        "#a8a8a8",
+        "#989898",
+        "#797979"
+      ],
+      "contentDescription": "Open bound books and music scores in black and white, showing pages of printed notation and a page of prose text.",
+      "subjectTags": [
+        "sheet music",
+        "bound book",
+        "black and white",
+        "notation",
+        "printed pages"
+      ],
+      "composition": "full-scene",
+      "textDensity": "heavy",
+      "qualityScore": 70,
+      "suitableRoles": [
+        "atmospheric-background",
+        "section-media"
+      ],
+      "usage": "reference-only",
+      "annotator": "vlm",
+      "annotatedAt": "2026-12-06T20:19:49.101Z",
+      "sourceEtag": "0cb22dd5ef2969a278912186b5dd92a9"
+    },
+    "/images/flat-score.jpg": {
+      "path": "/images/flat-score.jpg",
+      "width": 1880,
+      "height": 1255,
+      "orientation": "landscape",
+      "dominantColors": [
+        "#cac9c8",
+        "#bbb9b7",
+        "#a9a9a8",
+        "#d0cfce",
+        "#b2afac"
+      ],
+      "contentDescription": "Printed sheet music pages spread flat on a surface, including a lead sheet with chord symbols and handwritten annotations.",
+      "subjectTags": [
+        "sheet music",
+        "lead sheet",
+        "printed pages",
+        "jazz",
+        "annotations"
+      ],
+      "composition": "full-scene",
+      "textDensity": "some",
+      "qualityScore": 80,
+      "suitableRoles": [
+        "atmospheric-background",
+        "section-media",
+        "gallery-media"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-12-06T20:19:49.101Z",
+      "sourceEtag": "64e9ff69b3dfb18d0fbdc53e8e8cb053"
+    },
+    "/images/practice-part.jpg": {
+      "path": "/images/practice-part.jpg",
+      "width": 868,
+      "height": 1300,
+      "orientation": "portrait",
+      "dominantColors": [
+        "#b9b7b7",
+        "#0c0c0e",
+        "#aaa8a7",
+        "#9b9894",
+        "#7a675b"
+      ],
+      "contentDescription": "Hands holding printed sheet music pages in front of an upright piano with strings and tuning pins visible, including a page titled What A Wonderful World.",
+      "subjectTags": [
+        "sheet music",
+        "piano",
+        "hands",
+        "printed score",
+        "rehearsal"
+      ],
+      "composition": "full-scene",
+      "textDensity": "some",
+      "qualityScore": 78,
+      "suitableRoles": [
+        "hero-subject",
+        "section-media",
+        "gallery-media"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-12-06T20:19:49.101Z",
+      "sourceEtag": "ba4be29ba2cdb858e979eaeef86e4add"
+    },
+    "/images/score-in-hand.png": {
+      "path": "/images/score-in-hand.png",
+      "width": 1880,
+      "height": 1253,
+      "orientation": "landscape",
+      "dominantColors": [
+        "#d3d6d9",
+        "#dee2e6",
+        "#c9c8ca",
+        "#676766",
+        "#d9dde2"
+      ],
+      "contentDescription": "A person's hand with a ring holding a printed sheet of piano music, seated in blue jeans, with books visible below.",
+      "subjectTags": [
+        "sheet music",
+        "hands",
+        "printed score",
+        "casual",
+        "close-up"
+      ],
+      "composition": "full-scene",
+      "textDensity": "some",
+      "qualityScore": 82,
+      "suitableRoles": [
+        "hero-subject",
+        "section-media",
+        "gallery-media"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-12-06T20:19:49.101Z",
+      "sourceEtag": "038197a69d6146d379adff8288e6c9c8"
+    }
+  },
+  "vision": {
+    "lastVlmSuccessAt": "2026-12-06T20:19:49.101Z"
+  }
+}

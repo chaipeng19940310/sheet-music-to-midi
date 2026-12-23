@@ -1,0 +1,23 @@
+{
+  "title": "Refund Requests | Sheet Music to MIDI",
+  "description": "Find the refund policy and prepare details about a subscription charge or a paid feature problem.",
+  "h1": "Refund requests",
+  "heroText": "Check the [Refund Policy](/refund-policy/) for eligibility before preparing a request.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "receipt",
+      "title": "Find the right payment",
+      "body": "Match your receipt to the billing period in question, especially if you changed plans between renewals."
+    },
+    {
+      "id": "issue",
+      "title": "Describe the interruption",
+      "body": "For a failed paid feature, note when it stopped working and which part of the conversion you couldn’t finish. Send the details through the [contact form](/contact/)."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage"
+  }
+}

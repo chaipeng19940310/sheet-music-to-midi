@@ -1,63 +1,34 @@
 {
-  "title": "Privacy Policy: Sheet Music to MIDI",
-  "description": "Privacy Policy for Sheet Music to MIDI: scores are processed entirely in your browser, we set no cookies, and questions go to hello@sheet-musictomidi.com.",
+  "title": "Privacy Policy | Sheet Music to MIDI",
+  "description": "See where recognition runs, what account and usage data the site keeps and how to request deletion.",
   "h1": "Privacy Policy",
-  "heroText": "This page states the privacy policy for Sheet Music to MIDI. Practices change only after this page is updated.",
+  "heroText": "The free converter processes your score in your browser without uploading it. Anonymous job summaries may include format, length and success, never the filename or content.",
   "ctas": [],
   "sections": [
     {
-      "id": "data-categories-email-payment-reference-aggregat",
-      "title": "Data Categories (Email, Payment Reference, Aggregate Counts)",
-      "body": "This site processes the following categories of data. No personal data beyond what is listed here is collected. To learn which pages help visitors, the live site counts page views and clicks in aggregate. These counts use no cookies, no visitor or session identifier and no storage on your device; individual counts are not linked to each other or to you, and browsers that send Do Not Track or Global Privacy Control are not counted.",
-      "table": {
-        "columns": ["Data", "Source", "Purpose", "Processor", "Legal basis"],
-        "rows": [
-          { "cells": ["none (score file)", "browser", "free tier: page selection, recognition, playback, correction and MIDI export run entirely in the visitor's browser; score leaves the browser only via the visitor's own download", "first party (no external call)", "not_applicable"] },
-          { "cells": ["account/email", "form (paid sign-in only)", "login, subscription management, support contact", "first party", "contract"] },
-          { "cells": ["payment-reference", "processor", "subscription status and entitlement reference only; no card data touches this site", "hosted payment provider", "contract"] },
-          { "cells": ["log/usage", "server and browser, cookieless", "aggregate page and interaction counts; standard short-lived server logs with no request bodies", "first party", "legitimate interest"] }
-        ]
-      }
+      "id": "accounts",
+      "title": "Account and payment records",
+      "body": "For paid accounts, the site uses your email for sign-in, subscription management and support until account deletion. These records help fulfil your contract.",
+      "items": [
+        {
+          "title": "Payment details",
+          "body": "A hosted payment provider handles card details. The site keeps a payment reference to verify access for the subscription term plus the accounting period."
+        }
+      ]
     },
     {
-      "id": "payment-processor-named",
-      "title": "Payment Processor Named",
-      "body": "Who processes this data: first party (no external call) handles none; first party handles account/email, log/usage; hosted payment provider handles payment-reference. No other party receives it."
+      "id": "logs",
+      "title": "Usage and retention",
+      "body": "The site has a legitimate interest in understanding usage. It keeps aggregate counts indefinitely and server logs without request bodies for 30 days; see [cookie preferences](/cookies/)."
     },
     {
-      "id": "retention-and-deletion",
-      "title": "Retention And Deletion",
-      "body": "How long each kind of data is kept. When that period ends, the data is deleted.",
-      "table": {
-        "columns": ["Data", "Kept for"],
-        "rows": [
-          { "cells": ["none", "no storage; the score leaves the browser only via the visitor's own download"] },
-          { "cells": ["account/email", "until account deletion"] },
-          { "cells": ["payment-reference", "life of subscription plus accounting period"] },
-          { "cells": ["log/usage", "aggregate indefinitely; logs 30 days"] }
-        ]
-      }
-    },
-    {
-      "id": "rights-and-contact-email",
-      "title": "Rights And Contact Email",
-      "body": "You may ask what data relates to you, request corrections, or request deletion. Use the contact options available on this site; the operator responds within a reasonable time."
-    },
-    {
-      "id": "non-affiliation",
-      "title": "Non-Affiliation",
-      "body": "This site is an independent, unofficial reference and is not affiliated with, sponsored by, or endorsed by any product or trademark holder it describes. All trademarks belong to their respective owners."
-    },
-    {
-      "id": "your-files",
-      "title": "Your Files",
-      "body": "Processing that runs on your device uploads no file. The site records only an anonymous summary of each job (such as its length, format and whether it succeeded), never a file's content or name."
+      "id": "rights",
+      "title": "Your data rights",
+      "body": "[Contact the owner](/contact/) to request access, correction or deletion of personal information. The owner responds within a reasonable time."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
-    "@type": "WebPage",
-    "name": "Privacy Policy",
-    "dateModified": "2026-12-06"
+    "@type": "WebPage"
   }
 }
