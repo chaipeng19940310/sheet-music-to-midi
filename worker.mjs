@@ -490,8 +490,8 @@ async function handleCheckout(req, env, url) {
   const priceId = env[`PRICE_${tier.toUpperCase()}_${period.toUpperCase()}`];
   if (!priceId) return checkoutFailure(req, "checkoutUnavailable", "price_not_configured", 503, env);
   params.set("line_items[0][price]", priceId);
-  params.set("metadata[shipsite_project_id]", env.SHIPSITE_PROJECT_ID || "");
-  params.set("subscription_data[metadata][shipsite_project_id]", env.SHIPSITE_PROJECT_ID || "");
+  params.set("metadata[shipsite_project_id]", env.SHIPSITE_PROJECT_ID);
+  params.set("subscription_data[metadata][shipsite_project_id]", env.SHIPSITE_PROJECT_ID);
   params.set("subscription_data[metadata][shipsite_tier_id]", plan || `${tier}-${period === "year" ? "year" : "month"}`);
   if (trial) {
     const firstOrder = await env.DB
@@ -1043,7 +1043,7 @@ async function handleApi(req, env) {
   }
   if (path === "/api/pay/status" && method === "GET") {
     const key = stripeKey(env);
-    return json({ keysBound: Boolean(key), mode: key && key.startsWith("sk_live_") ? "live" : "test" });
+    return json({ project: env.SHIPSITE_PROJECT_ID, products: env.STRIPE_PRODUCTS?.split(",") ?? [], keysBound: Boolean(key), mode: /^(sk|rk)_live_/.test(key) ? "live" : "test" });
   }
   if (path === "/api/usage/pages" && method === "POST") {
     return handleUsage(req, env);
@@ -1146,16 +1146,6 @@ export default {
         status: 301,
         headers: { Location: target.toString() },
       });
-    }
-    // Keep the short policy URLs working without duplicating the canonical pages.
-    if (request.method === "GET" || request.method === "HEAD") {
-      const policyPath = /^\/cookies\/?$/.test(url.pathname) ? "/privacy/"
-        : /^\/refund\/?$/.test(url.pathname) ? "/refund-policy/" : null;
-      if (policyPath) {
-        const headers = new Headers({ Location: policyPath + url.search });
-        if (!isProduction) headers.set("X-Robots-Tag", "noindex, nofollow");
-        return new Response(null, { status: 308, headers });
-      }
     }
     // page URLs get their trailing slash (not /api, which is handled above)
     const isAsset = /^\/(_next|pdfjs|images|favicon|logo|indexnow-key)/.test(url.pathname) || /\.[A-Za-z0-9]+$/.test(url.pathname);
