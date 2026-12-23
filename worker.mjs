@@ -1061,9 +1061,54 @@ async function handleApi(req, env) {
   return err("not_found", 404);
 }
 
+// ---------- public host + retained style helpers ----------
+// Production only: the www alias of the configured canonical host moves to the canonical host,
+// for static public pages only — never API, auth, payment or preview hosts, never a URL carrying
+// an OAuth/session token. Returns null (no redirect) for every uncertain or conflicting case.
+export function publicHostRedirect(request, env) {
+  if (env.SHIPSITE_ENVIRONMENT !== "production" || !["GET", "HEAD"].includes(request.method)) return null;
+  const url = new URL(request.url);
+  let site;
+  try { site = new URL(env.NEXT_PUBLIC_SITE_URL); } catch { return null; }
+  if (site.protocol !== "https:" || site.port || site.pathname !== "/" || url.port || url.protocol !== "https:" ||
+      !site.hostname.includes(".") || /(?:^|\.)(?:workers\.dev|pages\.dev|localhost)$/.test(site.hostname)) return null;
+  const twin = site.hostname.startsWith("www.") ? site.hostname.slice(4) : "www." + site.hostname;
+  if (url.hostname !== twin || !/^\/(?:[a-z0-9-]+\/)*[a-z0-9-]*$|^\/(?:robots\.txt|sitemap\.xml)$/i.test(url.pathname) ||
+      /\/(?:api|auth|oauth|callback|login|logout|sign-?in|sign-?up|account|billing|checkout|pay|payment|webhook|admin)(?:\/|$)/i.test(url.pathname) ||
+      /(?:^|[?&])(?:code|token|state|session_id)=/i.test(url.search)) return null;
+  url.hostname = site.hostname;
+  return url.href;
+}
+
+// Production only: on a 404 for a public hashed CSS asset, restore the exact cached response for
+// that same public URL (deployed files are immutable, so the cached copy is the right one);
+// otherwise cache the freshly served public CSS for later. Cache trouble never blocks delivery.
+async function retainedStyle(request, response, env, ctx) {
+  const url = new URL(request.url);
+  if (env.SHIPSITE_ENVIRONMENT !== "production" || request.method !== "GET" || url.search ||
+      request.headers.has("Authorization") || request.headers.has("Range") ||
+      !/^\/(?:_next\/static\/(?:chunks|css)|__shipsite\/static)\/(?:recipe\.)?[a-z0-9_-]{8,}\.css$/i.test(url.pathname)) return response;
+  try {
+    const cache = globalThis.caches?.default;
+    if (!cache) return response;
+    if (response.status === 404) {
+      const old = await cache.match(url.href);
+      if (old?.status === 200 && old.headers.get("X-Shipsite-Style") === "1" && /^text\/css\b/i.test(old.headers.get("Content-Type"))) return old;
+    }
+    if (ctx?.waitUntil && response.status === 200 && /^text\/css\b/i.test(response.headers.get("Content-Type")) &&
+        !response.headers.has("Set-Cookie") && !/private|no-store/i.test(response.headers.get("Cache-Control"))) {
+      const copy = new Response(response.clone().body, { headers: {
+        "Content-Type": "text/css; charset=utf-8", "Cache-Control": "public, max-age=2592000, immutable", "X-Shipsite-Style": "1",
+      } });
+      ctx.waitUntil(cache.put(url.href, copy).catch(() => {}));
+    }
+  } catch { /* Cache availability never blocks asset delivery. */ }
+  return response;
+}
+
 // ---------- static + transport ----------
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const host = url.host;
     const isProduction = env.ENVIRONMENT === "production";
@@ -1092,12 +1137,6 @@ export default {
         status: request.method === "GET" || request.method === "HEAD" ? 301 : 308,
         headers: { Location: https.toString() },
       });
-    }
-    // Only the duplicate public homepage, never checkout, auth or API paths.
-    if (isProduction && productionHost === "sheet-musictomidi.com" && host === `www.${productionHost}` &&
-        url.pathname === "/" && (request.method === "GET" || request.method === "HEAD")) {
-      url.hostname = productionHost;
-      return Response.redirect(url.href, 301);
     }
     // production: workers.dev host → the site's own domain
     if (isProduction && productionHost && host !== productionHost && !IS_DEV_HOST(host) && host.endsWith(".workers.dev")) {
@@ -1129,6 +1168,12 @@ export default {
       });
     }
 
+    // Static public pages on the www alias of the canonical production host move to the
+    // canonical host. This runs after the custom routes above; publicHostRedirect itself
+    // refuses API/auth/payment paths, token-carrying queries, non-https and the preview.
+    const publicRedirect = publicHostRedirect(request, env);
+    if (publicRedirect) return Response.redirect(publicRedirect, 301);
+
     const assetRequest = new Request(url.toString(), request);
     // A bodyless 304 would replace the cached page's CSP with an empty hash list.
     if (url.pathname.endsWith("/") || url.pathname.endsWith(".html")) {
@@ -1136,6 +1181,10 @@ export default {
       assetRequest.headers.delete("If-Modified-Since");
     }
     let res = await env.ASSETS.fetch(assetRequest);
+    // Production only: on a 404 for a public hashed CSS file, the cached copy of the exact
+    // same URL is restored instead. Awaited before the security headers below are applied,
+    // so a restored 200 skips the 404 page substitution and keeps every header from it.
+    res = await retainedStyle(request, res, env, ctx);
     const ct = res.headers.get("Content-Type") || "";
     const isHtml = ct.includes("text/html");
     const status = res.status;
