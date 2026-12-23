@@ -1,5 +1,6 @@
 export type UiStrings = {
   chooseFile: string;
+  sampleCredit: string;
   trySample: string;
   addScore: string;
   recognize: string;
@@ -61,6 +62,7 @@ export type UiStrings = {
 
 export const en: UiStrings = {
   chooseFile: "Choose file",
+  sampleCredit: "Two-bar study by Sheet Music to MIDI (CC0)",
   trySample: "Try the sample score",
   addScore: "Add a score to recognize",
   recognize: "Recognize score",
@@ -125,3 +127,88 @@ export const ui = en;
 export function uiStringsFor(_lang?: string): UiStrings {
   return en;
 }
+
+export const scoreOptions={
+  "clef": {
+    "id": "clef",
+    "kind": "select",
+    "label": "Clef",
+    "options": [
+      {
+        "value": "treble",
+        "label": "Treble"
+      },
+      {
+        "value": "bass",
+        "label": "Bass"
+      },
+      {
+        "value": "piano",
+        "label": "Piano: alternating"
+      },
+      {
+        "value": "alto",
+        "label": "Alto"
+      }
+    ]
+  },
+  "meter": {
+    "id": "meter",
+    "kind": "select",
+    "label": "Time signature",
+    "options": [
+      {
+        "value": "4/4",
+        "label": "4/4"
+      },
+      {
+        "value": "3/4",
+        "label": "3/4"
+      },
+      {
+        "value": "2/4",
+        "label": "2/4"
+      },
+      {
+        "value": "6/8",
+        "label": "6/8"
+      },
+      {
+        "value": "9/8",
+        "label": "9/8"
+      },
+      {
+        "value": "12/8",
+        "label": "12/8"
+      },
+      {
+        "value": "2/2",
+        "label": "2/2"
+      },
+      {
+        "value": "3/8",
+        "label": "3/8"
+      }
+    ]
+  },
+  "sensitivity": {
+    "id": "sensitivity",
+    "kind": "select",
+    "label": "Note detection",
+    "options": [
+      {
+        "value": "normal",
+        "label": "Normal"
+      },
+      {
+        "value": "more",
+        "label": "More notes"
+      },
+      {
+        "value": "less",
+        "label": "Fewer notes"
+      }
+    ]
+  }
+};
+export const teacherResult = {title:'Turn a longer score into one MIDI file',bullets:['Combine up to 10 pages instead of converting one at a time.', 'Export 60 pages per month with Teacher.'],workaround:'Single-page MIDI downloads remain free.'};

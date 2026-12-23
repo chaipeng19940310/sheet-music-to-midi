@@ -1,46 +1,28 @@
 {
-  "title": "Privacy Policy: Sheet Music to MIDI",
-  "description": "Privacy Policy for Sheet Music to MIDI: scores are processed entirely in your browser, we set no cookies, and questions go to hello@sheet-musictomidi.com.",
+  "title": "Privacy Policy — Sheet Music to MIDI",
+  "description": "Privacy Policy for Sheet Music to MIDI: data practices, commitments, and how to reach the operator.",
   "h1": "Privacy Policy",
   "heroText": "This page states the privacy policy for Sheet Music to MIDI. Practices change only after this page is updated.",
   "ctas": [],
   "sections": [
     {
-      "id": "data-categories-email-payment-reference-aggregat",
-      "title": "Data Categories (Email, Payment Reference, Aggregate Counts)",
-      "body": "This site processes the following categories of data. No personal data beyond what is listed here is collected. To learn which pages help visitors, the live site counts page views and clicks in aggregate. These counts use no cookies, no visitor or session identifier and no storage on your device; individual counts are not linked to each other or to you, and browsers that send Do Not Track or Global Privacy Control are not counted.",
-      "table": {
-        "columns": ["Data", "Source", "Purpose", "Processor", "Legal basis"],
-        "rows": [
-          { "cells": ["none (score file)", "browser", "free tier: page selection, recognition, playback, correction and MIDI export run entirely in the visitor's browser; score leaves the browser only via the visitor's own download", "first party (no external call)", "not_applicable"] },
-          { "cells": ["account/email", "form (paid sign-in only)", "login, subscription management, support contact", "first party", "contract"] },
-          { "cells": ["payment-reference", "processor", "subscription status and entitlement reference only; no card data touches this site", "hosted payment provider", "contract"] },
-          { "cells": ["log/usage", "server and browser, cookieless", "aggregate page and interaction counts; standard short-lived server logs with no request bodies", "first party", "legitimate interest"] }
-        ]
-      }
+      "id": "data-categories",
+      "title": "Data Categories",
+      "body": "This site processes the following categories of data: What a visitor gives the tool (files, text, settings) (source: the visitor; purpose: to do the job the visitor asked for; retention: only for the request; not kept after it unless the visitor saves it; processor: the visitor's own browser; legal basis: contract); Account email (source: the visitor, at sign-in; purpose: sign-in, purchases and the receipts and notices that go with them; retention: while the account is open, then deleted on request; processor: the site's sign-in provider; legal basis: contract); Payment details (source: the visitor, at checkout; purpose: to take payment; retention: held by the payment provider, never by this site; processor: the hosted payment provider; legal basis: contract). No personal data beyond what is listed here is collected. To learn which pages help visitors, the live site counts page views and clicks in aggregate. These counts use no cookies, no visitor or session identifier and no storage on your device; individual counts are not linked to each other or to you, and browsers that send Do Not Track or Global Privacy Control are not counted."
     },
     {
-      "id": "payment-processor-named",
-      "title": "Payment Processor Named",
-      "body": "Who processes this data: first party (no external call) handles none; first party handles account/email, log/usage; hosted payment provider handles payment-reference. No other party receives it."
+      "id": "processors",
+      "title": "Processors",
+      "body": "Who processes this data: the visitor's own browser handles What a visitor gives the tool (files, text, settings); the site's sign-in provider handles Account email; the hosted payment provider handles Payment details. No other party receives it."
     },
     {
-      "id": "retention-and-deletion",
-      "title": "Retention And Deletion",
-      "body": "How long each kind of data is kept. When that period ends, the data is deleted.",
-      "table": {
-        "columns": ["Data", "Kept for"],
-        "rows": [
-          { "cells": ["none", "no storage; the score leaves the browser only via the visitor's own download"] },
-          { "cells": ["account/email", "until account deletion"] },
-          { "cells": ["payment-reference", "life of subscription plus accounting period"] },
-          { "cells": ["log/usage", "aggregate indefinitely; logs 30 days"] }
-        ]
-      }
+      "id": "retention",
+      "title": "Retention",
+      "body": "How long each kind of data is kept: What a visitor gives the tool (files, text, settings): only for the request; not kept after it unless the visitor saves it; Account email: while the account is open, then deleted on request; Payment details: held by the payment provider, never by this site. When that period ends, the data is deleted."
     },
     {
-      "id": "rights-and-contact-email",
-      "title": "Rights And Contact Email",
+      "id": "rights-contact",
+      "title": "Rights/Contact",
       "body": "You may ask what data relates to you, request corrections, or request deletion. Use the contact options available on this site; the operator responds within a reasonable time."
     },
     {
@@ -58,6 +40,6 @@
     "@context": "https://schema.org",
     "@type": "WebPage",
     "name": "Privacy Policy",
-    "dateModified": "2026-12-06"
+    "dateModified": "2026-12-23"
   }
 }

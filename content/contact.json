@@ -1,43 +1,43 @@
 {
-  "title": "Sheet Music to MIDI | Contact",
-  "description": "Send a message about score recognition, a feature request, billing, or your data.",
-  "h1": "Contact",
-  "heroText": "Use this form to send a message to the owner of Sheet Music to MIDI. Include an address for the reply; response times vary.",
+  "title": "Contact Sheet Music to MIDI",
+  "description": "Report a misread measure, suggest a feature or send a billing or privacy question to the site owner.",
+  "h1": "Contact Sheet Music to MIDI",
+  "heroText": "Use this form to write to the site owner. There’s no fixed reply time, so include a rehearsal deadline if it matters.",
   "ctas": [],
   "sections": [
     {
-      "id": "recognition",
-      "title": "Score recognition problems",
-      "body": "Tell us the input format, page and measure, what the converter read, and what you expected. For a grand staff, specify whether the issue is on the upper or lower staff."
-    },
-    {
-      "id": "requests",
-      "title": "Other reasons to write",
-      "body": "Include only the details needed to identify the issue.",
+      "id": "score",
+      "title": "Conversion questions",
+      "body": "Support covers this converter, not troubleshooting other services or arranging music for you.",
       "items": [
         {
-          "title": "Feature request",
-          "body": "Describe the score you work with and the task you cannot finish today."
+          "title": "Wrong result",
+          "body": "Describe the input format, browser, measure and beat. Give the note you expected and what you heard instead."
         },
         {
-          "title": "Billing",
-          "body": "Give the account address and charge date. For a refund request, see the [Refund Policy](/refund-policy/)."
-        },
-        {
-          "title": "Privacy or deletion",
-          "body": "Identify the data you want reviewed or removed. See the [Privacy Policy](/privacy/)."
+          "title": "Missing feature",
+          "body": "Describe what you want to do with the exported part and which app you use next."
         }
       ]
     },
     {
-      "id": "support-scope",
-      "title": "What support covers",
-      "body": "Support can look at conversion and account issues. It cannot grant permission to use someone else's score."
+      "id": "account",
+      "title": "Billing and privacy",
+      "body": "Leave out passwords and card numbers.",
+      "items": [
+        {
+          "title": "Plan or refund",
+          "body": "Name the plan and include the charge date and receipt reference if applicable."
+        },
+        {
+          "title": "Personal data",
+          "body": "Identify the account and say which information you want to see, correct or delete."
+        }
+      ]
     }
   ],
   "schema": {
     "@context": "https://schema.org",
-    "@type": "ContactPage",
-    "name": "Contact"
+    "@type": "ContactPage"
   }
 }

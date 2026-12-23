@@ -1,4 +1,5 @@
 "use client";
+import {scoreOptions} from "@/lib/ui-strings";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { recognizeScore, scoreToMidi, beatsToLabel, pitchName } from "@/lib/score-engine";
@@ -30,7 +31,9 @@ export default function ScoreTool({ reason }: { reason?: string }) {
   const [pages, setPages] = useState("1");
   const [parts, setParts] = useState(1);
   const [clefs, setClefs] = useState("treble");
-  const [beats, setBeats] = useState(4);
+  const [meter,setMeter]=useState("4/4");
+  const beats=Number(meter.split("/")[0]);
+  const [sensitivity,setSensitivity]=useState("normal");
   const [tempo, setTempo] = useState(100);
   const [stage, setStage] = useState(0);
   const [stageText, setStageText] = useState("");
@@ -100,11 +103,10 @@ export default function ScoreTool({ reason }: { reason?: string }) {
 
   const start = useCallback(async (file: File, entry: "sample" | "picker" | "drop", job = begin(ui.stagePrep)) => {
     if (entry === "sample") track("example_run", { entry });
-    track("task_start", { pages, parts });
     try {
       setStage(1);
       setStageText(ui.stageRead);
-      const res = await recognizeScore(file, { pages, parts, clefs, beats, signal: job.signal, onStage: (s, t) => {
+      const res = await recognizeScore(file, { pages, parts, clefs:clefs==="piano"?"treble,bass":clefs, beats, sensitivity, signal: job.signal, onStage: (s, t) => {
         if (!job.signal.aborted) { setStage(s); setStageText(t); }
       } });
       job.signal.throwIfAborted();
@@ -126,27 +128,20 @@ export default function ScoreTool({ reason }: { reason?: string }) {
         // A file that decodes but holds no printed score is not an error: the
         // job ran to its end and reports what it found, so the run completes.
         setNoScore(res.notice ?? ui.errNoNotes);
-        track("task_complete", { notes: 0 });
         setPhase("success");
         return;
       }
       setOutputName(file.name.replace(/\.[^.]+$/, "") || "score");
-      track("task_complete", {
-        pages: res.pages.length,
-        parts: res.pages[0]?.parts.length ?? parts,
-        notes: res.pages.reduce((n, p) => n + p.parts.reduce((m, pt) => m + pt.length, 0), 0),
-      });
       setPhase("success");
     } catch (e) {
       if (job.signal.aborted) return;
       setPhase("error");
       setError(e instanceof Error ? e.message : ui.errGeneric);
       track("convert_fail", { where: "recognize", entry });
-      track("task_failure", { where: "recognize", reason: e instanceof Error ? e.message.slice(0, 100) : "unknown" });
     } finally {
       if (jobRef.current === job) jobRef.current = null;
     }
-  }, [begin, pages, parts, clefs, beats]);
+  }, [begin, pages, parts, clefs, beats, sensitivity]);
 
   const download = () => {
     if (!score) return;
@@ -253,6 +248,7 @@ export default function ScoreTool({ reason }: { reason?: string }) {
       <div className="capability-inputs">
         <div
           className={"drop-zone" + (dragOver ? " drag-over" : "")}
+          onClick={(e)=>{if(!(e.target as HTMLElement).closest("button,input"))fileRef.current?.click()}}
           onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
           onDragLeave={() => setDragOver(false)}
           onDrop={(e) => {
@@ -269,8 +265,8 @@ export default function ScoreTool({ reason }: { reason?: string }) {
           <input
             ref={fileRef}
             type="file"
-            data-tool-input="file"
-            data-testid="tool-input-file"
+            data-tool-input="page"
+            data-testid="tool-input-page"
             aria-label="Score file"
             accept=".pdf,.png,.jpg,.jpeg"
             className="visually-hidden-input"
@@ -301,18 +297,9 @@ export default function ScoreTool({ reason }: { reason?: string }) {
               {ui.labelPages}
               <input type="text" inputMode="numeric" data-tool-input="pages" data-testid="tool-input-pages" value={pages} onChange={(e) => setPages(e.target.value)} onBlur={() => track("page_confirm", { pages: pages.trim() || "1", entry: selected?.entry ?? "picker" })} />
             </label>
-            <label>
-              {ui.labelParts}
-              <input type="number" min={1} max={4} data-tool-input="parts" data-testid="tool-input-parts" value={parts} onChange={(e) => setParts(Math.max(1, Math.min(4, Number(e.target.value) || 1)))} />
-            </label>
-            <label>
-              {ui.labelClefs}
-              <input type="text" data-tool-input="clefs" data-testid="tool-input-clefs" value={clefs} onChange={(e) => setClefs(e.target.value)} />
-            </label>
-            <label>
-              {ui.labelBeats}
-              <input type="number" min={1} max={16} data-tool-input="beats" data-testid="tool-input-beats" value={beats} onChange={(e) => setBeats(Math.max(1, Math.min(16, Number(e.target.value) || 4)))} />
-            </label>
+            <label>{scoreOptions.clef.label}<select data-tool-input="clef" data-testid="tool-input-clef" value={clefs} onChange={e=>{setClefs(e.target.value);setParts(e.target.value==="piano"?2:1);}}>{scoreOptions.clef.options.map(o=><option key={o.value} value={o.value}>{o.label}</option>)}</select></label>
+            <label>{scoreOptions.meter.label}<select data-tool-input="meter" data-testid="tool-input-meter" value={meter} onChange={e=>{setMeter(e.target.value);}}>{scoreOptions.meter.options.map(o=><option key={o.value} value={o.value}>{o.label}</option>)}</select></label>
+            <label>{scoreOptions.sensitivity.label}<select data-tool-input="sensitivity" data-testid="tool-input-sensitivity" value={sensitivity} onChange={e=>{setSensitivity(e.target.value);}}>{scoreOptions.sensitivity.options.map(o=><option key={o.value} value={o.value}>{o.label}</option>)}</select></label>
           </div>
         </details>
 
@@ -488,6 +475,7 @@ export default function ScoreTool({ reason }: { reason?: string }) {
       {phase === "success" && score && !noScore && <ResultOffer />}
 
       <p className="tool-fineprint">{ui.fineprint}</p>
+      <p className="tool-fineprint" data-shipsite-example-credit><a href="/sample-score.png">{ui.sampleCredit}</a></p>
     </section>
   );
 }

@@ -80,75 +80,21 @@ function SectionBlock({ s, children }: { s: HomeSection; children?: ReactNode })
 export default function HomePage() {
   const c = content();
   const sections = c.sections as HomeSection[];
-  const byId = (id: string) => sections.find((s) => s.id === id);
-  const checks = ["prepare", "photo-check", "photo-comparison", "photo-crop", "verification", "limits", "export"];
-  const returnSection = byId("return");
-
-  return (
-    <>
-      <SiteHeader config={siteConfig} />
-      <main id="main">
-        <Section id="converter" title={c.h1} lead={c.heroText} level={1}>
-          <ScoreTool />
-          <LimitNotice />
-          <PaidUse />
-        </Section>
-        {sections
-          .filter((s) => s.id !== "return")
-          .map((s) => checks.includes(s.id) ? (s.id === checks[0] && (
-            <Section key={s.id}>
-              <div className="section-split">
-              <div>
-                {sections.filter((item) => checks.includes(item.id)).map((item) => (
-                  <details key={item.id} id={item.id} className="ss-faq-item">
-                    <summary>{item.title}</summary>
-                    <div className="ss-faq-answer">
-                      <p>{rich(item.body)}</p>
-                      {item.items && <SectionCards items={item.items} />}
-                      {item.steps && <SectionCards items={item.steps} />}
-                    </div>
-                  </details>
-                ))}
-              </div>
-              <figure className="section-figure">
-                <img src="/images/flat-score.jpg" alt="A flat score ready for a straight-on photo" loading="lazy" />
-              </figure>
-              </div>
-            </Section>
-          )) : (
-            <SectionBlock key={s.id} s={s}>
-              {s.id === "examples" ? <SampleRun /> : undefined}
-            </SectionBlock>
-          ))}
-        {returnSection && (
-          <Closing
-            id="return"
-            title={returnSection.title}
-            line={rich(returnSection.body)}
-            action={
-              <div className="home-offer">
-                <PlanBuy
-                  label={planCta("teacher").label}
-                  href={planCta("teacher").href}
-                  product="teacher"
-                  primary
-                  moment="home"
-                  where="home"
-                />
-                <p className="home-offer__compare">
-                  {studioMonthly} · save ${studioSavings} a year · <a href="/pricing/">compare all plans</a>
-                </p>
-                <p className="home-offer__free">
-                  <a className="ghost-btn plan-buy-full" href="#converter">
-                    {c.ctas?.[0]?.label ?? "Convert a page free"}
-                  </a>
-                </p>
-              </div>
-            }
-          />
-        )}
-      </main>
-      <SiteFooter config={siteConfig} />
-    </>
-  );
+  const action = <a className="primary-btn" href="#converter">{c.ctas?.[0]?.label}</a>;
+  const body = sections.map(s => {
+    if (s.id === "return") return <Closing key={s.id} id={s.id} title={s.title} line={rich(s.body)} action={action} />;
+    return <SectionBlock key={s.id} s={s.id === "converter" ? {...s,id:"prepare"} : s} />;
+  });
+  return <>
+    <SiteHeader config={siteConfig} />
+    <main id="main">
+      <Section id="converter" title={c.h1} level={1}>
+        <ScoreTool />
+        <p className="score-intro">{c.heroText}</p>
+        <PaidUse />
+      </Section>
+      {body}
+    </main>
+    <SiteFooter config={siteConfig} />
+  </>;
 }

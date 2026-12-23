@@ -1,162 +1,206 @@
 {
-  "title": "How to Convert Sheet Music to MIDI: Step-by-Step Guide",
-  "description": "How to convert sheet music to MIDI in your browser: upload a PDF, JPEG or PNG, listen to the preview, correct notes and export a .mid file.",
+  "title": "How to Convert Sheet Music to MIDI: Test a Two-Bar Export",
+  "description": "Learn how to convert sheet music to MIDI from a PDF or photo, then compare three converters by playing the same two bars from each unedited download.",
   "h1": "How to convert sheet music to MIDI",
-  "heroText": "To convert sheet music to MIDI, open the converter on the homepage, pick a PDF, JPEG or PNG of the printed score from your own device and run Recognize score. Listen against the page, correct any misread notes, then download the .mid file.",
+  "heroText": "Here’s how to convert sheet music to MIDI before choosing a converter: read one printed page, listen by measure and open the unedited download in your own music app. You can try one page here for free without an account.",
   "ctas": [
-    { "label": "Open the converter", "href": "/", "primary": true }
+    {
+      "label": "Convert my score",
+      "href": "/",
+      "primary": true
+    },
+    {
+      "label": "Try the sample score",
+      "href": "/#sample",
+      "primary": false
+    }
   ],
   "sections": [
     {
       "id": "which-converter",
-      "title": "Which converter turns sheet music into a MIDI file?",
-      "body": "The score to MIDI converter on this site's homepage, Sheet Music to MIDI, reads a printed page in your browser and exports a .mid file, entirely on your own device: the score never leaves it. Converting sheet music to MIDI here keeps the pitches, their durations and the track layout of the actual export, ready to import into any DAW or notation app. Before you trust any sheet music MIDI converter with a real piece, play its two-bar sample and read [What the result really is](#what-you-actually-get) first: if those eight notes come back right, the reading is doing its job.",
-      "items": [
-        {
-          "title": "From a sheet music photo to MIDI",
-          "body": "Yes — a photo works when the page lies flat, sits straight in the frame and is well lit, and when the music is printed, not handwritten. The notes come across; the page layout is not preserved."
-        },
-        {
-          "title": "Works from PDFs and photos alike",
-          "body": "Converting music sheets to MIDI files takes the same path either way: a PDF export of the score or a phone photo of the printed page, read in the browser, checked by ear, then exported as .mid."
-        }
-      ]
+      "title": "Which converter fits your practice?",
+      "body": "Test Sheet Music to MIDI, NotaGen and Songscription with one identical file. If you need a backing part for rehearsal, decide first whether a playable melody is enough or you also need to mute a part."
     },
     {
-      "id": "plans-at-a-glance",
-      "title": "Plans at a glance",
-      "body": "The converter is free to try: the free plan covers 1 page per project — hear it, correct it and download the MIDI with no account. If you need longer scores, Teacher is 7 days free for new customers, then $7.99/month (10 pages per project, 60 pages a month); Studio is $14.99/month (30 pages per project, 200 pages a month). Yearly billing saves 17–18%. [Compare the plans](/pricing/)."
+      "id": "plans",
+      "title": "Plans for longer scores",
+      "body": "For a recital book, count the pages you need in a single project before you [compare plans](/pricing/). A monthly allowance alone won’t tell you whether the piece fits."
     },
     {
       "id": "what-you-actually-get",
-      "title": "What the result really is",
-      "body": "A MIDI file is not a picture of the printed page. It holds notes, when each one starts and stops, how hard it is played, and separate tracks that play back and import into music software. The notes come across; the layout does not. Knowing that before you start sets what to check and what not to expect. The [MIDI file documentation](https://github.com/Tonejs/Midi) sets out the track and note data a .mid file carries (read December 6, 2026).",
-      "items": [
-        {
-          "title": "Two staves are not two hands",
-          "body": "For piano music this is the point people get wrong: an upper and a lower staff on the page do not automatically mean a right-hand track and a left-hand track in the exported file. Whether the two hands can be listened to separately depends on the tracks actually present in the .mid — open the exported file and look, do not assume. The walkthrough below shows how to check this on a real two-staff piano score."
-        },
-        {
-          "title": "Comes across",
-          "body": "Pitches, rhythm and timing, velocity, and whatever tracks the actual file carries, which any music app can import and play."
-        },
-        {
-          "title": "Stays behind",
-          "body": "The engraving, the spacing, the page turns and the printed text of the original."
-        },
-        {
-          "title": "Check the two-bar sample",
-          "body": "On the homepage, choose “Try the sample score”. Export the .mid straight away, without editing, and open it in a piano roll next to the original two bars. Compare beat by beat: every note the page shows in one beat, the unedited file starts on the same beat and holds for one beat, and the melody jumps back up to B5 where bar 2 begins.",
-          "rows": [
-            ["Beat", "Original score", "Unedited export (.mid)"],
-            ["Beat 1", "B5, quarter note", "B5, starts on beat 1 of bar 1, lasts one beat"],
-            ["Beat 2", "A5, quarter note", "A5, starts on beat 2 of bar 1, lasts one beat"],
-            ["Beat 3", "G5, quarter note", "G5, starts on beat 3 of bar 1, lasts one beat"],
-            ["Beat 4", "F5, quarter note", "F5, starts on beat 4 of bar 1, lasts one beat"],
-            ["Beat 5", "B5, quarter note (bar 2 begins)", "B5, lands on beat 1 of bar 2, lasts one beat"],
-            ["Beat 6", "A5, quarter note", "A5, starts on beat 2 of bar 2, lasts one beat"],
-            ["Beat 7", "G5, quarter note", "G5, starts on beat 3 of bar 2, lasts one beat"],
-            ["Beat 8", "F5, quarter note", "F5, starts on beat 4 of bar 2, lasts one beat"]
-          ]
-        }
-      ]
+      "title": "What the result contains",
+      "body": "Choose a standard MIDI file for playback or MusicXML for notation editing. The [MIDI file documentation](https://github.com/Tonejs/Midi) (read December 23, 2026) shows how a track stores each note’s pitch, start time and duration rather than the printed spacing."
     },
     {
       "id": "prepare-the-page",
-      "title": "Step 1: Start from a clean scan or photo",
-      "body": "The reading can only be as good as what it is given. Use clear printed sheet music, PDF pages of the score or a photo taken flat from above, and spend a minute on the file before anything is read. The [PDF rendering documentation](https://mozilla.github.io/pdf.js/) explains how a PDF page is drawn at full size in a browser (read December 6, 2026).",
-      "items": [
+      "title": "1. Prepare one page",
+      "body": "Use printed sheet music you have permission to share with each service. If you can’t use the same sample everywhere, make your own two-bar exercise.",
+      "steps": [
         {
-          "title": "Straighten and crop",
-          "body": "Square up a tilted photo and crop away the desk, the stand and the margins, so the page sits upright in the frame."
+          "title": "Write a reference",
+          "body": "In a notation app, set 4/4 time and a treble clef. Enter four quarter notes, B5, A5, G5 and F5, then repeat that measure. Print the exercise or save it as a PDF."
         },
         {
-          "title": "Keep enough resolution",
-          "body": "The notes and their beams need to stay crisp when the page is viewed at normal size; a soft, dim photo is where trouble starts."
+          "title": "Check the edges",
+          "body": "For a scan or PNG photo, keep the clef and final bar line visible. Photograph the sheet from directly above and check that no shadow hides the staff lines."
         },
         {
-          "title": "Pick the pages you need",
-          "body": "A cover or contents page can throw off printed page numbers. Use your PDF viewer’s page preview to match the opening measures to the passage you want. In “Pages to read”, enter the page’s position, counting the first PDF page as 1."
+          "title": "Keep one original",
+          "body": "Save one copy before you start. Don’t give one service a fresh crop and another the full page."
         }
       ]
     },
     {
       "id": "read-the-page",
-      "title": "Step 2: Let the tool read the page",
-      "body": "Staves, clefs, key and time signature are detected first, then measures are laid out and the staves are read and the exported file's tracks are built from what was detected. The reading runs in your browser on your own device, so the score is not uploaded anywhere: the file you chose stays where it is. When you are ready to try it, [open the converter](/#converter) and bring the page with you."
+      "title": "2. Read the score",
+      "body": "Open the [Sheet Music to MIDI converter](/) and choose your file for recognition on your device. For a quick rehearsal of the steps here, use the homepage sample instead and keep that run separate."
     },
     {
       "id": "check-before-export",
-      "title": "Step 3: Check before you export",
-      "body": "This is the step that decides whether the file is usable. Listen to the result, then jump to a measure that sounds off and compare it with the same measure on the original page. Fix misread notes, rests and ties there and then, while the part is still open, since a wrong tie or a missing rest is exactly what a student will practise wrong."
+      "title": "3. Listen by measure",
+      "body": "Play the first two measures separately with the page in front of you. For the exercise above, tap four steady beats per bar and mark any beat where you hear silence or an extra attack."
     },
     {
       "id": "export-the-mid",
-      "title": "Step 4: Export the .mid",
-      "body": "Set the tempo, choose how tightly the timing is quantized and pick the instrument, then export the .mid file. Rename the tracks to match what the file actually contains, so each part is recognisable the moment the file is opened somewhere else: your own naming is the only label the file will carry."
+      "title": "4. Download the original reading",
+      "body": "Leave the notes and timing untouched and download the .mid from this run. Include the service and date in the filename so you can tell it apart from a corrected version later."
     },
     {
-      "id": "open-in-your-app",
-      "title": "Step 5: Open it in a DAW or notation app",
-      "body": "Import the file into the software you actually work in and play it through with the score in front of you. Go bar by bar through measures, pitches and rests before you practise from it or hand it to a student; the import is the last place a misread note can be caught cheaply."
-    },
-    {
-      "id": "reopen-the-file",
-      "title": "Re-open the file: listen across the bar line",
-      "body": "Re-open the exported file — import it again, or open its piano roll — and play the end of the first measure straight into the start of the second. Check two things there: the last note of bar 1 (F5) holds its full beat instead of being cut short or spilling over the bar line, and the first note of bar 2 (B5) lands exactly on beat one of the new bar.\n\nA wrong bar-line join is the misread a note-by-note comparison misses most easily, because every note in between is right. Listen to the join itself, not to the notes on either side of it."
-    },
-    {
-      "id": "what-to-recheck",
-      "title": "If the pitch or the beat lands wrong, go back one step",
-      "body": "Two different wrongs have two different steps to return to:",
-      "items": [
+      "id": "open-in-daw",
+      "title": "5. Import and play",
+      "body": "Start an empty project in your music app for each file. Use the same piano sound throughout so differences in tone don’t distract you from note timing.",
+      "steps": [
         {
-          "title": "The pitch is wrong",
-          "body": "Go back to [Step 3: check before you export](#check-before-export) — jump to the measure that sounds off, compare it with the same measure on the page and fix the note. If a whole passage comes back wrong the same way, the cause is the page, not the reading: return to [Step 1](#prepare-the-page) and retake the scan flat, straight and well lit."
+          "title": "Check the import",
+          "body": "Import the saved file, then look for notes in the track. Start playback from the beginning and listen through the final release."
         },
         {
-          "title": "Notes land on the wrong beats",
-          "body": "First re-run the bar-line check above: a note that enters early or late usually shows at the join between bars. If the join is right, go back to [Step 4: export the .mid](#export-the-mid) and adjust the quantize setting before you export again. If the reading itself put the note on the wrong beat, the scan was too soft to read the rhythm — back to Step 1 for a cleaner page."
+          "title": "Record the outcome",
+          "body": "In your notes, make one entry per service: date, input filename, preview heard, download received, app used, playback heard and first mismatch. Write down any sign-in or payment prompt at the step where it appeared."
         },
         {
-          "title": "The two hands play together and cannot be muted separately",
-          "body": "Muting one hand works only if the file actually carries them on separate tracks. Open the exported .mid in your DAW and look at the track list first: if both hands sit on one track, no mixer setting will separate them — go back to the homepage converter, re-run the recognitions on a cleaner crop of the page, and check the track count of the fresh export before editing anything else. If a hand has missing notes, check the clef and crop margins first, then re-run from the homepage."
+          "title": "Distinguish a stop from a failure",
+          "body": "If you stopped before export, write ‘not tested’ for import. If the file played with a wrong note, mark playback ‘yes’ and identify the bar and beat separately. Apply each result only to that run."
         }
       ]
     },
     {
-      "id": "where-reading-fails",
-      "title": "Where reading goes wrong",
-      "body": "Handwriting is not supported: a handwritten page is not a hard case, it is a different job. On printed music, the failures cluster in a few familiar places.",
+      "id": "bar-line",
+      "title": "Listen across the bar line",
+      "body": "In the exercise, F5 should last through beat four and B5 should enter on the next downbeat. In the piano roll, the grid that shows notes as horizontal bars, check whether one ends where the next begins."
+    },
+    {
+      "id": "troubleshooting",
+      "title": "Trace the first mismatch",
+      "body": "Compare your listening notes with the imported track before changing the source.",
       "items": [
         {
-          "title": "Low-resolution photos",
-          "body": "Soft or dim images lose beams and accidentals, so retake the photo flat, straight and sharper."
+          "title": "Wrong pitch in both",
+          "body": "Return to the [measure check](/how-to-convert-sheet-music-to-midi/#check-before-export) and look for a missed sharp or flat. If it’s blurred, [retake the picture](/how-to-convert-sheet-music-to-midi/#prepare-the-page)."
         },
         {
-          "title": "Dense chords",
-          "body": "Stacked notes crowd each other; check those bars first, and correct them by ear against the page."
+          "title": "Timing changed on import",
+          "body": "Check whether your app automatically moved notes to the nearest beat. Disable that option if available and import the [untouched download](/how-to-convert-sheet-music-to-midi/#export-the-mid) again."
         },
         {
-          "title": "Repeats and lyrics",
-          "body": "Repeat signs and text under the staff are the least reliable parts of a page: choose cleaner pages where you can, and fix the affected bars by ear rather than trusting them."
+          "title": "Visible notes but silence",
+          "body": "Play a known working file through the same instrument and check the output volume before blaming the conversion."
         }
       ]
     },
     {
-      "id": "what-midi-does-not-restore",
-      "title": "What the export leaves behind",
-      "body": "An exported MIDI file does not restore the printed layout, the page turns or the printed text. Opening it in a notation app gives you editable notes to lay out again, not the original engraving, so plan on setting the page up once more if you need a printed part from it."
+      "id": "reading-errors",
+      "title": "Where to check next",
+      "body": "On a more difficult piece, count the notes in each dense chord from bottom to top. Follow repeat signs with a pencil and mark where you expect to hear the opening phrase again."
+    },
+    {
+      "id": "layout",
+      "title": "Keep the printed part",
+      "body": "Save the original for rehearsal marks and page turns. If a teacher calls out a page number, use that copy to find the corresponding measure in your music app."
+    },
+    {
+      "id": "next",
+      "title": "Before sharing a score",
+      "body": "Read [how your files are handled](/privacy/) or [report a reading problem](/contact/) with the first beat that differs."
+    },
+    {
+      "id": "retry",
+      "title": "Try your two bars",
+      "body": "[Convert a printed score to MIDI](/#converter)"
     }
   ],
   "faq": [
     {
-      "question": "Do I need an account to convert a score?",
-      "answer": "Not for the basic job. You can pick pages, read them, listen, correct and export on your own device without signing in; an account only comes into play when you want to [reuse multi-page projects and review parts in batches](/pricing/)."
+      "question": "Will two piano staves give me separate hands?",
+      "answer": "Not necessarily. Inspect the imported track list and mute one track at a time to hear which notes it contains."
     },
     {
-      "question": "Can I convert a sheet music photo to MIDI without installing anything?",
-      "answer": "Yes. The reading runs in your browser: choose a JPEG or PNG of the printed page from your own device, recognize it, listen against the page, correct any misread notes and download the MIDI file. Nothing is installed, and the photo never leaves your device."
+      "question": "Can I use a handwritten part?",
+      "answer": "This converter is for printed notation. Typeset a handwritten passage first."
+    },
+    {
+      "question": "Why does the same note have a different octave number in my app?",
+      "answer": "Music apps can label middle C differently. Compare the key on the piano keyboard before moving the whole passage up or down an octave."
+    },
+    {
+      "question": "How do I check a tie?",
+      "answer": "Listen for one sustained sound across the tied notes. A second attack on the same pitch can make a held note sound like a repeated one."
     }
-  ]
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "How to convert sheet music to MIDI",
+    "author": {
+      "@type": "Organization",
+      "name": "Sheet Music to MIDI"
+    },
+    "@graph": [
+      {
+        "@type": "Article",
+        "headline": "How to convert sheet music to MIDI",
+        "author": {
+          "@type": "Organization",
+          "name": "Sheet Music to MIDI"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Will two piano staves give me separate hands?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Not necessarily. Inspect the imported track list and mute one track at a time to hear which notes it contains."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I use a handwritten part?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "This converter is for printed notation. Typeset a handwritten passage first."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why does the same note have a different octave number in my app?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Music apps can label middle C differently. Compare the key on the piano keyboard before moving the whole passage up or down an octave."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I check a tie?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Listen for one sustained sound across the tied notes. A second attack on the same pitch can make a held note sound like a repeated one."
+            }
+          }
+        ]
+      }
+    ]
+  }
 }

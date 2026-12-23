@@ -2,7 +2,7 @@
 
 import { track } from "@/lib/site-events";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { scoreToMidi } from "@/lib/score-engine";
+
 import type { PageScore } from "@/lib/score-engine";
 
 type Stop = () => void;
@@ -10,6 +10,7 @@ type Stop = () => void;
 export function MidiPlayer({ pages, tempo, beats, label, showButtonLabel = false }: { pages: PageScore[]; tempo: number; beats: number; label: string; showButtonLabel?: boolean }) {
   const [playing, setPlaying] = useState(false);
   const [pos, setPos] = useState(0);
+  const [totalMs,setTotal]=useState(1);
   const ctxRef = useRef<AudioContext | null>(null);
   const stopRef = useRef<Stop | null>(null);
   const posRef = useRef(0);
@@ -24,57 +25,66 @@ export function MidiPlayer({ pages, tempo, beats, label, showButtonLabel = false
     setPos(0);
   }, []);
 
-  const play = useCallback(async () => {
-    if (playing) { stop(); return; }
+  const play = useCallback(async (seek?:number) => {
+    if (playing && seek===undefined) { stopRef.current?.(); return; }
+    const offset=seek??posRef.current;
     stopRef.current?.();
-    const bytes = scoreToMidi(pages, tempo, "audition", beats);
-    const evs: [number, number, number][] = [];
-    let i = 14;
-    const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-    const ntrk = dv.getUint16(10);
-    let off = 14;
-    for (let t = 0; t < ntrk; t++) {
-      const len = dv.getUint32(off + 4); off += 8;
-      const end = off + len;
-      let tick = 0;
-      let p = off;
-      while (p < end - 1) {
-        let delta = 0, b: number;
-        do { b = dv.getUint8(p++); delta = (delta << 7) | (b & 0x7f); } while (b & 0x80);
-        const st = dv.getUint8(p++);
-        if (st === 0xff) { const l = dv.getUint8(p + 1); p += 2 + l; continue; }
-        if (st === 0x90 && dv.getUint8(p + 1) > 0) {
-          evs.push([tick, dv.getUint8(p + 1), dv.getUint8(p + 2)]);
-          p += 2;
-        } else if (st === 0x80 || st === 0x90) { p += 2; }
-        else if ((st & 0xf0) === 0xc0 || (st & 0xf0) === 0xd0) { p += 1; }
-        else { p += 2; }
-        tick += delta;
-      }
-      off = end;
-    }
     const spb = 60 / tempo;
-    const total = evs.reduce((m, e) => Math.max(m, e[0] / 480 + 0.5), 1) * spb * 1000;
+    const evs = pages.flatMap(pg => pg.parts.flatMap(part => part.map(n => ({
+      at: (((n as typeof n & {m?:number}).m ?? 0)*beats+n.t)*spb,
+      note:n.n, duration:n.d*spb
+    }))));
+    const total = evs.reduce((end,e)=>Math.max(end,e.at+e.duration),0)*1000;
+    if(typeof AudioContext === "undefined") {
+      // WebKit without Web Audio can still play locally synthesized PCM.
+      const rate=16000, length=Math.ceil(total*rate/1000);
+      const bytes=new ArrayBuffer(44+2*length), view=new DataView(bytes);
+      for(const [i,c] of [..."RIFF    WAVEfmt                     data"].entries()) view.setUint8(i,c.charCodeAt(0));
+      for(const [i,v] of [[4,36+2*length],[16,16],[24,rate],[28,2*rate],[40,length*2]]) view.setUint32(i,v,true);
+      for(const [i,v] of [[20,1],[22,1],[32,2],[34,16]]) view.setUint16(i,v,true);
+      const samples=new Int16Array(bytes,44);
+      for(const {at,note,duration} of evs){
+        const freq=440*2**((note-69)/12), begin=Math.round(at*rate);
+        for(let i=0;i<duration*rate*.94 && begin+i<length;i++){
+          const t=i/rate, env=Math.min(1,t*90,(duration*.94-t)*30);
+          samples[begin+i]=Math.max(-32000,Math.min(32000,samples[begin+i]+6000*Math.sin(2*Math.PI*freq*t)*env));
+        }
+      }
+      const url=URL.createObjectURL(new Blob([bytes],{type:"audio/wav"}));
+      const audio=new Audio(url);
+      setTotal(total);setPlaying(true);
+      audio.onloadedmetadata=()=>{audio.currentTime=offset/1000};
+      audio.onended=stop;
+      const timer=window.setInterval(()=>{posRef.current=audio.currentTime*1000;setPos(posRef.current)},100);
+      const cleanup=()=>{window.clearInterval(timer);audio.pause();URL.revokeObjectURL(url);setPlaying(false)};
+      stopRef.current=cleanup;
+      try{await audio.play();track("preview_play",{})}catch{if(stopRef.current===cleanup)stop()}
+      return;
+    }
     const ctx = new AudioContext();
     ctxRef.current = ctx;
-    const t0 = ctx.currentTime + 0.05;
-    for (const [tick, note, vel] of evs) {
+    setTotal(total);
+    void ctx.resume().catch(stop);
+    const t0 = ctx.currentTime + 0.05-offset/1000;
+    for (const {at, note, duration} of evs) {
+      if((at+duration)*1000<=offset)continue;
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = "triangle";
       osc.frequency.value = 440 * Math.pow(2, (note - 69) / 12);
-      const start = t0 + (tick / 480) * spb;
+      const start = Math.max(ctx.currentTime,t0+at);
+      const end = Math.max(start+0.02,t0+at+duration*0.92);
       gain.gain.setValueAtTime(0.0001, start);
-      gain.gain.linearRampToValueAtTime((vel / 127) * 0.22, start + 0.012);
-      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.42);
+      gain.gain.linearRampToValueAtTime(0.14, start + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, end);
       osc.connect(gain).connect(ctx.destination);
       osc.start(start);
-      osc.stop(start + 0.45);
+      osc.stop(end);
     }
     setPlaying(true);
     track("preview_play", {});
-    posRef.current = 0;
-    setPos(0);
+    posRef.current = offset;
+    setPos(offset);
     const timer = window.setInterval(() => {
       const el = (ctx.currentTime - t0) * 1000;
       posRef.current = Math.max(0, el);
@@ -83,12 +93,12 @@ export function MidiPlayer({ pages, tempo, beats, label, showButtonLabel = false
     }, 120);
     stopRef.current = () => {
       window.clearInterval(timer);
-      void ctx.close();
+      if(ctx.state!=="closed") void ctx.close().catch(()=>{});
       setPlaying(false);
     };
   }, [pages, tempo, beats, playing, stop]);
 
-  const totalMs = 4000;
+  
   const pct = Math.min(100, Math.round((pos / totalMs) * 100));
 
   return (
@@ -97,17 +107,18 @@ export function MidiPlayer({ pages, tempo, beats, label, showButtonLabel = false
         type="button"
         className={showButtonLabel ? "ghost-btn" : "play-btn"}
         data-testid="tool-play"
-        aria-label={playing ? `${label} — pause` : label}
+        aria-label={playing ? "Pause" : label}
         aria-pressed={playing}
         onClick={() => void play()}
       >
         <span aria-hidden="true">{playing ? "❚❚" : "▶"}</span>
-        {showButtonLabel && <span>{label}</span>}
+        {showButtonLabel && <span>{playing?"Pause":label}</span>}
       </button>
-      {!showButtonLabel && <span className="play-label">{label}</span>}
-      <div className="seek" role="slider" aria-label="Playback position" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
-        <div className="seek-fill" style={{ width: `${pct}%` }} />
-      </div>
+      {!showButtonLabel && <span className="play-label">{playing?"Pause":label}</span>}
+      <input type="range" aria-label="Playback position" min={0} max={100} value={pct} onChange={e=>{
+        const next=totalMs*Number(e.target.value)/100;
+        posRef.current=next; setPos(next); if(playing) void play(next);
+      }} />
       <span className="play-time">{(pos / 1000).toFixed(1)}s</span>
     </div>
   );

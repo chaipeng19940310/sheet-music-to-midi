@@ -1,3 +1,4 @@
+import {ctas} from "@/lib/plans";
 import FaqSchema from "@/components/site/FaqSchema";
 import { Faq, Container, Section } from "@/components/Layout";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
@@ -83,7 +84,6 @@ export default function PricingPage() {
   const page = content("pricing") as PageContent;
   const config = siteConfig;
   const sections = (page.sections ?? []) as PricingSection[];
-  const ctas = (page.ctas ?? []) as PricingCta[];
   const plans = sections.find((s) => s.id === "plans");
   const comparison = sections.find((s) => s.id === "comparison");
   const faqSection = sections.find((s) => s.id === "faq");

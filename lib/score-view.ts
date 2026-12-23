@@ -23,12 +23,12 @@ export function cropModel(page: PageScore | null, selPart: number, selMeasure: n
   if (!heads.length) return null;
   const x0 = Math.min(...page.staves.map((s) => s.x0));
   const x1 = Math.max(...page.staves.map((s) => s.x1));
-  const yTop = Math.min(...page.staves.map((s) => s.yTop));
-  const yBottom = Math.max(...page.staves.map((s) => s.yBottom));
+  const yTop = Math.max(...page.staves.flatMap(s => [s.yTop,s.yBottom]));
+  const yBottom = Math.min(...page.staves.flatMap(s => [s.yTop,s.yBottom]));
   const pad = 24;
   const w = x1 - x0 + pad * 2;
-  const h = yBottom - yTop + pad * 2;
-  const flip = (y: number) => pad + (yBottom - y);
+  const h = yTop - yBottom + pad * 2;
+  const flip = (y: number) => pad + (page.staves[0].yTop < page.staves[0].yBottom ? y-yBottom : yTop-y);
   const lines: CropModel["lines"] = [];
   for (const s of page.staves) {
     for (let i = 0; i < 5; i++) {

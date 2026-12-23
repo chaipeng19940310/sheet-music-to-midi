@@ -202,7 +202,7 @@ async function decodeBitmap(file: Blob, signal?: AbortSignal): Promise<ImageBitm
   }
 }
 
-async function parseImageHeads(file: Blob, signal?: AbortSignal): Promise<{ width: number; height: number; heads: Head[]; segs: Seg[] }> {
+async function parseImageHeads(file: Blob, signal?: AbortSignal, sensitivity = "normal"): Promise<{ width: number; height: number; heads: Head[]; segs: Seg[] }> {
   const bmp = await decodeBitmap(file, signal);
   const scale = Math.min(1, 1600 / bmp.width);
   const cw = Math.round(bmp.width * scale);
@@ -212,6 +212,7 @@ async function parseImageHeads(file: Blob, signal?: AbortSignal): Promise<{ widt
   const ctx = canvas.getContext("2d")!;
   try {
     signal?.throwIfAborted();
+    ctx.fillStyle = "white"; ctx.fillRect(0,0,cw,ch);
     ctx.drawImage(bmp, 0, 0, cw, ch);
   } finally {
     bmp.close();
@@ -221,7 +222,7 @@ async function parseImageHeads(file: Blob, signal?: AbortSignal): Promise<{ widt
   let darkCount = 0;
   for (let i = 0, p = 0; i < dark.length; i++, p += 4) {
     const lum = 0.299 * data[p] + 0.587 * data[p + 1] + 0.114 * data[p + 2];
-    if (lum < 128) { dark[i] = 1; darkCount++; }
+    if (lum < (sensitivity === "more" ? 175 : sensitivity === "less" ? 100 : 128)) { dark[i] = 1; darkCount++; }
   }
   // staff lines: rows dark across most of the width
   const rowRuns: { y: number; len: number }[] = [];
@@ -238,43 +239,35 @@ async function parseImageHeads(file: Blob, signal?: AbortSignal): Promise<{ widt
     rows.push(r.y);
     segs.push({ x1: cw * 0.1, y1: r.y, x2: cw * 0.9, y2: r.y, w: 1 });
   }
-  // noteheads: dark density in blocks, keep blocks not near staff lines
-  const B = 10;
-  const bw = Math.ceil(cw / B), bh = Math.ceil(ch / B);
-  const dense: Uint8Array = new Uint8Array(bw * bh);
-  for (let by = 0; by < bh; by++) for (let bx = 0; bx < bw; bx++) {
-    let n = 0;
-    for (let y = by * B; y < Math.min(ch, (by + 1) * B); y++)
-      for (let x = bx * B; x < Math.min(cw, (bx + 1) * B); x++) n += dark[y * cw + x];
-    if (n > B * B * 0.55) dense[by * bw + bx] = 1;
-  }
-  const onLine = (y: number) => rows.some((r) => Math.abs(r - y) <= 2);
-  const heads: Head[] = [];
-  const seen = new Uint8Array(bw * bh);
-  for (let by = 0; by < bh; by++) for (let bx = 0; bx < bw; bx++) {
-    const id = by * bw + bx;
-    if (!dense[id] || seen[id]) continue;
-    // flood fill the blob
-    const q = [id]; seen[id] = 1;
-    let sx = bx, ex = bx, sy = by, ey = by, count = 0;
-    while (q.length) {
-      const cur = q.pop()!;
-      const cy = Math.floor(cur / bw), cx = cur % bw;
-      count++;
-      sx = Math.min(sx, cx); ex = Math.max(ex, cx); sy = Math.min(sy, cy); ey = Math.max(ey, cy);
-      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
-        const nx = cx + dx, ny = cy + dy;
-        if (nx < 0 || ny < 0 || nx >= bw || ny >= bh) continue;
-        const nid = ny * bw + nx;
-        if (dense[nid] && !seen[nid]) { seen[nid] = 1; q.push(nid); }
-      }
-    }
-    const wpx = (ex - sx + 1) * B, hpx = (ey - sy + 1) * B;
-    const cxB = ((sx + ex) / 2 + 0.5) * B, cyB = ((sy + ey) / 2 + 0.5) * B;
-    if (wpx >= 8 && wpx <= 40 && hpx >= 5 && hpx <= 26 && !onLine((sy * B + ey * B) / 2 + B / 2)) {
-      heads.push({ x: cxB, y: cyB });
+  // Group notehead-width ink runs across the thin gaps left by staff lines.
+  const gaps = rows.slice(1).map((v,i)=>v-rows[i]).sort((a,b)=>a-b);
+  const gap = gaps[Math.floor(gaps.length/2)] || 12;
+  const blobs: {x:number; top:number; bottom:number; count:number}[]=[];
+  const staffInk = new Set(rowRuns.map(r=>r.y));
+  for(let y=0;y<ch;y++) {
+    if(staffInk.has(y)) continue;
+    for(let x=0;x<cw;x++) {
+      if(!dark[y*cw+x]) continue;
+      const left=x;
+      while(x<cw && dark[y*cw+x]) x++;
+      const width=x-left;
+      if(width<gap*.79 || width>gap*1.9) continue;
+      const center=(left+x)/2;
+      const prev=blobs.findLast(blob=>y-blob.bottom<=Math.max(4,gap*.32) && Math.abs(blob.x-center)<gap*.45);
+      if(prev){prev.x+=(center-prev.x)/++prev.count;prev.bottom=y;}
+      else blobs.push({x:center,top:y,bottom:y,count:1});
     }
   }
+  const heads: Head[]=blobs.filter(b=>b.count>=gap*.49 && b.bottom-b.top<gap*1.55).map(b=>({x:b.x,y:(b.top+b.bottom)/2})).filter(head=>{
+    // A rounded clef terminal can look like a notehead. The curl above it
+    // fills several staff spaces, unlike a thin stem or a single beam.
+    let ink=0;
+    for(let y=Math.max(0,Math.round(head.y-5*gap));y<head.y-gap;y++){
+      if(staffInk.has(y)) continue;
+      for(let x=Math.max(0,Math.round(head.x-gap));x<Math.min(cw,head.x+gap);x++) ink+=dark[y*cw+x];
+    }
+    return ink<gap*gap*1.9;
+  });
   if (rows.length < 5 || heads.length === 0) {
     // Not an error: the recognition job still completes and reports what it
     // found. The caller turns an empty page set into a clear "no score here"
@@ -362,7 +355,7 @@ function assignHeads(
     const stave = staves[p] ?? staves[0];
     // barlines: long vertical strokes crossing this staff
     // (kept simple: split measures by even count of beats)
-    const topMidi = (clefs[p] ?? "treble") === "bass" ? BASS_TOP_MIDI : TREBLE_TOP_MIDI;
+    const topMidi = clefs[p] === "alto" ? 67 : (clefs[p] ?? "treble") === "bass" ? BASS_TOP_MIDI : TREBLE_TOP_MIDI;
     const n = mine.length;
     const perMeasure = Math.max(1, Math.min(n, Math.round(beats)));
     const measures = Math.ceil(n / perMeasure);
@@ -385,7 +378,7 @@ export type RecognizeResult = { pages: PageScore[]; notice?: string };
 
 export async function recognizeScore(
   file: File,
-  opts: { pages: string; parts: number; clefs: string; beats: number; onStage?: (s: number, t: string) => void; signal?: AbortSignal },
+  opts: { sensitivity?:string; pages: string; parts: number; clefs: string; beats: number; onStage?: (s: number, t: string) => void; signal?: AbortSignal },
 ): Promise<RecognizeResult> {
   const clefs = opts.clefs.split(/[,+]/).map((s) => s.trim().toLowerCase()).filter(Boolean);
   const wantedPages = opts.pages.split(/[,-]/).flatMap((s) => {
@@ -435,7 +428,7 @@ export async function recognizeScore(
       });
     });
   } else {
-    const img = await parseImageHeads(file, opts.signal);
+    const img = await parseImageHeads(file, opts.signal, opts.sensitivity);
     const stavesRaw = img.segs.map((s) => ({ yTop: s.y1, yBottom: s.y1, x0: s.x1, x1: s.x2 }));
     // group rows into staves of 5 from top (image y down)
     const rows = img.segs.map((s) => s.y1).sort((a, b) => a - b);
@@ -459,8 +452,8 @@ export async function recognizeScore(
       };
     }
     const flippedHeads = img.heads.map((h) => ({ x: h.x, y: img.height - h.y })); // to y-up
-    const flippedStaves = staves.map((s) => ({ ...s, yTop: img.height - s.yBottom, yBottom: img.height - s.yTop }));
-    const spacing = spacingGuess * 2.5;
+    const flippedStaves = staves.map((s) => ({ ...s, yTop: img.height - s.yTop, yBottom: img.height - s.yBottom }));
+    const spacing = spacingGuess;
     const assigned = assignHeads(flippedHeads, flippedStaves, spacing, Math.max(1, opts.parts), clefs.length ? clefs : ["treble"], opts.beats);
     pages.push({
       page: 1,
