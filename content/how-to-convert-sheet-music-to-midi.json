@@ -23,6 +23,11 @@
       ]
     },
     {
+      "id": "plans-at-a-glance",
+      "title": "Plans at a glance",
+      "body": "The converter is free to try: the free plan covers 1 page per project — hear it, correct it and download the MIDI with no account. If you need longer scores, Teacher is 7 days free for new customers, then $7.99/month (10 pages per project, 60 pages a month); Studio is $14.99/month (30 pages per project, 200 pages a month). Yearly billing saves 17–18%. [Compare the plans](/pricing/)."
+    },
+    {
       "id": "what-you-actually-get",
       "title": "What the result really is",
       "body": "A MIDI file is not a picture of the printed page. It holds notes, when each one starts and stops, how hard it is played, and separate tracks that play back and import into music software. The notes come across; the layout does not. Knowing that before you start sets what to check and what not to expect. The [MIDI file documentation](https://github.com/Tonejs/Midi) sets out the track and note data a .mid file carries (read December 6, 2026).",
@@ -147,7 +152,7 @@
   "faq": [
     {
       "question": "Do I need an account to convert a score?",
-      "answer": "Not for the basic job. You can pick pages, read them, listen, correct and export on your own device without signing in; an account only comes into play when you want to reuse multi-page projects and review parts in batches."
+      "answer": "Not for the basic job. You can pick pages, read them, listen, correct and export on your own device without signing in; an account only comes into play when you want to [reuse multi-page projects and review parts in batches](/pricing/)."
     },
     {
       "question": "Can I convert a sheet music photo to MIDI without installing anything?",
