@@ -1,4 +1,6 @@
 import analyticsConfig from "./lib/site-config.json" with { type: "json" };
+import { handleShipsiteAuth } from "./lib/shipsite-auth.mjs";
+import { handleShipsiteRelay } from "./lib/shipsite-relay.mjs";
 const checkoutAnalytics = analyticsConfig.runtimePrivacy?.analytics !== "none";
 // Sheet Music to MIDI — site Worker: static pages + /api routes (auth, pay, usage, contact).
 
@@ -481,18 +483,41 @@ async function handleCheckout(req, env, url) {
   }
   const amount = TIER_PRICE[tier][period];
   const orderId = crypto.randomUUID();
+  // The page's own plan ids (data-product): teacher, teacher-year, studio,
+  // studio-year — the cancel URL must carry one so the pricing page can match
+  // the plan the buyer left, and ?plan= from the CTA (an offer id) wins.
+  const pagePlanId = plan || `${tier}${period === "year" ? "-year" : ""}`;
   const params = new URLSearchParams();
   params.set("mode", "subscription");
   params.set("success_url", `${url.origin}/api/pay/return?session_id={CHECKOUT_SESSION_ID}`);
-  params.set("cancel_url", `${url.origin}/checkout/?canceled=1`);
+  // Cancel lands back on the page the buyer pressed buy on, with the same plan
+  // still selectable and a retry line for that exact plan and price.
+  params.set("cancel_url", `${url.origin}/pricing/?checkout=canceled&plan=${pagePlanId}`);
   params.set("client_reference_id", orderId);
   params.set("line_items[0][quantity]", "1");
   const priceId = env[`PRICE_${tier.toUpperCase()}_${period.toUpperCase()}`];
   if (!priceId) return checkoutFailure(req, "checkoutUnavailable", "price_not_configured", 503, env);
   params.set("line_items[0][price]", priceId);
+  // Checkout carries project, order and tier ids on the session and on the
+  // subscription it creates, so fulfillment can join every provider object
+  // back to this site's own order. (Every checkout here is mode=subscription,
+  // so payment_intent_data would be rejected by Stripe and is not set.)
   params.set("metadata[shipsite_project_id]", env.SHIPSITE_PROJECT_ID || "");
+  params.set("metadata[order_id]", orderId);
+  // shipsite_tier_id carries the tier id from the pricing contract (teacher/studio),
+  // never a tier-period composite; the period rides in its own key.
+  params.set("metadata[shipsite_tier_id]", tier);
+  params.set("metadata[shipsite_period]", period);
+  // A24: no payment_method_types is set (Stripe then offers every method the
+  // account enables, Apple Pay / Google Pay / Link included), a buyer who
+  // leaves checkout gets Stripe's recovery reminder, and promotion consent is
+  // collected only if the buyer agreed to it.
+  params.set("after_expiration[recovery][enabled]", "true");
+  params.set("consent_collection[promotions]", "auto");
   params.set("subscription_data[metadata][shipsite_project_id]", env.SHIPSITE_PROJECT_ID || "");
-  params.set("subscription_data[metadata][shipsite_tier_id]", plan || `${tier}-${period === "year" ? "year" : "month"}`);
+  params.set("subscription_data[metadata][order_id]", orderId);
+  params.set("subscription_data[metadata][shipsite_tier_id]", tier);
+  params.set("subscription_data[metadata][shipsite_period]", period);
   if (trial) {
     const firstOrder = await env.DB
       .prepare("SELECT 1 FROM orders WHERE user_id=? AND status IN ('completed','paid') LIMIT 1")
@@ -617,8 +642,27 @@ async function handleWebhook(req, env) {
     return err("invalid_event", 400);
   }
   if (!event.id || !event.type) return err("invalid_event", 400);
+  // Shared fulfillment, also mounted at /api/pay/relay by handleShipsiteRelay:
+  // {received:true} only after this verified event's DB writes commit.
+  try {
+    await fulfillStripeEvent(event, env);
+  } catch {
+    return err("sync_retry", 503);
+  }
+  return json({ received: true });
+}
+
+// Shared Stripe fulfillment for BOTH verified entry points: the site's webhook
+// (Stripe-Signature verified in handleWebhook above) and the platform relay
+// (verified by handleShipsiteRelay, which checks livemode + project tag before
+// calling this). Dedupes by Stripe event id across both routes via the shared
+// pay_event_receipts table, and every grant itself is idempotent by checkout
+// session (completeCheckout claims its receipt in the same batch). Returns
+// truthy only after the writes commit; throws so an unverified caller retries.
+async function fulfillStripeEvent(event, env) {
+  if (!event?.id || !event?.type) return false;
   const seen = await env.DB.prepare("SELECT 1 FROM pay_event_receipts WHERE event_id=?").bind(event.id).first();
-  if (seen) return new Response(null, { status: 204 });
+  if (seen) return { received: true, duplicate: true };
 
   const obj = event.data?.object || {};
   const customerId = obj.customer || null;
@@ -678,11 +722,11 @@ async function handleWebhook(req, env) {
         env.DB.prepare("UPDATE plans SET status='past_due', version=version+1 WHERE stripe_subscription=?").bind(subscriptionId).run(),
       );
     } else {
-      return new Response(null, { status: 204 });
+      return { received: true, unhandled: true };
     }
-    return new Response(null, { status: 204 });
-  } catch {
-    return err("sync_retry", 503);
+    return { received: true };
+  } catch (error) {
+    throw error;
   }
 }
 
@@ -1006,23 +1050,62 @@ async function handleApi(req, env) {
     return handleGoogleCallback(req, env, url);
   }
   if (path === "/api/auth/me" && method === "GET") {
+    // Standard session contract, shared with the platform auth module's rows in
+    // shipsite_sessions: signed-in identity + plan, else 401 {signedIn:false}.
     const user = await userFromSession(req, env);
-    return json({ user: user ? { email: user.email } : null });
+    if (!user) {
+      return new Response(JSON.stringify({ signedIn: false }), {
+        status: 401,
+        headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
+      });
+    }
+    let name = null;
+    let picture = null;
+    try {
+      const identity = await env.DB
+        .prepare("SELECT * FROM shipsite_auth_identities WHERE user_sub=? LIMIT 1")
+        .bind(user.id).first();
+      if (identity) {
+        name = identity.name ?? identity.display_name ?? null;
+        picture = identity.picture ?? identity.avatar_url ?? null;
+      }
+    } catch { /* identity table is optional; the email is always present */ }
+    let plan = "free";
+    let subscription = false;
+    try {
+      const row = await env.DB
+        .prepare("SELECT tier, status, valid_until FROM plans WHERE user_id=? ORDER BY version DESC LIMIT 1")
+        .bind(user.id).first();
+      if (row && row.valid_until > nowSec() && ["active", "trialing", "past_due"].includes(row.status)) {
+        plan = row.tier || "free";
+        subscription = true;
+      }
+    } catch { /* plans table is optional for a plain signed-in answer */ }
+    return json({ signedIn: true, user: { email: user.email, name, picture }, plan, subscription });
   }
   if (path === "/api/auth/logout" && method === "POST") {
     if (!sameOrigin(req)) return err("invalid_origin", 403);
     if (!(await rateLimit(env, "logout", ip(req), 20, 60))) return err("rate_limited", 429);
     const token = cookieGet(req, "smt_session");
     const buyer = cookieGet(req, "smt_buyer");
+    const standard = cookieGet(req, "shipsite_session");
     if (token) await env.DB.prepare("DELETE FROM sessions WHERE token_hash=?").bind(await sha256Hex(token)).run();
     if (buyer) await env.DB.prepare("DELETE FROM sessions WHERE token_hash=?").bind(await sha256Hex(buyer)).run();
+    if (standard) await env.DB.prepare("DELETE FROM shipsite_sessions WHERE token_hash=?").bind(await sha256Hex(standard)).run();
     const headers = [
       cookieSet("smt_session", "", 0),
       cookieSet("smt_buyer", "", 0),
+      cookieSet("shipsite_session", "", 0),
+      cookieSet("shipsite_session_hint", "", 0),
     ];
+    const extra = { "Set-Cookie": headers.join(", "), "Cache-Control": "no-store" };
+    const accept = req.headers.get("Accept") || "";
+    const browserNavigation = req.headers.get("Sec-Fetch-Mode") === "navigate" ||
+      (accept.includes("text/html") && !accept.includes("application/json"));
+    if (browserNavigation) return new Response(null, { status: 303, headers: { ...extra, Location: "/" } });
     return new Response(JSON.stringify({ ok: true }), {
       status: 200,
-      headers: { "Content-Type": "application/json; charset=utf-8", "Set-Cookie": headers[0], "Cache-Control": "no-store" },
+      headers: { "Content-Type": "application/json; charset=utf-8", ...extra },
     });
   }
   if (path === "/api/pay/checkout" && method === "GET") {
@@ -1113,6 +1196,13 @@ export default {
     const host = url.host;
     const isProduction = env.ENVIRONMENT === "production";
     const productionHost = env.NEXT_PUBLIC_SITE_URL ? new URL(env.NEXT_PUBLIC_SITE_URL).host : null;
+
+    // Platform mounts (read-only kit), before any site route or fallback:
+    // Google sign-in via the platform bridge and /api/pay/relay fulfillment.
+    const authResponse = await handleShipsiteAuth(request, env, { projectId: env.SHIPSITE_PROJECT_ID });
+    if (authResponse) return authResponse;
+    const relayResponse = await handleShipsiteRelay(request, env, { projectId: env.SHIPSITE_PROJECT_ID, fulfill: (event, e) => fulfillStripeEvent(event, e) });
+    if (relayResponse) return relayResponse;
 
     if (url.pathname.startsWith("/api/")) {
       let res;
