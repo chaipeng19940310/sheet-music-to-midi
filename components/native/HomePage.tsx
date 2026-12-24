@@ -7,6 +7,7 @@ import PaidUse from "@/components/site/PaidUse";
 import PlanBuy from "@/components/site/PlanBuy";
 import SampleRun from "@/components/site/SampleRun";
 import LimitNotice from "@/components/site/LimitNotice";
+import CheckoutNotice from "@/components/site/CheckoutNotice";
 import { content } from "@/lib/content";
 import { rich } from "@/components/site/Inline";
 import type { ReactNode } from "react";
@@ -127,6 +128,7 @@ export default function HomePage() {
             line={rich(returnSection.body)}
             action={
               <div className="home-offer">
+                <CheckoutNotice />
                 <PlanBuy
                   label={planCta("teacher").label}
                   href={planCta("teacher").href}
