@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { planCta } from "@/lib/plans";
 
 type Notice = {
   message: string;
   tone: "ok" | "warn";
+  retry?: { label: string; href: string };
 };
 
 const NOTICES: Record<string, Notice> = {
@@ -27,7 +29,8 @@ const NOTICES: Record<string, Notice> = {
   },
   canceled: {
     tone: "warn",
-    message: "Checkout was canceled: you have not been charged. You can pick a plan again any time.",
+    message:
+      "Checkout was canceled: you have not been charged. You can start the same plan again right here:",
   },
   error: {
     tone: "warn",
@@ -49,7 +52,19 @@ export default function CheckoutNotice({ signInOnly = false }: { signInOnly?: bo
       ? param.get("checkout") ?? (param.has("canceled") ? "canceled" : null)
       : null);
     if (state && NOTICES[state]) {
-      setNotice(NOTICES[state]);
+      /* A canceled checkout lands back here with the plan the buyer chose, so the line
+         carries one working button for the same plan and price — not a dead end. */
+      let retry: Notice["retry"];
+      if (state === "canceled") {
+        const plan = param.get("plan");
+        if (plan) {
+          try {
+            const cta = planCta(plan);
+            retry = { label: cta.label, href: cta.href };
+          } catch { /* unknown plan id: keep the plain line */ }
+        }
+      }
+      setNotice(retry ? { ...NOTICES[state], retry } : NOTICES[state]);
       return;
     }
     /* Whether this is the return from Google (?signed_in=1) or a plain visit to the page, show the
@@ -116,6 +131,14 @@ export default function CheckoutNotice({ signInOnly = false }: { signInOnly?: bo
       data-shipsite-signin-state={notice.tone}
     >
       {notice.message}
+      {notice.retry && (
+        <>
+          {" "}
+          <a href={notice.retry.href} data-shipsite-checkout="true">
+            {notice.retry.label}
+          </a>
+        </>
+      )}
     </p>
   );
 }
