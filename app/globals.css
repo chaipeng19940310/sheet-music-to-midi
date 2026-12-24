@@ -737,6 +737,9 @@ h1, h2, h3, .ss-lead, .lead { text-wrap: balance; }
 .offer-terms { margin: 14px 0 0; font-size: 0.9rem; color: var(--muted); max-width: 70ch; }
 .real-results { margin: 10px 0 0; font-size: 0.9rem; color: var(--muted); max-width: 70ch; }
 .result-offer__terms, .result-offer__results { margin: 8px 0 0; font-size: 0.85rem; }
+/* The muted secondary line under the offer card's checkout: where the other plans and
+   their allowances live, so a paywall visitor never hunts the nav for prices. */
+.result-offer__compare { margin: 8px 0 0; font-size: 0.85rem; color: var(--muted); }
 .plan-buy-full { display: flex; width: 100%; justify-content: center; }
 
 /* The tool and the free allowance that sits beside it: the limit is read next to the converter, not
