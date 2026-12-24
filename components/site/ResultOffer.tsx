@@ -41,6 +41,9 @@ export default function ResultOffer() {
         moment="result"
         where="result"
       />
+      <p className="result-offer__compare">
+        <a href="/pricing/">Compare the plans and allowances</a>
+      </p>
       <OfferTerms className="result-offer__terms" />
     </aside>
   );
