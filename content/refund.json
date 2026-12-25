@@ -1,37 +1,25 @@
 {
-  "title": "Sheet Music to MIDI Refund Request Checklist",
-  "description": "Match a charge to your receipt and prepare a refund request without sharing card details or your score.",
-  "h1": "Request a Refund",
-  "heroText": "Read the [refund policy](/refund-policy/) for coverage and cancellation terms before you write.",
+  "title": "Refund Policy — Sheet Music to MIDI",
+  "description": "Refund Policy for Sheet Music to MIDI: data practices, commitments, and how to reach the operator.",
+  "h1": "Refund Policy",
+  "heroText": "This page states the refund policy for Sheet Music to MIDI. Practices change only after this page is updated.",
   "ctas": [],
   "sections": [
     {
-      "id": "receipt",
-      "title": "Match the charge",
-      "body": "Compare your receipt with the amount and date on your statement. If you suspect a duplicate, note whether both transactions have posted or one still says pending."
+      "id": "refund",
+      "title": "Refund",
+      "body": "Payments are taken by a hosted payment provider; this site never sees or stores your card details. Prices and any tax that applies are shown at checkout. A subscription is billed in advance for the period you choose and renews until you cancel. You can cancel at any time from your account: no further charge is made, and what you paid for stays available until the end of the period already paid. Refunds: within 14 days of a charge, if you have not used the paid allowance that charge covers, ask through the site's contact options for a full refund. A period or allowance already used is not refunded, except where the law requires it. If a fault of ours keeps a paid feature from working, ask for a refund in proportion. Nothing here limits the rights you have under the consumer law of where you live."
     },
     {
-      "id": "message",
-      "title": "Send your request",
-      "body": "Use the [contact form](/contact/) to send the receipt reference, charge date and amount, and explain why you’re requesting a refund. Leave out card details, passwords and copies of your score."
+      "id": "non-affiliation",
+      "title": "Non-Affiliation",
+      "body": "This site is an independent, unofficial reference and is not affiliated with, sponsored by, or endorsed by any product or trademark holder it describes. All trademarks belong to their respective owners."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    "itemListElement": [
-      {
-        "@type": "ListItem",
-        "position": 1,
-        "name": "Sheet Music to MIDI",
-        "item": "https://sheet-musictomidi.com/"
-      },
-      {
-        "@type": "ListItem",
-        "position": 2,
-        "name": "Request a Refund",
-        "item": "https://sheet-musictomidi.com/refund/"
-      }
-    ]
+    "@type": "WebPage",
+    "name": "Refund Policy",
+    "dateModified": "2026-12-25"
   }
 }

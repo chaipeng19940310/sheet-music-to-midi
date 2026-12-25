@@ -85,14 +85,14 @@
 }
 
 :root {
-  --background: #c3dfd1;
-  --surface: #fbfdfc;
-  --text: #102f2c;
-  --accent: #14594c;
-  --accent-dark: #0d3f36;
-  --secondary: #e2efe8;
-  --muted: #3d5a54;
-  --line: #b3cdc0;
+  --background: #f9dce2;
+  --surface: #ffffff;
+  --text: #26171c;
+  --accent: #97113d;
+  --accent-dark: #72072b;
+  --secondary: #fceef1;
+  --muted: #70404d;
+  --line: #845762;
   --font-body: "Public Sans", Arial, sans-serif;
   --font-display: "DM Serif Display", Georgia, serif;
   --max-width: 1160px;
@@ -443,7 +443,7 @@ main details:not([class], .ss-tool details) { border-block-end: none; border-blo
   text-align: center;
 }
 .drop-zone:hover { border-color: var(--accent); }
-.drop-zone.drag-over { border-color: var(--accent); background: #d3e8de; }
+.drop-zone.drag-over { border-color: var(--accent); background: #f9dce2; }
 .drop-glyph { font-size: 1.8rem; color: var(--accent); }
 .drop-text { font-weight: 600; overflow-wrap: anywhere; }
 .drop-hint { color: var(--muted); font-size: 0.9rem; }
@@ -696,10 +696,10 @@ main details:not([class], .ss-tool details) { border-block-end: none; border-blo
 }
 
 /* Source crop: staff lines and recognized noteheads, same set as the events */
-.source-crop { width: 100%; height: auto; max-height: 220px; background: var(--surface, #fff); border: 1px solid var(--line, #d7e3dd); border-radius: 10px; display: block; padding: 10px; box-sizing: border-box; }
+.source-crop { width: 100%; height: auto; max-height: 220px; background: var(--surface, #fff); border: 1px solid var(--line, #845762); border-radius: 10px; display: block; padding: 10px; box-sizing: border-box; }
 .crop-staff { stroke: #b9ccc3; stroke-width: 1; }
-.crop-head { fill: #14594c; fill-opacity: 0.55; }
-.crop-head.hit { fill: #0d3f36; fill-opacity: 1; }
+.crop-head { fill: #97113d; fill-opacity: 0.55; }
+.crop-head.hit { fill: #72072b; fill-opacity: 1; }
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
@@ -797,3 +797,10 @@ h1, h2, h3, .ss-lead, .lead { text-wrap: balance; }
 @media (min-width: 960px) {
   .sample-run { grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: 28px; }
 }
+
+#converter h1 {text-align:center;margin-inline:auto;text-wrap:balance}
+#converter .ss-tool-frame {background:white;border-radius:24px}
+#converter .ss-dropzone {border:2px dashed var(--muted);border-radius:16px}
+#converter .ss-dropzone:hover {background:#fceef1}
+
+@media(max-width:760px){.desktop-login{display:none}}

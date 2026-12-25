@@ -2,7 +2,7 @@ import DocPage from "@/components/site/DocPage";
 import { content } from "@/lib/content";
 
 export default function RefundPolicyPage() {
-  const c = content("refund_policy") as {
+  const c = content("refund-policy") as {
     h1: string;
     heroText: string;
     sections: never[];

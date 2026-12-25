@@ -423,7 +423,7 @@ async function handleCheckout(req, env, url) {
   const trial = q.get("trial") === "1";
   const plan = q.get("plan");
   if (plan && (!tier || !period)) {
-    const m = /^(teacher|studio)(-year)?$/.exec(plan);
+    const m = /^(teacher|studio)(-year|_yearly)?$/.exec(plan);
     if (m) {
       tier = m[1];
       period = m[2] ? "year" : "month";

@@ -1,42 +1,25 @@
 {
-  "title": "Sheet Music to MIDI Cookies and Browser Data",
-  "description": "Check which site data your browser holds and clear it without deleting downloaded scores.",
-  "h1": "Cookies and Browser Data",
-  "heroText": "Cookies are small records your browser can keep for a website. They’re separate from the printed page the [free converter](/) reads on your device.",
+  "title": "Cookie Policy — Sheet Music to MIDI",
+  "description": "Cookie Policy for Sheet Music to MIDI: data practices, commitments, and how to reach the operator.",
+  "h1": "Cookie Policy",
+  "heroText": "This page states the cookie policy for Sheet Music to MIDI. Practices change only after this page is updated.",
   "ctas": [],
   "sections": [
     {
-      "id": "inspect",
-      "title": "Check stored data",
-      "body": "Open your browser’s privacy settings and search the site data list for sheet-musictomidi.com. Check the browser profile you used for the conversion, especially on a shared computer."
+      "id": "cookies",
+      "title": "Cookies",
+      "body": "This site uses no non-essential cookies, so no consent banner is required. If analytics or advertising cookies are ever introduced, this policy will be updated first and consent collected as described. To learn which pages help visitors, the live site counts page views and clicks in aggregate. These counts use no cookies, no visitor or session identifier and no storage on your device; individual counts are not linked to each other or to you, and browsers that send Do Not Track or Global Privacy Control are not counted."
     },
     {
-      "id": "clear",
-      "title": "Clear this site’s records",
-      "body": "Remove the entry for this domain to clear its stored data without clearing other sites. This may sign you out and won’t erase MIDI or MusicXML downloads from your files."
-    },
-    {
-      "id": "questions",
-      "title": "Ask about a cookie",
-      "body": "For questions about a specific entry, [contact support](/contact/) with the cookie name and browser, but leave out the cookie value. See the [privacy policy](/privacy/) for personal data questions."
+      "id": "non-affiliation",
+      "title": "Non-Affiliation",
+      "body": "This site is an independent, unofficial reference and is not affiliated with, sponsored by, or endorsed by any product or trademark holder it describes. All trademarks belong to their respective owners."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    "itemListElement": [
-      {
-        "@type": "ListItem",
-        "position": 1,
-        "name": "Sheet Music to MIDI",
-        "item": "https://sheet-musictomidi.com/"
-      },
-      {
-        "@type": "ListItem",
-        "position": 2,
-        "name": "Cookies",
-        "item": "https://sheet-musictomidi.com/cookies/"
-      }
-    ]
+    "@type": "WebPage",
+    "name": "Cookie Policy",
+    "dateModified": "2026-12-25"
   }
 }

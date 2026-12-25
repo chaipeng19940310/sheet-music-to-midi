@@ -30,7 +30,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           crossOrigin="anonymous"
         />
       </head>
-      <body>
+      <body data-composition="native-authored">
         <Analytics />
         <PageView />
         <a className="skip-link" href="#main">Skip to content</a>

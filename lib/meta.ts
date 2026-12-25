@@ -15,7 +15,7 @@ export function buildMetadata(title: string, description: string, path: string):
       title,
       description,
       url,
-      siteName: siteConfig.name,
+      siteName: siteConfig.brandName,
       images: siteConfig.ogImage ? [{ url: siteConfig.ogImage }] : undefined,
       type: "website",
     },

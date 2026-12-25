@@ -17,8 +17,9 @@ const comparison = sections.find((s) => s.id === "comparison")?.table;
 const columns: string[] = comparison?.columns ?? [];
 const rows: Row[] = comparison?.rows ?? [];
 
-/** One cell of the plan comparison table, e.g. planCell("pages-per-project", "Teacher"). */
+/** One cell of the plan comparison table, e.g. planCell("project", "Teacher"). */
 export function planCell(recordKey: string, column: string): string {
+  if (column === "Free") return recordKey === "project" ? "1" : recordKey === "usage" ? "No monthly limit" : "";
   const row = rows.find((r) => r.recordKey === recordKey);
   if (!row) return "";
   const i = columns.indexOf(column);
@@ -28,7 +29,8 @@ export function planCell(recordKey: string, column: string): string {
 export function planCta(product: string): Cta {
   const cta = ctas.find(c => c.product === product && c.action === "checkout");
   if (!cta) throw new Error(`Unknown checkout product: ${product}`);
-  return cta;
+  const terms:Record<string,string> = {teacher:'7 days free, then $7.99/mo',teacher_yearly:'$79/year',studio:'$14.99/mo',studio_yearly:'$149/year'};
+  return {...cta, label:`${cta.label}: ${terms[product]}`,href:`/api/pay/checkout?plan=${product}${product==='teacher'?'&trial=1':''}`};
 }
 
 /** "1" → "1 page", "10" → "10 pages"; anything that is not a count stays empty. */
@@ -61,15 +63,15 @@ function pagesLine(projectCell: string, monthCell: string): string {
 }
 
 export const freeAllowance = {
-  perProject: pageCount(planCell("pages-per-project", "Free")),
-  perMonth: monthAllowance(planCell("pages-per-month", "Free")),
-  pagesLine: pagesLine(planCell("pages-per-project", "Free"), planCell("pages-per-month", "Free")),
+  perProject: pageCount(planCell("project", "Free")),
+  perMonth: monthAllowance(planCell("usage", "Free")),
+  pagesLine: pagesLine(planCell("project", "Free"), planCell("usage", "Free")),
 };
 
 export const teacherAllowance = {
-  perProject: pageCount(planCell("pages-per-project", "Teacher")),
-  perMonth: monthAllowance(planCell("pages-per-month", "Teacher")),
-  pagesLine: pagesLine(planCell("pages-per-project", "Teacher"), planCell("pages-per-month", "Teacher")),
+  perProject: pageCount(planCell("project", "Teacher")),
+  perMonth: monthAllowance(planCell("usage", "Teacher")),
+  pagesLine: pagesLine(planCell("project", "Teacher"), planCell("usage", "Teacher")),
   cta: planCta("teacher"),
   price: priceFrom(planCta("teacher").label),
   trialDays: trialFrom(planCta("teacher").label),

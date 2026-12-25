@@ -56,12 +56,12 @@ function SectionFigure({ figure }: { figure: Figure }) {
 
 const studioMonthly = planCta("studio").label;
 const amount = (label: string) => Number(label.match(/\$([\d.]+)/)?.[1]);
-const studioSavings = (12 * amount(studioMonthly) - amount(planCta("studio-year").label)).toFixed(2);
+const studioSavings = (12 * amount(studioMonthly) - amount(planCta("studio_yearly").label)).toFixed(2);
 
 function SectionBlock({ s, children }: { s: HomeSection; children?: ReactNode }) {
   const figure = FIGURES[s.id];
   return (
-    <Section id={s.id} title={s.title}>
+    <Section id={s.id === "converter" ? "instructions" : s.id} title={s.title}>
       <div className={figure ? "section-split" : undefined}>
         <div className="section-copy ss-flow">
           <div className="doc-faq"><p>{rich(s.body)}</p></div>
@@ -89,38 +89,14 @@ export default function HomePage() {
     <>
       <SiteHeader config={siteConfig} />
       <main id="main">
-        <Section id="converter" title={c.h1} lead={c.heroText} level={1}>
+        <Section id="converter" title={c.h1} level={1}>
           <ScoreTool />
-          <LimitNotice />
+          <div data-shipsite-sample=""><SampleRun /></div>
+          <p className="section-copy">{rich(c.heroText ?? "")}</p>
           <PaidUse />
         </Section>
-        {sections
-          .filter((s) => s.id !== "return")
-          .map((s) => checks.includes(s.id) ? (s.id === checks[0] && (
-            <Section key={s.id}>
-              <div className="section-split">
-              <div>
-                {sections.filter((item) => checks.includes(item.id)).map((item) => (
-                  <details key={item.id} id={item.id} className="ss-faq-item">
-                    <summary>{item.title}</summary>
-                    <div className="ss-faq-answer">
-                      <p>{rich(item.body)}</p>
-                      {item.items && <SectionCards items={item.items} />}
-                      {item.steps && <SectionCards items={item.steps} />}
-                    </div>
-                  </details>
-                ))}
-              </div>
-              <figure className="section-figure">
-                <img src="/images/flat-score.jpg" alt="A flat score ready for a straight-on photo" loading="lazy" />
-              </figure>
-              </div>
-            </Section>
-          )) : (
-            <SectionBlock key={s.id} s={s}>
-              {s.id === "examples" ? <SampleRun /> : undefined}
-            </SectionBlock>
-          ))}
+        {sections.filter(s => s.id !== "return").map(s => <SectionBlock key={s.id} s={s} />)}
+
         {returnSection && (
           <Closing
             id="return"

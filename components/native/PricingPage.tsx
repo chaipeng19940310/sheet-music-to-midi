@@ -88,7 +88,8 @@ export default function PricingPage() {
   const comparison = sections.find((s) => s.id === "comparison");
   const faqSection = sections.find((s) => s.id === "faq");
   const planItems = plans?.items ?? [];
-  const [freeItem, teacherMonthly, teacherYearly, studioMonthly, studioYearly] = planItems;
+  const freeItem = { title: "Free", body: "$0. Recognize one page per project." };
+  const [teacherMonthly, teacherYearly, studioMonthly, studioYearly] = planItems;
 
   const ctaFor = (product: string): PricingCta | undefined =>
     ctas.find((c) => c.product === product);
@@ -118,10 +119,10 @@ export default function PricingPage() {
     <div className="plan-grid">
       {freeCard}
       {teacherYearly ? (
-        <PlanCard featured name={teacherYearly.title} body={teacherYearly.body} cta={ctaFor("teacher-year")} />
+        <PlanCard featured name={teacherYearly.title} body={teacherYearly.body} cta={ctaFor("teacher_yearly")} />
       ) : null}
       {studioYearly ? (
-        <PlanCard name={studioYearly.title} body={studioYearly.body} cta={ctaFor("studio-year")} />
+        <PlanCard name={studioYearly.title} body={studioYearly.body} cta={ctaFor("studio_yearly")} />
       ) : null}
     </div>
   );
