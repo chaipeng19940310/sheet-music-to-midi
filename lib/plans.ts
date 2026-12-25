@@ -29,8 +29,14 @@ export function planCell(recordKey: string, column: string): string {
 export function planCta(product: string): Cta {
   const cta = ctas.find(c => c.product === product && c.action === "checkout");
   if (!cta) throw new Error(`Unknown checkout product: ${product}`);
-  const terms:Record<string,string> = {teacher:'7 days free, then $7.99/mo',teacher_yearly:'$79/year',studio:'$14.99/mo',studio_yearly:'$149/year'};
-  return {...cta, label:`${cta.label}: ${terms[product]}`,href:`/api/pay/checkout?plan=${product}${product==='teacher'?'&trial=1':''}`};
+  const yearly = product.endsWith('_yearly');
+  const title = (product.startsWith('teacher') ? 'Teacher' : 'Studio') + (yearly ? ' (yearly)' : '');
+  const copy = pricing.sections.find(section => section.id === 'plans')?.items?.find(item => item.title === title)?.body ?? '';
+  const amount = (yearly ? /\$[\d.]+(?= yearly)/ : /\$[\d.]+(?=\/month)/).exec(copy)?.[0];
+  if (!amount) throw new Error(`Missing price for ${product}`);
+  const trial = trialFrom(copy);
+  const terms = `${trial ? `${trial} days free, then ` : ''}${amount}/${yearly ? 'year' : 'mo'}`;
+  return {...cta, label:`${cta.label}: ${terms}`,href:`/api/pay/checkout?plan=${product}${product==='teacher'?'&trial=1':''}`};
 }
 
 /** "1" → "1 page", "10" → "10 pages"; anything that is not a count stays empty. */

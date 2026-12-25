@@ -1,3 +1,4 @@
+import { SiteEvents } from "@/components/SiteEvents";
 import type { Metadata, Viewport } from "next";
 import { buildMetadata } from "@/lib/meta";
 import Analytics from "@/components/Analytics";
@@ -32,6 +33,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body data-composition="native-authored">
         <Analytics />
+        <SiteEvents />
         <PageView />
         <a className="skip-link" href="#main">Skip to content</a>
         {children}

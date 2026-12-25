@@ -95,7 +95,7 @@
   --line: #845762;
   --font-body: "Public Sans", Arial, sans-serif;
   --font-display: "DM Serif Display", Georgia, serif;
-  --max-width: 1160px;
+  --max-width: 1240px;
   --radius: 10px;
   /* One reading measure and one type scale for the whole site: titles read as
      titles and body text keeps a 45-75 character line. */
@@ -804,3 +804,25 @@ h1, h2, h3, .ss-lead, .lead { text-wrap: balance; }
 #converter .ss-dropzone:hover {background:#fceef1}
 
 @media(max-width:760px){.desktop-login{display:none}}
+.player .beat-strip{position:relative;flex:1 1 160px;min-width:84px;height:56px;background:#f9dce2;border-radius:8px;overflow:hidden}
+.beat-strip i,.beat-strip b{position:absolute;background:#97113d;height:10px;border-right:2px solid #f9dce2;border-radius:3px}
+.beat-strip b{height:100%;width:3px;background:#26171c;border:0}
+.player .beat-strip input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0}
+.beat-strip:is(:hover,:focus-within){outline:3px solid #97113d}
+/* Once a page has been read, make room for the measure in place. */
+.tool-card[data-state=success] .drop-zone {min-height:0;padding:8px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px}
+.tool-card[data-state=success] :is(.drop-hint,.drop-glyph){display:none}
+.tool-card[data-state=success] .drop-text {overflow-wrap:anywhere;font-size:16px}
+.tool-card[data-state=success] .capability-inputs {gap:8px}
+@media(min-width:980px){
+.tool-card[data-state=success] .capability-inputs {grid-template-columns:minmax(0,1fr) auto auto;align-items:center}
+.tool-card[data-state=success] .capability-inputs:has(details[open]) {grid-template-columns:1fr}
+.tool-card[data-state=success] .capability-result {padding:12px;gap:8px}
+.tool-card[data-state=success] .note-editor {grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+.tool-card[data-state=success] .source-crop {max-height:120px}
+.tool-card[data-state=success] .crop-staff {stroke:var(--line)}
+@media(max-width:979px){.tool-card[data-state=success] .capability-result{gap:8px;padding:8px}.tool-card[data-state=success] .note-editor{max-height:128px;overflow:auto}}
+.guide-steps {list-style: decimal;max-width:78ch;margin:2rem auto;padding-inline-start:1.5em}
+.guide-steps li+li {margin-top:2rem}
+.guide-steps li::marker {font-weight:700;color:var(--accent)}

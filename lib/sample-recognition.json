@@ -6,19 +6,19 @@
       "number": 1,
       "notes": [
         {
-          "pitch": "B5",
+          "pitch": "E5",
           "beats": 1
         },
         {
-          "pitch": "A5",
+          "pitch": "C5",
           "beats": 1
         },
         {
-          "pitch": "G5",
+          "pitch": "A4",
           "beats": 1
         },
         {
-          "pitch": "F5",
+          "pitch": "F4",
           "beats": 1
         }
       ]
@@ -27,19 +27,19 @@
       "number": 2,
       "notes": [
         {
-          "pitch": "B5",
+          "pitch": "E5",
           "beats": 1
         },
         {
-          "pitch": "A5",
+          "pitch": "C5",
           "beats": 1
         },
         {
-          "pitch": "G5",
+          "pitch": "A4",
           "beats": 1
         },
         {
-          "pitch": "F5",
+          "pitch": "F4",
           "beats": 1
         }
       ]

@@ -640,12 +640,12 @@ async function handleReturn(req, env, url) {
 // an unexpired row in shipsite_sessions (broker sessions) or sessions
 // (the site's own Google login) answers
 // {signedIn:true,user:{email,name,picture},plan,subscription}; everything
-// else is 401 {signedIn:false}. Existing rows in both tables stay valid.
+// else is 200 {signedIn:false}. Existing rows in both tables stay valid.
 async function handleSessionMe(req, env) {
   if (!env.DB) return json({ signedIn: false }, 401);
   try {
     const user = await userFromSession(req, env);
-    if (!user) return json({ signedIn: false }, 401);
+    if (!user) return json({ signedIn: false, user: null }, 200);
     let name = null;
     let picture = null;
     try {
@@ -1051,6 +1051,8 @@ async function handleEvents(req, env) {
       /* best effort */
     }
   }
+  // Beacon clients do not consume a response body.
+  if (stored && req.headers.get("Sec-Fetch-Dest") === "empty" && req.headers.get("Sec-Fetch-Mode") === "no-cors") return new Response(null, {status:204});
   return json({ ok: true, stored });
 }
 
@@ -1233,6 +1235,7 @@ export default {
     // /api/auth/logout and /api/pay/webhook still reach this file's own
     // handlers whenever the broker is not bound.
     const authResponse = await handleShipsiteAuth(request, env, { projectId: env.SHIPSITE_PROJECT_ID });
+    if (authResponse?.status === 401 && new URL(request.url).pathname === "/api/auth/me" && request.method === "GET") return withTransportHeaders(Response.json({signedIn:false,user:null},{headers:{"Cache-Control":"no-store"}}),env);
     if (authResponse) return withTransportHeaders(authResponse, env);
     const relayResponse = await handleShipsiteRelay(request, env, {
       projectId: env.SHIPSITE_PROJECT_ID,

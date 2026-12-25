@@ -34,14 +34,6 @@ export default function SampleRun() {
           ))}
         </div>
       </div>
-      <figure className="ss-stack sample-film">
-        <h3 id="sample-video-title">Compare the measures and hear the result</h3>
-        <video aria-labelledby="sample-video-title" controls playsInline preload="none" poster="/sample-preview/poster.webp" width={960} height={540}>
-          <source src="/sample-preview/comparison.mp4" type="video/mp4" />
-          <track default kind="captions" src="/sample-preview/captions.vtt" srcLang="en" label="English" />
-        </video>
-        <figcaption>Recorded in the converter: compare measures 1 and 2 with the printed page, then hear the eight recognized notes. <a href="/sample-preview/recognized.mid" download>Download the captured MIDI</a>.</figcaption>
-      </figure>
       <div className="sample-actions ss-stack">
         <SampleRunButton />
         <p className="sample-hint">Run the same page yourself to listen, correct notes by measure and download MIDI.</p>

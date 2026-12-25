@@ -1,6 +1,7 @@
 export type UiStrings = {
   chooseFile: string;
   trySample: string;
+  sampleCredit: string;
   addScore: string;
   recognize: string;
   cancel: string;
@@ -55,6 +56,7 @@ export type UiStrings = {
   auditionBtn: string;
   labelTempo: string;
   downloadBtn: string;
+  xmlBtn: string; exportError: string;
   importAsk: string;
   importYes: string;
 };
@@ -62,6 +64,7 @@ export type UiStrings = {
 export const en: UiStrings = {
   chooseFile: "Choose file",
   trySample: "Try the sample score",
+  sampleCredit: "Descending study by Sheet Music to MIDI (CC0)",
   addScore: "Add a score to recognize",
   recognize: "Recognize score",
   cancel: "Cancel recognition",
@@ -116,6 +119,7 @@ export const en: UiStrings = {
   auditionBtn: "Audition full score",
   labelTempo: "Tempo (BPM)",
   downloadBtn: "Download MIDI",
+  xmlBtn: "Download MusicXML", exportError: "Could not prepare the file. Your edits are here. Try downloading again.",
   importAsk: "Did the file open in your music app?",
   importYes: "Yes, it opened",
 };
@@ -125,3 +129,11 @@ export const ui = en;
 export function uiStringsFor(_lang?: string): UiStrings {
   return en;
 }
+
+export const teacherResult = {
+ title: 'Keep your next score together with Teacher',
+ project: 'Pages per project', month: 'Pages per month',
+ terms: 'Trial for new customers only.'
+};
+
+export const playerText={pause:"Pause",seek:"Playback position"};

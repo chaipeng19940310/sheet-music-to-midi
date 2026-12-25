@@ -12,6 +12,7 @@ type GuideSection = {
   title: string;
   body: string;
   items?: GuideItem[];
+  steps?: GuideItem[];
 };
 
 type GuideCta = { label: string; href: string; primary?: boolean };
@@ -81,6 +82,7 @@ export default function HowToGuidePage() {
               ) : (
                 <DocBody body={s.body} />
               )}
+              {s.steps?.length ? <ol className="guide-steps">{s.steps.map(step => <li key={step.title}><h3>{step.title}</h3><DocBody body={step.body} /></li>)}</ol> : null}
               {s.items?.length ? (
                 <Cards>
                   {s.items.filter((item) => item !== example).map((item) => (

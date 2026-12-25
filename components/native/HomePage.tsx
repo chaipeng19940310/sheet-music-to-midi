@@ -1,12 +1,9 @@
-import { planCta } from "@/lib/plans";
 import { siteConfig } from "@/lib/site-config";
 import { Faq, Section, Closing } from "@/components/Layout";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import ScoreTool from "./ScoreTool";
 import PaidUse from "@/components/site/PaidUse";
-import PlanBuy from "@/components/site/PlanBuy";
 import SampleRun from "@/components/site/SampleRun";
-import LimitNotice from "@/components/site/LimitNotice";
 import CheckoutNotice from "@/components/site/CheckoutNotice";
 import { content } from "@/lib/content";
 import { rich } from "@/components/site/Inline";
@@ -54,10 +51,6 @@ function SectionFigure({ figure }: { figure: Figure }) {
   );
 }
 
-const studioMonthly = planCta("studio").label;
-const amount = (label: string) => Number(label.match(/\$([\d.]+)/)?.[1]);
-const studioSavings = (12 * amount(studioMonthly) - amount(planCta("studio_yearly").label)).toFixed(2);
-
 function SectionBlock({ s, children }: { s: HomeSection; children?: ReactNode }) {
   const figure = FIGURES[s.id];
   return (
@@ -82,7 +75,8 @@ export default function HomePage() {
   const c = content();
   const sections = c.sections as HomeSection[];
   const byId = (id: string) => sections.find((s) => s.id === id);
-  const checks = ["prepare", "photo-check", "photo-comparison", "photo-crop", "verification", "limits", "export"];
+  const action = <a className="btn btn-primary" href="#converter">{c.ctas?.[0]?.label}</a>;
+  const questions = c.faq?.map(f => ({question:f.question, answer:rich(f.answer)})) ?? [];
   const returnSection = byId("return");
 
   return (
@@ -93,38 +87,13 @@ export default function HomePage() {
           <ScoreTool />
           <div data-shipsite-sample=""><SampleRun /></div>
           <p className="section-copy">{rich(c.heroText ?? "")}</p>
+          <CheckoutNotice />
           <PaidUse />
         </Section>
         {sections.filter(s => s.id !== "return").map(s => <SectionBlock key={s.id} s={s} />)}
 
-        {returnSection && (
-          <Closing
-            id="return"
-            title={returnSection.title}
-            line={rich(returnSection.body)}
-            action={
-              <div className="home-offer">
-                <CheckoutNotice />
-                <PlanBuy
-                  label={planCta("teacher").label}
-                  href={planCta("teacher").href}
-                  product="teacher"
-                  primary
-                  moment="home"
-                  where="home"
-                />
-                <p className="home-offer__compare">
-                  {studioMonthly} · save ${studioSavings} a year · <a href="/pricing/">compare all plans</a>
-                </p>
-                <p className="home-offer__free">
-                  <a className="ghost-btn plan-buy-full" href="#converter">
-                    {c.ctas?.[0]?.label ?? "Convert a page free"}
-                  </a>
-                </p>
-              </div>
-            }
-          />
-        )}
+        <Section id="faq" title="FAQ"><Faq items={questions} /></Section>
+        {returnSection && <Closing id="return" title={returnSection.title} action={action} />}
       </main>
       <SiteFooter config={siteConfig} />
     </>

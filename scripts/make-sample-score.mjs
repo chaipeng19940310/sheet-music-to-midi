@@ -11,12 +11,12 @@ const put = (x, y, r = 20, g = 20, b = 20) => {
   const i = (y * W + x) * 4;
   px[i] = r; px[i + 1] = g; px[i + 2] = b; px[i + 3] = 255;
 };
-// staff lines (2px thick), x 100..1099
+// staff lines (2px thick), x 95..1049
 const LINES = [90, 110, 130, 150, 170];
 for (const y of LINES) for (let x = 100; x < 1100; x++) { put(x, y); put(x, y + 1); }
 // noteheads: 20x10 solid blocks, centred on staff rows (spaces between lines)
-// rows y 100..109 etc. avoid the line rows so the blob is not merged with a line
-const CY = [105, 125, 145, 165];
+// rows y 95..104 etc. avoid the line rows so the blob is not merged with a line
+const CY = [100, 120, 140, 160];
 const CX = [200, 300, 400, 500, 600, 700, 800, 900];
 CX.forEach((cx, i) => {
   const cy = CY[i % 4];

@@ -1,7 +1,7 @@
 // Score recognition: reads printed staff notation from a PDF (vector content
 // streams) or an image (pixel analysis), entirely in the browser.
 
-export type NoteEvent = { n: number; t: number; d: number };
+export type NoteEvent = { m?: number; n: number; t: number; d: number };
 export type PartScore = NoteEvent[];
 export type PageScore = {
   page: number;
@@ -212,6 +212,7 @@ async function parseImageHeads(file: Blob, signal?: AbortSignal): Promise<{ widt
   const ctx = canvas.getContext("2d")!;
   try {
     signal?.throwIfAborted();
+    ctx.fillStyle = "white"; ctx.fillRect(0, 0, cw, ch);
     ctx.drawImage(bmp, 0, 0, cw, ch);
   } finally {
     bmp.close();
@@ -238,42 +239,45 @@ async function parseImageHeads(file: Blob, signal?: AbortSignal): Promise<{ widt
     rows.push(r.y);
     segs.push({ x1: cw * 0.1, y1: r.y, x2: cw * 0.9, y2: r.y, w: 1 });
   }
-  // noteheads: dark density in blocks, keep blocks not near staff lines
-  const B = 10;
-  const bw = Math.ceil(cw / B), bh = Math.ceil(ch / B);
-  const dense: Uint8Array = new Uint8Array(bw * bh);
-  for (let by = 0; by < bh; by++) for (let bx = 0; bx < bw; bx++) {
-    let n = 0;
-    for (let y = by * B; y < Math.min(ch, (by + 1) * B); y++)
-      for (let x = bx * B; x < Math.min(cw, (bx + 1) * B); x++) n += dark[y * cw + x];
-    if (n > B * B * 0.55) dense[by * bw + bx] = 1;
+  // noteheads: dark density in blocks, include noteheads crossing a staff line
+  const gaps = rows.slice(1).map((r,i) => r - rows[i]).sort((a,b) => a-b);
+  const gap = gaps[Math.floor(gaps.length/2)] || 20;
+  // Follow contiguous horizontal ink through the oval, skipping staff rows.
+  // Stems and the vertical strokes of digits are much narrower than a head.
+  const bands: {x:number; first:number; last:number; width:number; ink:number}[]=[];
+  const staffRows = new Set(rowRuns.map(r=>r.y));
+  for(let y=0;y<ch;y++) {
+    if(staffRows.has(y)) continue;
+    let start=0;
+    for(let x=0;x<=cw;x++) {
+      if(x<cw && dark[y*cw+x]) continue;
+      const w=x-start, mid=x-w/2;
+      start=x+1;
+      if(w<gap*.64 || w>gap*1.55) continue;
+      const band=bands.findLast(v=>y-v.last<=gap*.32 && Math.abs(v.x-mid)<gap*.34);
+      if(!band) bands.push({x:mid,first:y,last:y,width:w,ink:w});
+      else {band.last=y;band.ink+=w;if(w>band.width){band.width=w;band.x=mid}}
+    }
   }
-  const onLine = (y: number) => rows.some((r) => Math.abs(r - y) <= 2);
-  const heads: Head[] = [];
-  const seen = new Uint8Array(bw * bh);
-  for (let by = 0; by < bh; by++) for (let bx = 0; bx < bw; bx++) {
-    const id = by * bw + bx;
-    if (!dense[id] || seen[id]) continue;
-    // flood fill the blob
-    const q = [id]; seen[id] = 1;
-    let sx = bx, ex = bx, sy = by, ey = by, count = 0;
-    while (q.length) {
-      const cur = q.pop()!;
-      const cy = Math.floor(cur / bw), cx = cur % bw;
-      count++;
-      sx = Math.min(sx, cx); ex = Math.max(ex, cx); sy = Math.min(sy, cy); ey = Math.max(ey, cy);
-      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
-        const nx = cx + dx, ny = cy + dy;
-        if (nx < 0 || ny < 0 || nx >= bw || ny >= bh) continue;
-        const nid = ny * bw + nx;
-        if (dense[nid] && !seen[nid]) { seen[nid] = 1; q.push(nid); }
-      }
+  const heads: Head[]=[];
+  for(const v of bands){
+    const height=v.last-v.first+1;
+    if(height<gap*.5 || height>gap*1.35 || v.width<gap*.9 || v.ink<gap*gap*.44) continue;
+    // A clef loop has ink continuing through its center above the oval.
+    let connected=0;
+    for(let y=Math.max(0,v.first-Math.round(gap));y<v.first;y++){
+      if(staffRows.has(y)) continue;
+      for(let x=Math.round(v.x-gap*.25);x<=v.x+gap*.25;x++) if(dark[y*cw+x]){connected++;break}
     }
-    const wpx = (ex - sx + 1) * B, hpx = (ey - sy + 1) * B;
-    const cxB = ((sx + ex) / 2 + 0.5) * B, cyB = ((sy + ey) / 2 + 0.5) * B;
-    if (wpx >= 8 && wpx <= 40 && hpx >= 5 && hpx <= 26 && !onLine((sy * B + ey * B) / 2 + B / 2)) {
-      heads.push({ x: cxB, y: cyB });
+    if(connected>gap*.55) continue;
+    // Exclude loops in tall symbols spanning both sides of a candidate.
+    let through=0;
+    for(let y=Math.max(0,v.first-Math.round(gap*8));y<Math.min(ch,v.last+gap*8);y++){
+      if(staffRows.has(y)) continue;
+      for(let x=Math.max(0,Math.round(v.x-gap*.62));x<Math.min(cw,v.x+gap*.62);x++)if(dark[y*cw+x]){through++;break}
     }
+    if(through>gap*4.7) continue;
+    heads.push({x:v.x,y:(v.first+v.last)/2});
   }
   if (rows.length < 5 || heads.length === 0) {
     // Not an error: the recognition job still completes and reports what it
@@ -323,10 +327,10 @@ const LETTER_SEMI = [0, 2, 4, 5, 7, 9, 11]; // C D E F G A B
 // the top line of a treble staff is F5; 8 diatonic steps down the bottom
 // line is E4 (midi 64), not 13 semitones below 77.
 function pitchesOnStaff(topMidi: number, spacing: number, yTop: number, y: number) {
-  const steps = Math.round((yTop - y) / (spacing / 2)); // PDF y up: higher y = higher pitch
+  const steps = Math.round((y - yTop) / (spacing / 2)); // PDF y up: higher y = higher pitch
   const topLetter = LETTER_SEMI.indexOf(((topMidi % 12) + 12) % 12);
   const topOctave = Math.floor(topMidi / 12) - 1;
-  let idx = topLetter - steps;
+  let idx = topLetter + steps;
   const octave = topOctave + Math.floor(idx / 7);
   idx = ((idx % 7) + 7) % 7;
   return (octave + 1) * 12 + LETTER_SEMI[idx];
@@ -368,7 +372,7 @@ function assignHeads(
     const measures = Math.ceil(n / perMeasure);
     for (let i = 0; i < n; i++) {
       const h = mine[i];
-      const midi = pitchesOnStaff(topMidi, spacing, stave.yTop, h.y);
+      const midi = pitchesOnStaff(topMidi, Math.abs(stave.yTop - stave.yBottom) / 4 || spacing, stave.yTop, h.y);
       const measure = Math.floor(i / perMeasure);
       const idx = i % perMeasure;
       headMeta.push({ x: h.x, y: h.y, part: p, measure, pitch: pitchName(midi), beats: 1 });
@@ -459,7 +463,7 @@ export async function recognizeScore(
       };
     }
     const flippedHeads = img.heads.map((h) => ({ x: h.x, y: img.height - h.y })); // to y-up
-    const flippedStaves = staves.map((s) => ({ ...s, yTop: img.height - s.yBottom, yBottom: img.height - s.yTop }));
+    const flippedStaves = staves.map((s) => ({ ...s, yTop: img.height - s.yTop, yBottom: img.height - s.yBottom }));
     const spacing = spacingGuess * 2.5;
     const assigned = assignHeads(flippedHeads, flippedStaves, spacing, Math.max(1, opts.parts), clefs.length ? clefs : ["treble"], opts.beats);
     pages.push({
@@ -533,4 +537,29 @@ export function scoreToMidi(pages: PageScore[], tempo: number, name: string, bea
     push(0x4d, 0x54, 0x72, 0x6b, (body.length >> 24) & 0xff, (body.length >> 16) & 0xff, (body.length >> 8) & 0xff, body.length & 0xff, ...body);
   });
   return new Uint8Array(bytes);
+}
+
+// Export the same quarter-note grid as playback, padding shorter parts with rests.
+export function scoreXml(pages:PageScore[],tempo:number,beats:number,clefs:string){
+ const ids=Array.from({length:Math.max(...pages.map(p=>p.parts.length))},(_,i)=>i);
+ const list=ids.map(i=>`<score-part id="P${i+1}"><part-name>Part ${i+1}</part-name></score-part>`).join('');
+ const parts=ids.map(i=>{
+  const bass=clefs.split(',')[i]?.trim().toLowerCase()==='bass';
+  let body='', number=0;
+  for(const page of pages){
+   const count=Math.max(...page.parts.flat().map(n=>(n.m??0)+1),1);
+   for(let m=0;m<count;m++){
+    body+=`<measure number="${++number}">`;
+    if(number===1)body+=`<attributes><divisions>1</divisions><time><beats>${beats}</beats><beat-type>4</beat-type></time><clef><sign>${bass?'F':'G'}</sign><line>${bass?4:2}</line></clef></attributes><sound tempo="${tempo}"/>`;
+    const notes=page.parts[i]?.filter(n=>(n.m??0)===m)??[];
+    for(let t=0;t<beats;t++){
+     const n=notes.find(note=>note.t===t), name=n?pitchName(n.n):'';
+     body+='<note>'+(n?`<pitch><step>${name[0]}</step>${name.includes('#')?'<alter>1</alter>':''}<octave>${Math.floor(n.n/12)-1}</octave></pitch>`:'<rest/>')+'<duration>1</duration><type>quarter</type></note>';
+    }
+    body+='</measure>';
+   }
+  }
+  return `<part id="P${i+1}">${body}</part>`;
+ }).join('');
+ return `<?xml version="1.0" encoding="UTF-8"?><score-partwise version="4.0"><part-list>${list}</part-list>${parts}</score-partwise>`;
 }
