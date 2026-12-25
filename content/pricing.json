@@ -1,102 +1,161 @@
 {
-  "title": "Sheet Music to MIDI Pricing",
-  "description": "Compare Sheet Music to MIDI plans for occasional practice, weekly lessons, and longer scores. See billing options, page allowances, and trial terms.",
+  "title": "Sheet Music to MIDI Pricing | Teacher and Studio",
+  "description": "Compare Sheet Music to MIDI pricing for lessons and ensemble projects, including monthly allowances, annual costs and Teacher trial terms.",
   "h1": "Sheet Music to MIDI Pricing",
-  "heroText": "Choose a plan for the scores you prepare, from the occasional practice page to multi-page rehearsal projects. You can [try the converter](/#converter) before choosing a subscription.",
+  "heroText": "Choose a plan for turning lesson sheets or ensemble parts into practice files.",
   "ctas": [
     {
-      "label": "Start Teacher trial — 7 days free, then $7.99/mo",
-      "href": "/api/pay/checkout?plan=teacher&period=month&trial=1",
-      "primary": true,
+      "label": "Start Teacher trial",
+      "href": "/pricing/",
+      "primary": false,
       "action": "checkout",
       "product": "teacher"
     },
     {
-      "label": "Teacher yearly — $79/yr (6.58/mo)",
-      "href": "/api/pay/checkout?plan=teacher-year&period=year",
+      "label": "Choose annual Teacher",
+      "href": "/pricing/",
       "primary": false,
       "action": "checkout",
-      "product": "teacher-year"
+      "product": "teacher_yearly"
     },
     {
-      "label": "Studio monthly — $14.99/mo",
-      "href": "/api/pay/checkout?plan=studio&period=month",
+      "label": "Choose monthly Studio",
+      "href": "/pricing/",
       "primary": false,
       "action": "checkout",
       "product": "studio"
     },
     {
-      "label": "Studio yearly — $149/yr (12.42/mo)",
-      "href": "/api/pay/checkout?plan=studio-year&period=year",
+      "label": "Choose annual Studio",
+      "href": "/pricing/",
       "primary": false,
       "action": "checkout",
-      "product": "studio-year"
+      "product": "studio_yearly"
     }
   ],
   "sections": [
-    { "id": "plans", "title": "Plans", "body": "Prices are in US dollars. Taxes may apply.", "items": [
-      { "title": "Free", "body": "$0. Hear, correct and download your MIDI without an account." },
-      { "title": "Teacher", "body": "7 days free for new customers, then $7.99/month. Cancel before the trial ends to avoid the charge." },
-      { "title": "Teacher", "body": "$6.58/month equivalent. Save 18%; billed $79 yearly." },
-      { "title": "Studio", "body": "$14.99 a month. For teachers preparing longer scores and separate rehearsal files." },
-      { "title": "Studio", "body": "$12.42/month equivalent. Save 17%; billed $149 yearly." }
-    ] },
-    { "id": "comparison", "title": "Compare project allowances", "body": "Each subscription has the same features and page allowances whether you pay monthly or yearly.", "table": { "columns": ["Feature", "Free", "Teacher", "Studio"], "rows": [
-      { "cells": ["Pages per project", "1", "10", "30"], "recordKey": "pages-per-project" },
-      { "cells": ["Pages per month", "No monthly limit", "60", "200"], "recordKey": "pages-per-month" },
-      { "cells": ["Multi-page score in one MIDI file", "—", "Included", "Included"], "recordKey": "multi-page-score-in-one-midi-file" },
-      { "cells": ["Separate practice files by part in one batch", "—", "—", "Included"], "recordKey": "separate-practice-files-by-part-in-one-batch" }
-    ] } },
-    { "id": "faq", "title": "Billing questions", "body": "Card payments are handled by Stripe." }
+    {
+      "id": "plans",
+      "title": "Monthly or yearly",
+      "body": "Try the [free converter](/) before subscribing.",
+      "items": [
+        {
+          "title": "Teacher",
+          "body": "$0 today for eligible customers. 7 days free for new customers only, once per customer, then $7.99/month. Cancel before the trial ends to avoid a charge. Lesson projects • Measure playback • MIDI and MusicXML"
+        },
+        {
+          "title": "Teacher (yearly)",
+          "body": "$6.58/month, billed $79 yearly. Save 18% against regular monthly billing. Lesson projects • Measure playback • MIDI and MusicXML"
+        },
+        {
+          "title": "Studio",
+          "body": "$14.99/month. Longer scores • Measure playback • MIDI and MusicXML"
+        },
+        {
+          "title": "Studio (yearly)",
+          "body": "$12.42/month, billed $149 yearly. Save 17% against monthly billing. Longer scores • Measure playback • MIDI and MusicXML"
+        }
+      ]
+    },
+    {
+      "id": "comparison",
+      "title": "Compare project limits",
+      "body": "Annual billing keeps the same monthly allowance.",
+      "table": {
+        "caption": "Capacity by plan",
+        "columns": [
+          "Limit",
+          "Teacher",
+          "Studio"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Pages per project",
+              "10",
+              "30"
+            ],
+            "status": "unconfirmed",
+            "recordKey": "project"
+          },
+          {
+            "cells": [
+              "Usage per month",
+              "60",
+              "200"
+            ],
+            "status": "unconfirmed",
+            "recordKey": "usage"
+          }
+        ],
+        "lastCheckedAt": "2026-12-25"
+      }
+    },
+    {
+      "id": "faq",
+      "title": "Billing questions",
+      "body": "Review the [Terms of Use](/terms/) before checkout."
+    }
   ],
   "faq": [
-    { "question": "What counts toward my page allowance?", "answer": "Only successfully recognized pages count. Each selected PDF page or score image counts as one page when recognized successfully. Failed pages don’t count. Paid page allowances reset monthly, even with yearly billing." },
-    { "question": "When will I be charged?", "answer": "If you qualify for the trial, checkout shows the date of your first charge before you agree. Otherwise, your first payment is due at checkout. Subscriptions renew automatically on the chosen billing schedule under the [Terms of Use](/terms/)." },
-    { "question": "How do I cancel?",
-    "answer": "Use the “Manage or cancel your subscription” button on this page, or “Manage subscription” in the site footer: either one signs you in with the account you bought your plan with and opens your billing portal, where you can stop the next renewal. Cancelling keeps your plan until the period you paid for ends, and the free converter stays available." },
-    { "question": "Does cancelling give me a refund?", "answer": "Cancelling stops future renewals. See the [Refund Policy](/refund-policy/) for eligibility and how to request a refund." }
+    {
+      "question": "When does my subscription renew?",
+      "answer": "Your subscription renews at the end of each billing period unless you cancel."
+    },
+    {
+      "question": "How do I stop renewal?",
+      "answer": "Cancel through your account’s subscription settings. If you cannot access your account, [contact support](/contact/) with your purchase reference."
+    },
+    {
+      "question": "Does cancellation refund a payment?",
+      "answer": "Cancellation stops future billing. For a charge already made, check the [Refund Policy](/refund-policy/) and request a refund separately."
+    }
   ],
   "schema": {
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": "Product",
-        "name": "Sheet Music to MIDI",
-        "description": "Browser-based score conversion with multi-page subscription plans."
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Sheet Music to MIDI",
+            "item": "https://sheet-musictomidi.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Pricing",
+            "item": "https://sheet-musictomidi.com/pricing/"
+          }
+        ]
       },
       {
         "@type": "FAQPage",
         "mainEntity": [
           {
             "@type": "Question",
-            "name": "What counts toward my page allowance?",
+            "name": "When does my subscription renew?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Only successfully recognized pages count. Each selected PDF page or score image counts as one page when recognized successfully. Failed pages don’t count. Paid page allowances reset monthly, even with yearly billing."
+              "text": "Your subscription renews at the end of each billing period unless you cancel."
             }
           },
           {
             "@type": "Question",
-            "name": "When will I be charged?",
+            "name": "How do I stop renewal?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "If you qualify for the trial, checkout shows the date of your first charge before you agree. Otherwise, your first payment is due at checkout. Subscriptions renew automatically on the chosen billing schedule under the Terms of Use."
+              "text": "Cancel through your account’s subscription settings."
             }
           },
           {
             "@type": "Question",
-            "name": "How do I cancel?",
+            "name": "Does cancellation refund a payment?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Use the “Manage or cancel your subscription” button on this page, or “Manage subscription” in the site footer: either one signs you in with the account you bought your plan with and opens your billing portal, where you can stop the next renewal. Cancelling keeps your plan until the period you paid for ends, and the free converter stays available."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Does cancelling give me a refund?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Cancelling stops future renewals. See the Refund Policy for eligibility and how to request a refund."
+              "text": "For a charge already made, request a refund separately."
             }
           }
         ]

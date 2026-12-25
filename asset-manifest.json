@@ -1,0 +1,14 @@
+{
+  "available": [
+    "/images/bound-score.jpg",
+    "/images/flat-score.jpg",
+    "/images/practice-part.jpg",
+    "/images/score-in-hand.png",
+    "/images/vision-manifest.json",
+    "/images/entities/project.svg",
+    "/images/entities/usage.svg"
+  ],
+  "missing": [
+    "/brand/logo.svg"
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "title": "Sheet Music to MIDI Refunds and Cancellation",
+  "description": "Find out what happens if a paid feature is not delivered, when the Teacher trial ends and how to request a refund.",
+  "h1": "Refund Policy",
+  "heroText": "Cancel to stop future renewals. To ask for money back on a past charge, [prepare a refund request](/refund/) separately.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "delivery",
+      "title": "Undelivered features",
+      "body": "If we can’t deliver a paid feature included in your plan, we’ll refund the payment for it. For other billing errors, [contact support](/contact/) for a review."
+    },
+    {
+      "id": "trial",
+      "title": "Teacher monthly trial",
+      "body": "7 days free for new customers only, once per customer, then $7.99/month. Cancel before the trial ends to avoid a charge."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Sheet Music to MIDI",
+        "item": "https://sheet-musictomidi.com/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Refund Policy",
+        "item": "https://sheet-musictomidi.com/refund-policy/"
+      }
+    ]
+  }
+}

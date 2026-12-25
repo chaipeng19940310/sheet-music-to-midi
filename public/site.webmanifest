@@ -1,0 +1,10 @@
+{
+  "name": "Sheet Music to MIDI",
+  "short_name": "Sheet Music to MIDI",
+  "description": "Convert printed music to MIDI in your browser, listen by measure and check the notes before downloading.",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#f9dce2",
+  "theme_color": "#f9dce2",
+  "icons": []
+}

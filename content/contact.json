@@ -1,43 +1,47 @@
 {
-  "title": "Sheet Music to MIDI | Contact",
-  "description": "Send a message about score recognition, a feature request, billing, or your data.",
-  "h1": "Contact",
-  "heroText": "Use this form to send a message to the owner of Sheet Music to MIDI. Include an address for the reply; response times vary.",
+  "title": "Sheet Music to MIDI Support | Contact",
+  "description": "Report a playback or download problem, suggest a feature, or ask about billing and personal data through the support form.",
+  "h1": "Contact Support",
+  "heroText": "Use the form on this page to reach the site owner. There’s no guaranteed reply time.",
   "ctas": [],
   "sections": [
     {
-      "id": "recognition",
-      "title": "Score recognition problems",
-      "body": "Tell us the input format, page and measure, what the converter read, and what you expected. For a grand staff, specify whether the issue is on the upper or lower staff."
+      "id": "results",
+      "title": "Wrong notes or timing",
+      "body": "Tell us whether you started with a PDF, PNG or JPEG and which measures sound wrong. Describe what you expected and whether you first heard the difference in the [free converter](/) preview or when reopening the MIDI file."
     },
     {
       "id": "requests",
-      "title": "Other reasons to write",
-      "body": "Include only the details needed to identify the issue.",
-      "items": [
-        {
-          "title": "Feature request",
-          "body": "Describe the score you work with and the task you cannot finish today."
-        },
-        {
-          "title": "Billing",
-          "body": "Give the account address and charge date. For a refund request, see the [Refund Policy](/refund-policy/)."
-        },
-        {
-          "title": "Privacy or deletion",
-          "body": "Identify the data you want reviewed or removed. See the [Privacy Policy](/privacy/)."
-        }
-      ]
+      "title": "Feature requests",
+      "body": "Describe the task you can’t finish. For example, if you need to expand repeats, tell us which passage should play twice and where playback should continue."
     },
     {
-      "id": "support-scope",
-      "title": "What support covers",
-      "body": "Support can look at conversion and account issues. It cannot grant permission to use someone else's score."
+      "id": "billing",
+      "title": "Plan and billing questions",
+      "body": "Name your plan and the billing period in question. For a disputed charge, follow the [refund request instructions](/refund/)."
+    },
+    {
+      "id": "privacy",
+      "title": "Privacy and deletion",
+      "body": "Identify the message or account record you want us to review or delete. Support can’t recover a score saved only on your device."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
-    "@type": "ContactPage",
-    "name": "Contact"
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Sheet Music to MIDI",
+        "item": "https://sheet-musictomidi.com/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Contact Support",
+        "item": "https://sheet-musictomidi.com/contact/"
+      }
+    ]
   }
 }

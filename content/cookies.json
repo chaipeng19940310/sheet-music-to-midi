@@ -1,0 +1,42 @@
+{
+  "title": "Sheet Music to MIDI Cookies and Browser Data",
+  "description": "Check which site data your browser holds and clear it without deleting downloaded scores.",
+  "h1": "Cookies and Browser Data",
+  "heroText": "Cookies are small records your browser can keep for a website. They’re separate from the printed page the [free converter](/) reads on your device.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "inspect",
+      "title": "Check stored data",
+      "body": "Open your browser’s privacy settings and search the site data list for sheet-musictomidi.com. Check the browser profile you used for the conversion, especially on a shared computer."
+    },
+    {
+      "id": "clear",
+      "title": "Clear this site’s records",
+      "body": "Remove the entry for this domain to clear its stored data without clearing other sites. This may sign you out and won’t erase MIDI or MusicXML downloads from your files."
+    },
+    {
+      "id": "questions",
+      "title": "Ask about a cookie",
+      "body": "For questions about a specific entry, [contact support](/contact/) with the cookie name and browser, but leave out the cookie value. See the [privacy policy](/privacy/) for personal data questions."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Sheet Music to MIDI",
+        "item": "https://sheet-musictomidi.com/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Cookies",
+        "item": "https://sheet-musictomidi.com/cookies/"
+      }
+    ]
+  }
+}
