@@ -1,3 +1,4 @@
+import { checkoutHandoff } from "./lib/shipsite-checkout.mjs";
 import analyticsConfig from "./lib/site-config.json" with { type: "json" };
 import { handleShipsiteAuth } from "./lib/shipsite-auth.mjs";
 import { handleShipsiteRelay } from "./lib/shipsite-relay.mjs";
@@ -484,10 +485,14 @@ async function handleCheckout(req, env, url) {
   if (!stripeKey(env)) return seeOther("/pricing/?checkout=checkoutUnavailable");
   if (!(await rateLimit(env, "checkout", user.id, 10, 600))) return checkoutFailure(req, "checkoutBusy", "rate_limited", 429, env);
 
-  // one open order per account; reuse an unexpired session for the same config
+  // The unique open-order index includes stale sessions. Keep their binding
+  // for delayed Stripe completion, but release the slot before creating another.
+  await env.DB.prepare(
+    "UPDATE orders SET status='expired' WHERE user_id=? AND status='open' AND (expires_at IS NULL OR expires_at<=?)",
+  ).bind(user.id, nowSec()).run();
   const open = await env.DB.prepare(
-    "SELECT * FROM orders WHERE user_id=? AND status='open' AND expires_at > ?",
-  ).bind(user.id, nowSec()).first();
+    "SELECT * FROM orders WHERE user_id=? AND status='open'",
+  ).bind(user.id).first();
   if (open) {
     if (open.tier === tier && open.period === period && open.stripe_session && open.trial_requested === (trial ? 1 : 0)) {
       const existing = await stripeGet(env, `checkout/sessions/${open.stripe_session}`);
@@ -495,7 +500,7 @@ async function handleCheckout(req, env, url) {
       if (existing.data.status === "complete") return seeOther(`/api/pay/return?session_id=${encodeURIComponent(open.stripe_session)}`);
       if (existing.data.status === "open" && existing.data.url) return seeOther(existing.data.url);
     }
-    await env.DB.prepare("UPDATE orders SET status='abandoned' WHERE id=?").bind(open.id).run();
+    await env.DB.prepare("UPDATE orders SET status='abandoned' WHERE id=? AND status='open'").bind(open.id).run();
   }
   const amount = TIER_PRICE[tier][period];
   const orderId = crypto.randomUUID();
@@ -565,7 +570,7 @@ async function handleCheckout(req, env, url) {
 // The verified return and the signed webhook can arrive in either order.
 // Claim a session once and commit its grant with the receipt, or retry all three.
 async function completeCheckout(env, order, session, eventId) {
-  if (order.status !== "open" || !session.customer || !session.subscription ||
+  if (!["open", "expired"].includes(order.status) || !session.customer || !session.subscription ||
       !["paid", "no_payment_required"].includes(session.payment_status)) return;
   const key = `checkout:${session.id}`;
   const t0 = nowSec();
@@ -615,15 +620,19 @@ async function handleReturn(req, env, url) {
     return new Response(null, { status: 303, headers: { Location: "/checkout/?canceled=1" } });
   }
   await completeCheckout(env, order, session);
+  const granted = await env.DB.prepare("SELECT 1 FROM orders WHERE id=? AND user_id=? AND status='completed'")
+    .bind(order.id, owner).first();
+  if (!granted) return err("payment_pending", 409);
+  // Broker-only buyers retain their authenticated session without a local users row.
   const buyerToken = randToken(32);
-  await env.DB.prepare("INSERT INTO sessions (token_hash, user_id, kind, expires_at) VALUES (?,?,?,?)")
-    .bind(await sha256Hex(buyerToken), order.user_id, "buyer", nowSec() + 2592000)
+  const inserted = await env.DB.prepare("INSERT INTO sessions (token_hash, user_id, kind, expires_at) SELECT ?, id, 'buyer', ? FROM users WHERE id=?")
+    .bind(await sha256Hex(buyerToken), nowSec() + 2592000, owner)
     .run();
   return new Response(null, {
     status: 303,
     headers: {
       Location: "/?checkout=success",
-      "Set-Cookie": cookieSet("smt_buyer", buyerToken, 2592000),
+      ...(inserted.meta?.changes ? { "Set-Cookie": cookieSet("smt_buyer", buyerToken, 2592000) } : {}),
       "Cache-Control": "no-store",
     },
   });
@@ -1080,7 +1089,8 @@ async function handleResults(env) {
 }
 
 // ---------- API router ----------
-async function handleApi(req, env) {
+const handleApi = checkoutHandoff(routeApi);
+async function routeApi(req, env) {
   const url = new URL(req.url);
   const path = url.pathname.replace(/\/+$/, "") || "/api";
   const method = req.method;
