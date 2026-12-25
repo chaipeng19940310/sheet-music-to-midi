@@ -29,7 +29,7 @@ export function planCell(recordKey: string, column: string): string {
 export function planCta(product: string): Cta {
   const cta = ctas.find(c => c.product === product && c.action === "checkout");
   if (!cta) throw new Error(`Unknown checkout product: ${product}`);
-  const yearly = product.endsWith('_yearly');
+  const yearly = product.endsWith('-year');
   const title = (product.startsWith('teacher') ? 'Teacher' : 'Studio') + (yearly ? ' (yearly)' : '');
   const copy = pricing.sections.find(section => section.id === 'plans')?.items?.find(item => item.title === title)?.body ?? '';
   const amount = (yearly ? /\$[\d.]+(?= yearly)/ : /\$[\d.]+(?=\/month)/).exec(copy)?.[0];

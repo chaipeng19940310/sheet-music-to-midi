@@ -422,12 +422,14 @@ async function handleCheckout(req, env, url) {
   let period = q.get("period");
   const trial = q.get("trial") === "1";
   const plan = q.get("plan");
-  if (plan && (!tier || !period)) {
-    const m = /^(teacher|studio)(-year|_yearly)?$/.exec(plan);
-    if (m) {
-      tier = m[1];
-      period = m[2] ? "year" : "month";
-    }
+  if (["plan", "tier", "period", "trial"].some(key => q.getAll(key).length > 1)) return err("invalid_offer", 400);
+  if (plan !== null) {
+    const match = /^(teacher|studio)(-year)?$/.exec(plan);
+    if (!match) return err("invalid_offer", 400);
+    const billing = match[2] ? "year" : "month";
+    if ((tier !== null && tier !== match[1]) || (period !== null && period !== billing)) return err("invalid_offer", 400);
+    tier = match[1];
+    period = billing;
   }
   if (!Object.hasOwn(TIER_PRICE, tier) || (period !== "month" && period !== "year")) {
     await recordWorkerEvent(env, "checkout_error", "/pricing/", { reason: "invalid_plan", ...checkoutFlags(req, env) });
@@ -512,23 +514,17 @@ async function handleCheckout(req, env, url) {
   const priceId = env[`PRICE_${tier.toUpperCase()}_${period.toUpperCase()}`];
   if (!priceId) return checkoutFailure(req, "checkoutUnavailable", "price_not_configured", 503, env);
   params.set("line_items[0][price]", priceId);
-  const tierTag = plan || `${tier}-${period === "year" ? "year" : "month"}`;
+  const tierTag = planId;
   params.set("metadata[shipsite_project_id]", env.SHIPSITE_PROJECT_ID || "");
   params.set("metadata[shipsite_order_id]", orderId);
   params.set("metadata[shipsite_tier_id]", tierTag);
   params.set("subscription_data[metadata][shipsite_project_id]", env.SHIPSITE_PROJECT_ID || "");
   params.set("subscription_data[metadata][shipsite_order_id]", orderId);
   params.set("subscription_data[metadata][shipsite_tier_id]", tierTag);
-  // in subscription mode there is no session payment intent (Stripe rejects
-  // payment_intent_data here), so the tags ride the subscription's invoices
-  params.set("invoice_data[metadata][shipsite_project_id]", env.SHIPSITE_PROJECT_ID || "");
-  params.set("invoice_data[metadata][shipsite_order_id]", orderId);
-  params.set("invoice_data[metadata][shipsite_tier_id]", tierTag);
   // Stripe picks the payment methods itself (cards, Apple Pay, Google Pay, Link),
-  // so no payment_method_types list is sent; recovery gives a buyer who left the
-  // hosted page one reminder, only if they agreed to promotions at checkout.
+  // so no payment_method_types list is sent. Recovery does not grant consent;
+  // Stripe does not support promotions collection in this account's country.
   params.set("after_expiration[recovery][enabled]", "true");
-  params.set("consent_collection[promotions]", "auto");
   if (trial) {
     const firstOrder = await env.DB
       .prepare("SELECT 1 FROM orders WHERE user_id=? AND status IN ('completed','paid') LIMIT 1")

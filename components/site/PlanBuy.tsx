@@ -60,6 +60,7 @@ export default function PlanBuy({
     <a
       className={className}
       href={checkoutHref}
+      aria-busy={opening || undefined}
       data-shipsite-checkout
       data-shipsite-cta
       data-shipsite-moment={moment}

@@ -16,7 +16,7 @@
       "href": "/pricing/",
       "primary": false,
       "action": "checkout",
-      "product": "teacher_yearly"
+      "product": "teacher-year"
     },
     {
       "label": "Choose monthly Studio",
@@ -30,7 +30,7 @@
       "href": "/pricing/",
       "primary": false,
       "action": "checkout",
-      "product": "studio_yearly"
+      "product": "studio-year"
     }
   ],
   "sections": [
@@ -87,8 +87,7 @@
             "status": "unconfirmed",
             "recordKey": "usage"
           }
-        ],
-        "lastCheckedAt": "2026-12-25"
+        ]
       }
     },
     {

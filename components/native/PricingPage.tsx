@@ -119,10 +119,10 @@ export default function PricingPage() {
     <div className="plan-grid">
       {freeCard}
       {teacherYearly ? (
-        <PlanCard featured name={teacherYearly.title} body={teacherYearly.body} cta={ctaFor("teacher_yearly")} />
+        <PlanCard featured name={teacherYearly.title} body={teacherYearly.body} cta={ctaFor("teacher-year")} />
       ) : null}
       {studioYearly ? (
-        <PlanCard name={studioYearly.title} body={studioYearly.body} cta={ctaFor("studio_yearly")} />
+        <PlanCard name={studioYearly.title} body={studioYearly.body} cta={ctaFor("studio-year")} />
       ) : null}
     </div>
   );
