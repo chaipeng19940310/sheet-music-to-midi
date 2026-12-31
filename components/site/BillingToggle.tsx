@@ -1,9 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { createContext, useContext, useState } from "react";
 
-/** Monthly / yearly switch: only one set is visible at a time, both sets stay in the HTML. */
-export default function BillingToggle({ monthly, yearly }: { monthly: React.ReactNode; yearly: React.ReactNode }) {
+const Yearly = createContext(false);
+
+export function Period({ annual = false, children }: { annual?: boolean; children: React.ReactNode }) {
+  return <span hidden={useContext(Yearly) !== annual}>{children}</span>;
+}
+
+export default function BillingToggle({ children }: { children: React.ReactNode }) {
   const [period, setPeriod] = useState<"monthly" | "yearly">("monthly");
   return (
     <>
@@ -15,8 +20,7 @@ export default function BillingToggle({ monthly, yearly }: { monthly: React.Reac
           Yearly
         </button>
       </div>
-      <div hidden={period !== "monthly"}>{monthly}</div>
-      <div hidden={period !== "yearly"}>{yearly}</div>
+      <Yearly.Provider value={period === "yearly"}>{children}</Yearly.Provider>
     </>
   );
 }

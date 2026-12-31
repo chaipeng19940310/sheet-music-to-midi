@@ -44,7 +44,7 @@ export default function ScoreTool({ reason }: { reason?: string }) {
   const [selMeasure, setSelMeasure] = useState(0);
   const [warnings, setWarnings] = useState<string[]>([]);
   const [error, setError] = useState("");
-  const [noScore, setNoScore] = useState("");
+  const [sampleResult, setSampleResult] = useState(false);
   const [dragOver, setDragOver] = useState(false);
   const [outputName, setOutputName] = useState("score");
   const [exported, setExported] = useState(false);
@@ -57,7 +57,7 @@ export default function ScoreTool({ reason }: { reason?: string }) {
   const markReview = (edited: boolean) => {
     if (reviewedRef.current) return;
     reviewedRef.current = true;
-    if(selected?.entry !== "sample") track("review_complete", { edited });
+    if (!sampleResult) track("review_complete", { edited });
   };
 
   const hasFile = fileName.length > 0;
@@ -94,9 +94,6 @@ export default function ScoreTool({ reason }: { reason?: string }) {
     setStage(0);
     setStageText(message);
     setError("");
-    setNoScore("");
-    setWarnings([]);
-    setScore(null);
     return job;
   }, []);
 
@@ -113,6 +110,14 @@ export default function ScoreTool({ reason }: { reason?: string }) {
       job.signal.throwIfAborted();
       setStage(2);
       setStageText(ui.stageBuild);
+      if (!res.pages.some(p => p.parts.some(pt => pt.length))) {
+        throw new Error(res.notice || ui.errNoNotes);
+      }
+      setSampleResult(entry === "sample");
+      reviewedRef.current = false;
+      setExported(false);
+      setImportAsked(false);
+      setExportError(false);
       setScore(res.pages);
       setSelPage(0);
       setSelPart(0);
@@ -120,44 +125,41 @@ export default function ScoreTool({ reason }: { reason?: string }) {
       setWarnings(res.pages.flatMap((p) => p.warnings));
       // file_open: the file decoded and a preview exists (not the moment it
       // was picked: a file that cannot be read reports task_failure instead).
-      if(entry !== "sample") track("file_open", {
+      if (entry !== "sample") track("file_open", {
         entry,
         format: (file.name.split(".").pop() || "").toLowerCase(),
         pages: res.pages.length,
       });
-      if (!res.pages.length || !res.pages.some((p) => p.parts.some((pt) => pt.length))) {
-        // A file that decodes but holds no printed score is not an error: the
-        // job ran to its end and reports what it found, so the run completes.
-        setNoScore(res.notice ?? ui.errNoNotes);
-        setPhase("success");
-        return;
-      }
       setOutputName(file.name.replace(/\.[^.]+$/, "") || "score");
       setPhase("success");
     } catch (e) {
       if (job.signal.aborted) return;
       setPhase("error");
-      setError(e instanceof Error ? e.message : ui.errGeneric);
-      track("convert_fail", { where: "recognize", entry });
+      const chinese = /^zh/i.test(document.documentElement.lang) || /^zh/i.test(navigator.language);
+      setError(chinese
+        ? "未能识别出音符。请上传带有清晰印刷五线谱的 PDF、PNG 或 JPEG 图片，确保谱面平整、光线均匀。若有 MusicXML 文件，请先用打谱软件导出为 PDF。"
+        : e instanceof Error ? e.message : ui.errGeneric);
+      if (entry !== "sample") track("convert_fail", { where: "recognize", entry });
     } finally {
       if (jobRef.current === job) jobRef.current = null;
     }
   }, [begin, pages, parts, clefs, beats]);
 
-  const [exportError,setExportError]=useState(false);
-  const download = (xml=false) => {
+  const [exportError, setExportError] = useState(false);
+  const zh = typeof document !== "undefined" && (/^zh/i.test(document.documentElement.lang) || /^zh/i.test(navigator.language));
+  const download = async (xml = false) => {
     setExportError(false);
     try {
-    if (!score) return;
-    const bytes = xml ? scoreXml(score,tempo,beats,clefs) : scoreToMidi(score, tempo, outputName, beats);
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([bytes as unknown as BlobPart], { type: xml ? "application/vnd.recordare.musicxml+xml" : "audio/midi" }));
-    a.download = xml ? `${outputName}.musicxml` : `${outputName}-midi.mid`;
-    a.click();
-    markReview(false);
-    setExported(true);
-    if(selected?.entry !== "sample") track("export", { format: xml ? "musicxml" : "midi", pages: score.length, tempo });
-    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      if (!score) return;
+      const bytes = await (xml ? scoreXml(score,tempo,beats,clefs) : scoreToMidi(score, tempo, outputName, beats));
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([bytes as unknown as BlobPart], { type: xml ? "application/vnd.recordare.musicxml+xml" : "audio/midi" }));
+      a.download = xml ? `${outputName}.musicxml` : `${outputName}-midi.mid`;
+      a.click();
+      markReview(false);
+      setExported(true);
+      if (!sampleResult) track("export", { format: xml ? "musicxml" : "midi", pages: score.length, tempo });
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     } catch { setExportError(true); }
   };
 
@@ -320,6 +322,7 @@ export default function ScoreTool({ reason }: { reason?: string }) {
           <button
             type="button"
             className="primary-btn"
+            data-shipsite-sample={selected?.entry === "sample" ? "" : undefined}
             data-testid="tool-primary"
             data-jtbd-action="recognize-score"
             aria-disabled={!ready}
@@ -348,35 +351,25 @@ export default function ScoreTool({ reason }: { reason?: string }) {
       )}
 
       {phase === "error" && (
-        <div className="capability-moment error" data-testid="tool-error" data-task-reason={reason ?? "recognize_failed"}>
-          <strong>{ui.errorTitle}</strong>
+        <div className="capability-moment error" role="alert" data-testid="tool-error" data-task-reason={reason ?? "recognize_failed"}>
+          <strong>{zh ? "转换失败" : ui.errorTitle}</strong>
           <p>{error}</p>
-          <p className="err-hint">{ui.errKeepEditable}</p>
-          <button type="button" className="ghost-btn" onClick={() => { setPhase("idle"); setSelected(null); if (fileRef.current) fileRef.current.value = ""; }}>
-            {ui.tryAgain}
+          <p className="err-hint">{zh ? "可以重试或选择其他文件。" : ui.errKeepEditable}</p>
+          <button type="button" className="ghost-btn" data-shipsite-sample={selected?.entry === "sample" ? "" : undefined} onClick={() => selected ? void start(selected.file, selected.entry) : fileRef.current?.click()}>
+            {zh ? "重试" : ui.tryAgain}
           </button>
         </div>
       )}
 
-      {phase === "success" && noScore && (
-        <div className="capability-result" data-tool-output data-state="success" data-testid="tool-result">
-          <div className="result-meta">
-            <p className="result-line">{noScore}</p>
-            <button type="button" className="ghost-btn sample-btn" data-shipsite-sample="" data-testid="tool-sample" onClick={() => { void loadSample(); }}>
-              {ui.trySample}
-            </button>
-          </div>
-        </div>
-      )}
-
-      {phase === "success" && score && page && (
-        <div className="capability-result" data-tool-output data-state="success" data-testid="tool-result">
+      {score && page && (
+        <div className="capability-result" data-shipsite-sample={sampleResult ? "" : undefined} data-tool-output data-state="success" data-testid="tool-result">
+          {phase === "error" && <p>{zh ? "上次成功转换的结果" : "Previous successful conversion"}: {outputName}</p>}
           <div className="result-meta">
             <p className="result-line">
               {ui.pageWord} {selPage + 1}{page.pageCount ? ` ${ui.ofWord} ${page.pageCount}` : ""}, {ui.measureWord} {selMeasure + 1} · {mLabel}
               {warnings.length > 0 && <span className="warn-inline"> · {warnings[0]}</span>}
             </p>
-            {selected?.entry === "sample" && <small data-shipsite-example-credit="sample-score.png"><a href="/sample-score.png">{ui.sampleCredit}</a></small>}
+            {sampleResult && <small data-shipsite-example-credit="sample-score.png"><a href="/sample-score.png">{ui.sampleCredit}</a></small>}
             {scoreCrop && (
               <svg
                 className="source-crop"
@@ -465,7 +458,7 @@ export default function ScoreTool({ reason }: { reason?: string }) {
               {ui.downloadBtn}
             </button>
             <button type="button" data-testid="tool-xml" className="ghost-btn" onClick={()=>download(true)}>{ui.xmlBtn}</button>
-            {exportError && <p role="alert">{ui.exportError}</p>}
+            {exportError && <p role="alert">{zh ? "导出失败。乐谱和修改已保留，请再次点击导出。" : "Export failed. Your score and edits are still here. Try downloading again."}</p>}
             {exported && !importAsked && (
               <p className="result-line import-ask">
                 {ui.importAsk}{" "}
@@ -477,7 +470,7 @@ export default function ScoreTool({ reason }: { reason?: string }) {
                     setImportAsked(true);
                     // import_confirm: the visitor reports the import themselves;
                     // a download never implies it.
-                    if(selected?.entry !== "sample") track("import_confirm", { app: "other" });
+                    if (!sampleResult) track("import_confirm", { app: "other" });
                   }}
                 >
                   {ui.importYes}
@@ -488,7 +481,7 @@ export default function ScoreTool({ reason }: { reason?: string }) {
         </div>
       )}
 
-      {phase === "success" && score && !noScore && <ResultOffer />}
+      {phase === "success" && score &&  <ResultOffer />}
 
       <p className="tool-fineprint">{ui.fineprint}</p>
     </section>

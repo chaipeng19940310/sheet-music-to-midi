@@ -94,6 +94,7 @@ export default function HomePage() {
 
         <Section id="faq" title="FAQ"><Faq items={questions} /></Section>
         {returnSection && <Closing id="return" title={returnSection.title} action={action} />}
+        <p className="stage-line">Last updated: <time dateTime="2026-12-31">December 31, 2026</time></p>
       </main>
       <SiteFooter config={siteConfig} />
     </>

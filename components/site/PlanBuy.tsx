@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { planCta } from "@/lib/plans";
-import { track } from "@/lib/site-events";
 
 /**
  * A paid plan's call to action: a real checkout link. Payments are live
@@ -67,7 +66,6 @@ export default function PlanBuy({
       data-shipsite-offer={product}
       data-product={product}
       onClick={moment === "result" ? undefined : (event) => {
-        track("checkout", { plan: product || "default", where: where || "pricing" });
         if (where !== "pricing" || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         setOpening(true);
       }}

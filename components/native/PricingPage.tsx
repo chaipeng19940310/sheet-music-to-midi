@@ -1,7 +1,7 @@
 import FaqSchema from "@/components/site/FaqSchema";
 import { Faq, Container, Section } from "@/components/Layout";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
-import BillingToggle from "@/components/site/BillingToggle";
+import BillingToggle, { Period } from "@/components/site/BillingToggle";
 import CheckoutNotice from "@/components/site/CheckoutNotice";
 import BillingNotice from "@/components/site/BillingNotice";
 import OfferTerms from "@/components/site/OfferTerms";
@@ -59,22 +59,21 @@ function PlanCta({ cta }: { cta: PricingCta }) {
   );
 }
 
-function PlanCard({
-  name,
-  body,
-  featured,
-  cta,
-}: {
-  name: string;
-  body: string;
-  featured?: boolean;
-  cta?: PricingCta;
+type PlanCopy = { title: string; body: string };
+
+function PlanCard({ monthly, annual, cta, yearlyCta, featured }: {
+  monthly: PlanCopy; annual: PlanCopy; cta?: PricingCta; yearlyCta?: PricingCta; featured?: boolean;
 }) {
+  // Share the feature list only when both billing periods promise the same benefits.
+  const features = monthly.body.split(". ").at(-1) ?? "";
+  const shared = features.includes("•") && annual.body.endsWith(features) ? features : "";
+  const terms = (plan: PlanCopy) => rich(plan.body.slice(0, plan.body.length - shared.length));
   return (
     <div className={featured ? "plan featured" : "plan"}>
-      <h3 className="plan-name">{name}</h3>
-      <p className="plan-terms">{rich(body)}</p>
-      {cta ? <PlanCta cta={cta} /> : null}
+      <h3 className="plan-name"><Period>{monthly.title}</Period><Period annual>{annual.title}</Period></h3>
+      <p className="plan-terms"><Period>{terms(monthly)}</Period><Period annual>{terms(annual)}</Period> {shared}</p>
+      {cta && <Period><PlanCta cta={cta} /></Period>}
+      {yearlyCta && <Period annual><PlanCta cta={yearlyCta} /></Period>}
     </div>
   );
 }
@@ -103,27 +102,11 @@ export default function PricingPage() {
     </div>
   );
 
-  const monthlyGrid = (
+  const grid = (
     <div className="plan-grid">
       {freeCard}
-      {teacherMonthly ? (
-        <PlanCard featured name={teacherMonthly.title} body={teacherMonthly.body} cta={ctaFor("teacher")} />
-      ) : null}
-      {studioMonthly ? (
-        <PlanCard name={studioMonthly.title} body={studioMonthly.body} cta={ctaFor("studio")} />
-      ) : null}
-    </div>
-  );
-
-  const yearlyGrid = (
-    <div className="plan-grid">
-      {freeCard}
-      {teacherYearly ? (
-        <PlanCard featured name={teacherYearly.title} body={teacherYearly.body} cta={ctaFor("teacher-year")} />
-      ) : null}
-      {studioYearly ? (
-        <PlanCard name={studioYearly.title} body={studioYearly.body} cta={ctaFor("studio-year")} />
-      ) : null}
+      {teacherMonthly && teacherYearly && <PlanCard featured monthly={teacherMonthly} annual={teacherYearly} cta={ctaFor("teacher")} yearlyCta={ctaFor("teacher-year")} />}
+      {studioMonthly && studioYearly && <PlanCard monthly={studioMonthly} annual={studioYearly} cta={ctaFor("studio")} yearlyCta={ctaFor("studio-year")} />}
     </div>
   );
 
@@ -134,7 +117,7 @@ export default function PricingPage() {
         <Section id="plans" title={page.h1} lead={rich(page.heroText ?? "")} level={1}>
             <CheckoutNotice />
             <PriceView where="pricing" />
-            <BillingToggle monthly={monthlyGrid} yearly={yearlyGrid} />
+            <BillingToggle>{grid}</BillingToggle>
             <BillingNotice />
             <OfferTerms />
             <RealResults />
@@ -180,14 +163,6 @@ export default function PricingPage() {
                   </tbody>
                 </table>
               </div>
-              {comparison.table.lastCheckedAt ? (
-                <p style={{ fontSize: "0.85rem", color: "var(--muted)" }}>
-                  Checked{" "}
-                  <time dateTime={comparison.table.lastCheckedAt}>
-                    {comparison.table.lastCheckedAt.slice(0, 10)}
-                  </time>
-                </p>
-              ) : null}
           </Section>
         ) : null}
         {faqSection ? (
