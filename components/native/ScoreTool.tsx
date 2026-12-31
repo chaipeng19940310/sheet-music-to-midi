@@ -50,6 +50,7 @@ export default function ScoreTool({ reason }: { reason?: string }) {
   const [exported, setExported] = useState(false);
   const [importAsked, setImportAsked] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const sampleButtonRef = useRef<HTMLButtonElement>(null);
   const jobRef = useRef<AbortController | null>(null);
   const reviewedRef = useRef(false);
   // review_complete: the first time the visitor accepts the recognized notes —
@@ -191,7 +192,8 @@ export default function ScoreTool({ reason }: { reason?: string }) {
   // implementation, so its button opens exactly what the tool reads.
   useEffect(() => {
     const run = () => {
-      void loadSample();
+      // The task observer associates sample clicks with their enclosing tool.
+      sampleButtonRef.current?.click();
     };
     window.addEventListener(SAMPLE_RUN_EVENT, run);
     return () => window.removeEventListener(SAMPLE_RUN_EVENT, run);
@@ -283,6 +285,7 @@ export default function ScoreTool({ reason }: { reason?: string }) {
         </button>
         <button
           type="button"
+          ref={sampleButtonRef}
           className="ghost-btn sample-btn"
           data-shipsite-sample="" data-testid="tool-sample"
           data-shipsite-example="sample-score.png"

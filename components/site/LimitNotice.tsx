@@ -51,7 +51,7 @@ export default function LimitNotice() {
         The free plan includes {freeAllowance.pagesLine}. Hear it, correct it and download the MIDI with no account.
       </p>
       <p>
-        <button type="button" className="primary-btn" onClick={requestSampleRun}>
+        <button type="button" className="primary-btn" data-shipsite-sample="" onClick={requestSampleRun}>
           Try the sample sheet free
         </button>
       </p>
