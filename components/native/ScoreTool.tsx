@@ -111,7 +111,7 @@ export default function ScoreTool({ reason }: { reason?: string }) {
       setStage(2);
       setStageText(ui.stageBuild);
       if (!res.pages.some(p => p.parts.some(pt => pt.length))) {
-        throw new Error(res.notice || ui.errNoNotes);
+        throw new Error("No notes recognized");
       }
       setSampleResult(entry === "sample");
       reviewedRef.current = false;
@@ -135,10 +135,7 @@ export default function ScoreTool({ reason }: { reason?: string }) {
     } catch (e) {
       if (job.signal.aborted) return;
       setPhase("error");
-      const chinese = /^zh/i.test(document.documentElement.lang) || /^zh/i.test(navigator.language);
-      setError(chinese
-        ? "未能识别出音符。请上传带有清晰印刷五线谱的 PDF、PNG 或 JPEG 图片，确保谱面平整、光线均匀。若有 MusicXML 文件，请先用打谱软件导出为 PDF。"
-        : e instanceof Error ? e.message : ui.errGeneric);
+      setError(e instanceof Error ? e.message : ui.errGeneric);
       if (entry !== "sample") track("convert_fail", { where: "recognize", entry });
     } finally {
       if (jobRef.current === job) jobRef.current = null;
@@ -146,7 +143,6 @@ export default function ScoreTool({ reason }: { reason?: string }) {
   }, [begin, pages, parts, clefs, beats]);
 
   const [exportError, setExportError] = useState(false);
-  const zh = typeof document !== "undefined" && (/^zh/i.test(document.documentElement.lang) || /^zh/i.test(navigator.language));
   const download = async (xml = false) => {
     setExportError(false);
     try {
@@ -350,20 +346,21 @@ export default function ScoreTool({ reason }: { reason?: string }) {
         </div>
       )}
 
-      {phase === "error" && (
+      <div hidden={phase !== "error"} translate="yes">
         <div className="capability-moment error" role="alert" data-testid="tool-error" data-task-reason={reason ?? "recognize_failed"}>
-          <strong>{zh ? "转换失败" : ui.errorTitle}</strong>
-          <p>{error}</p>
-          <p className="err-hint">{zh ? "可以重试或选择其他文件。" : ui.errKeepEditable}</p>
+          <strong>{ui.errorTitle}</strong>
+          <p hidden={!!error && !/printed staff|printed music|no notes/i.test(error)}>No notes were recognized. Upload a PDF, PNG or JPEG with clear printed staff notation. Photograph the page straight on in even light. For MusicXML, export a PDF from your notation software first.</p>
+          {error && !/printed staff|printed music|no notes/i.test(error) && <p>{error}</p>}
+          <p className="err-hint">{ui.errKeepEditable}</p>
           <button type="button" className="ghost-btn" data-shipsite-sample={selected?.entry === "sample" ? "" : undefined} onClick={() => selected ? void start(selected.file, selected.entry) : fileRef.current?.click()}>
-            {zh ? "重试" : ui.tryAgain}
+            {ui.tryAgain}
           </button>
         </div>
-      )}
+      </div>
 
       {score && page && (
         <div className="capability-result" data-shipsite-sample={sampleResult ? "" : undefined} data-tool-output data-state="success" data-testid="tool-result">
-          {phase === "error" && <p>{zh ? "上次成功转换的结果" : "Previous successful conversion"}: {outputName}</p>}
+          {phase === "error" && <p>{"Previous successful conversion"}: {outputName}</p>}
           <div className="result-meta">
             <p className="result-line">
               {ui.pageWord} {selPage + 1}{page.pageCount ? ` ${ui.ofWord} ${page.pageCount}` : ""}, {ui.measureWord} {selMeasure + 1} · {mLabel}
@@ -458,7 +455,7 @@ export default function ScoreTool({ reason }: { reason?: string }) {
               {ui.downloadBtn}
             </button>
             <button type="button" data-testid="tool-xml" className="ghost-btn" onClick={()=>download(true)}>{ui.xmlBtn}</button>
-            {exportError && <p role="alert">{zh ? "导出失败。乐谱和修改已保留，请再次点击导出。" : "Export failed. Your score and edits are still here. Try downloading again."}</p>}
+            {exportError && <p role="alert">{"Export failed. Your score and edits are still here. Try downloading again."}</p>}
             {exported && !importAsked && (
               <p className="result-line import-ask">
                 {ui.importAsk}{" "}
