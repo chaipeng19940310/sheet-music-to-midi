@@ -87,7 +87,7 @@ export default function PricingPage() {
   const comparison = sections.find((s) => s.id === "comparison");
   const faqSection = sections.find((s) => s.id === "faq");
   const planItems = plans?.items ?? [];
-  const freeItem = { title: "Free", body: "$0. Recognize one page per project." };
+  const freeItem = { title: "Free", body: "Recognize one page per project." };
   const [teacherMonthly, teacherYearly, studioMonthly, studioYearly] = planItems;
 
   const ctaFor = (product: string): PricingCta | undefined =>
