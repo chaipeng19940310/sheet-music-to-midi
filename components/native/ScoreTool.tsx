@@ -243,7 +243,7 @@ export default function ScoreTool({ reason }: { reason?: string }) {
   return (
     <section
       className="tool-card"
-      data-capability="score-to-midi"
+      data-capability="score"
       data-operation="tool-spec"
       data-state={phase === "success" ? "success" : phase}
       data-task-reason={reason ?? ""}
@@ -275,7 +275,7 @@ export default function ScoreTool({ reason }: { reason?: string }) {
             onChange={(e) => {
               const picked = e.target.files?.[0] ?? null;
               if (picked) setSelected({ file: picked, entry: "picker" });
-              e.target.value = "";
+
             }}
           />
           <button id="score-picker" type="button" className="ghost-btn" onClick={() => fileRef.current?.click()}>
@@ -321,7 +321,8 @@ export default function ScoreTool({ reason }: { reason?: string }) {
             data-shipsite-sample={selected?.entry === "sample" ? "" : undefined}
             data-testid="tool-primary"
             data-jtbd-action="recognize-score"
-            aria-disabled={!ready}
+            data-tool-primary
+            disabled={phase === "working"}
             onClick={() => { if (selected && ready) void start(selected.file, selected.entry); else fileRef.current?.click(); }}
           >
             {ready ? readyLabel : notReadyLabel}
@@ -409,11 +410,11 @@ export default function ScoreTool({ reason }: { reason?: string }) {
             </div>
           </div>
 
-          {page.parts.length > 1 && auditionPages.length > 0 && (
-            <MidiPlayer pages={auditionPages} tempo={tempo} beats={beats} label={ui.auditionPart} showButtonLabel />
+          {measureNotes.length > 0 && (
+            <MidiPlayer pages={auditionPages} tempo={tempo} beats={beats} label={`Play measure ${selMeasure + 1}`} showButtonLabel />
           )}
 
-          <div className="graph" aria-hidden="true">
+          <div className="graph" data-measure={selMeasure + 1} role="group" aria-label={`Measure ${selMeasure + 1} pitches`}>
             {measureNotes.map((nt, i) => (
               <b key={i} style={{ transform: `translateY(${Math.max(0, 84 - (nt.n - 55) * 5)}px)` }}>
                 {pitchName(nt.n)}
@@ -454,7 +455,7 @@ export default function ScoreTool({ reason }: { reason?: string }) {
             <button type="button" className="primary-btn download-btn" data-testid="tool-download" onClick={()=>download()}>
               {ui.downloadBtn}
             </button>
-            <button type="button" data-testid="tool-xml" className="ghost-btn" onClick={()=>download(true)}>{ui.xmlBtn}</button>
+            <button type="button" data-musicxml data-testid="tool-xml" className="ghost-btn" onClick={()=>download(true)}>{ui.xmlBtn}</button>
             {exportError && <p role="alert">{"Export failed. Your score and edits are still here. Try downloading again."}</p>}
             {exported && !importAsked && (
               <p className="result-line import-ask">
